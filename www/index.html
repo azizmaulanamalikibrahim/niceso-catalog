@@ -365,7 +365,7 @@ let FAVPOP='',HOME_ENTER=true,PREV_TAB='';
 let P=[],CATS=[];const S={tab:'home',q:'',cat:'',promo:false,admin:false,adm:'dash',fav:new Set(JSON.parse(localStorage.fav||'[]'))};
 const prom=p=>p.on&&p.promo>0,cur=p=>prom(p)?p.promo:p.normal,pct=p=>p.normal>0?Math.round((p.normal-p.promo)/p.normal*100):0;
 async function load(){try{let all=[],f=0;for(;;){const{data,error}=await sb.from('products').select('*').order('name').range(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;f+=1000}
- const c=await sb.from('categories').select('name');if(c.error)throw c.error;P=all.map(fromRow);CATS=c.data.map(x=>x.name);localStorage.cache=JSON.stringify({P,CATS});OFF=false}
+ const c=await sb.from('categories').select('name');if(c.error)throw c.error;P=all.map(fromRow);CATS=c.data.map(x=>x.name);localStorage.cache=JSON.stringify({P,CATS});OFF=false;try{const w=await sb.from('product_views').select('product_id,views').order('views',{ascending:false}).limit(200);if(!w.error&&w.data){VW={};w.data.forEach(r=>{VW[r.product_id]=+r.views});localStorage.vw=JSON.stringify(VW)}}catch(e){}}
  catch(e){const c=JSON.parse(localStorage.cache||'null');if(!c)throw e;P=c.P;CATS=c.CATS;if(!OFF)toast('Mode offline - memakai data tersimpan');OFF=true}
  CATS=[...new Set([...CATS,...P.map(p=>p.cat)])].filter(Boolean).sort()}
 
@@ -475,9 +475,11 @@ function catCircles(en){
 /* ===== Produk Populer & daftar produk ===== */
 let HOMEN=60,LISTK='all',LISTN=60,LISTC=[],FILTN=60,FILTK='';const PAGE=60;
 const moreBtn=(total,shown,fn)=>total>shown?`<button type=button class="btn o w" onclick="${fn}">Muat lebih banyak (${total-shown} lagi)</button>`:'';
-function noteView(id){try{const v=JSON.parse(localStorage.views||'{}');v[id]=(v[id]||0)+1;localStorage.views=JSON.stringify(v)}catch(e){}}
+let VW={};try{VW=JSON.parse(localStorage.vw||'{}')}catch(e){}
+function noteView(id){try{const v=JSON.parse(localStorage.views||'{}');v[id]=(v[id]||0)+1;localStorage.views=JSON.stringify(v)}catch(e){}
+ try{VW[id]=(VW[id]||0)+1;sb.rpc('add_view',{pid:id}).then(()=>{},()=>{})}catch(e){}}
 function popList(){
- let v={};try{v=JSON.parse(localStorage.views||'{}')}catch(e){}
+ const v=VW;
  const seen=new Set(),out=[],add=p=>{if(p&&!seen.has(p.id)){seen.add(p.id);out.push(p)}};
  P.filter(p=>v[p.id]>0).sort((a,b)=>v[b.id]-v[a.id]).forEach(add);
  promoList().forEach(add);
