@@ -233,6 +233,52 @@ nav{z-index:15}
 .sp-d{display:block;margin-top:8px;font-size:12px;letter-spacing:.04em;color:#555;animation:spUp .8s ease 2.1s both}
 @keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes spUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+
+/* ===== NICESO Home refresh v2 ===== */
+:root{--ease-ui:cubic-bezier(.22,.75,.25,1)}
+.hdr{gap:10px;min-height:50px}
+.hdr .ib{width:40px;height:40px;border-radius:12px;box-shadow:none;flex:none}
+.home-logo{width:42px;height:42px;object-fit:cover;border-radius:11px;flex:none}
+.hdr-brand{align-items:flex-start;text-align:left;gap:3px}
+.hdr-brand b{font-size:14px;font-weight:750;line-height:1.2;letter-spacing:-.02em;color:var(--tx)}
+.hdr-brand small{font-size:11px;letter-spacing:.01em;text-transform:none;font-weight:500;margin:0;color:var(--mut)}
+.hdr-r{margin-left:auto}
+.sr{margin:9px 0 1px}
+.sr input{height:44px;padding:10px 14px 10px 42px;border-radius:13px;font-size:13px;box-shadow:none}
+.sr:before{left:14px}
+.sr .scan-btn{height:44px;width:44px;border-radius:13px}
+.pb{cursor:default;transition:box-shadow .24s var(--ease-ui),transform .24s var(--ease-ui)}
+.cc-it,.cs,.card,.ib,.scan-btn{transition:transform .22s var(--ease-ui),box-shadow .22s var(--ease-ui),background-color .22s var(--ease-ui)}
+.cc-it:active,.cs:active{transform:scale(.97)}
+.pb:active{transform:none}
+.pb-pill{font-size:11px;letter-spacing:.09em;font-weight:900}
+.pb h3{font-size:21px;font-weight:900;line-height:1.16;letter-spacing:-.035em}
+.pb-btn{border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:850;transition:transform .2s var(--ease-ui),box-shadow .2s var(--ease-ui)}
+.pb-btn:active{transform:scale(.97)}
+.cc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px;padding:17px 12px 5px;overflow:hidden}
+.cc-it{gap:6px;min-width:0}
+.cc-c{width:clamp(39px,12vw,58px);height:clamp(39px,12vw,58px);border-radius:12px;background:var(--card);border:1px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.cc-c img{width:100%;height:100%;padding:0;object-fit:cover}
+.cc-l{font-size:clamp(9px,2.6vw,11px);font-weight:600;line-height:1.18;min-height:2.35em;letter-spacing:-.01em}
+.cc-it.on .cc-c{border:2px solid var(--r)}
+@media(max-width:360px){.cc-grid{padding-left:8px;padding-right:8px;gap:6px 2px}.cc-l{font-size:9px}.cc-c{border-radius:10px}}
+@media(min-width:641px){.cc-grid{padding-left:clamp(18px,4vw,52px);padding-right:clamp(18px,4vw,52px)}}
+.sheet{display:block;visibility:hidden;opacity:0;pointer-events:none;background:rgba(12,12,14,.52);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .24s var(--ease-ui),visibility 0s linear .24s}
+.sheet.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .24s var(--ease-ui)}
+.sheet>div,.sheet .sheet-panel{position:absolute;bottom:0;left:0;right:0;max-height:min(92dvh,900px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--bg);border-radius:24px 24px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:auto;box-shadow:0 -14px 48px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .36s var(--ease-ui)}
+.sheet.on .sheet-panel{transform:translateY(0)}
+.sheet .sheet-panel.expanded{max-height:96dvh}
+.sheet-grab-area{height:30px;display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:2;background:var(--bg);cursor:grab;touch-action:none;margin:0 -18px 10px}
+.sheet-grab{width:38px;height:4px;border-radius:99px;background:var(--mut);opacity:.45}
+.sheet-content{padding-bottom:4px}
+.sheet .big{display:block;max-height:42vh;aspect-ratio:1.25;object-fit:contain;background:var(--soft);border-radius:16px}
+.sheet h2{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+.detail-desc{margin-top:14px;padding:12px 0;border-top:1px solid var(--bd);color:var(--tx)}
+.detail-desc p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.55;white-space:pre-line}
+.sheet .row{gap:10px}.sheet .row>*{min-width:0}
+@media(prefers-reduced-motion:reduce){.pb,.pb-btn,.cc-c,.sheet,.sheet .sheet-panel,.ib,button{transition:none!important;animation:none!important}}
+
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -256,7 +302,7 @@ const toast=m=>{const t=$('#t');t.textContent=m;t.style.display='block';clearTim
 /* ===== Database online (Supabase) ===== */
 const sb=supabase.createClient(CFG.url,CFG.key);let OFF=false;
 const ok=r=>{if(r.error){toast('Gagal: '+r.error.message);return false}return true};
-const fromRow=r=>({id:r.id,sku:r.sku,name:r.name,cat:r.cat,normal:+r.normal,promo:r.promo==null?null:+r.promo,on:!!r.promo_on,url:r.photo_url||'',hash:r.hash||''});
+const fromRow=r=>({id:r.id,sku:r.sku,name:r.name,cat:r.cat,normal:+r.normal,promo:r.promo==null?null:+r.promo,on:!!r.promo_on,url:r.photo_url||'',hash:r.hash||'',description:r.description||r.desc||r.keterangan||''});
 
 
 
@@ -344,7 +390,7 @@ function promoList(){return P.filter(prom).sort((a,b)=>pct(b)-pct(a))}
 function promoBanner(){
  const l=promoList(),n=l.length,im=l.filter(p=>p.url).slice(0,3);
  const art=im.length?`<div class=pb-im>${im.map((p,i)=>`<img loading=lazy src="${p.url}" alt="" style="top:${i*22}px;left:${i*22}px">`).join('')}</div>`:`<div class=pb-ic>${svgi(DRAWER_IC.promo)}</div>`;
- return `<div class=pb role=button tabindex=0 onclick="go('promo')"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p>Temukan berbagai promo menarik dari NICESO.</p>${n?`<span class=pb-cnt>${n} produk sedang promo</span><br>`:''}<span class=pb-btn>LIHAT SEMUA PROMO ${svgi(PM_IC.arrow)}</span></div>${art}</div>`;
+ return `<section class=pb aria-label="Promo spesial NICESO"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p>Temukan berbagai promo menarik dari NICESO.</p>${n?`<span class=pb-cnt>${n} produk sedang promo</span><br>`:''}<button type=button class=pb-btn onclick="go('promo')">LIHAT SEMUA PROMO ${svgi(PM_IC.arrow)}</button></div>${art}</section>`;
 }
 function pageBack(){const previous=TAB_HISTORY.pop();S.tab=previous||'home';render()}
 function promoPage(){
@@ -353,13 +399,12 @@ function promoPage(){
 }
 /* ===== Kategori bulat (beranda) ===== */
 function catCircles(){
- const MAXC=7,ph={};for(const p of P){if(p.url&&!ph[p.cat])ph[p.cat]=p.url}
- const more=CATS.length>MAXC;let vis=more?CATS.slice(0,MAXC-1):CATS.slice();
- if(more&&S.cat&&!vis.includes(S.cat))vis[vis.length-1]=S.cat;
- const it=(on,lbl,inner,click,dc)=>`<button type=button class="cc-it ${on?'on':''}" onclick="${click}"${dc!==undefined?` data-c="${esc(dc)}"`:''}><span class=cc-c>${inner}</span><span class=cc-l>${esc(lbl)}</span></button>`;
- return it(!S.cat,'Semua',svgi(IC.cat),"S.cat='';S.promo=false;home()")
-  +vis.map(c=>it(S.cat===c,c,ph[c]?`<img loading=lazy src="${ph[c]}" alt="">`:svgi(DRAWER_IC.all),"S.cat=this.dataset.c;S.promo=false;home()",c)).join('')
-  +(more?it(false,'Lihat Semua',svgi(PM_IC.arrow),"go('cat')"):'');
+ const views=(()=>{try{return JSON.parse(localStorage.views||'{}')}catch(e){return {}}})();
+ const photoByCat={};
+ [...P].sort((a,b)=>(views[b.id]||0)-(views[a.id]||0)).forEach(p=>{if(p.url&&!photoByCat[p.cat])photoByCat[p.cat]=p.url});
+ const visible=CATS.slice(0,5);
+ const tile=(label,image,action,active=false)=>`<button type=button class="cc-it ${active?'on':''}" onclick="${action}"><span class=cc-c>${image?`<img loading=lazy src="${image}" alt="">`:`${svgi(IC.cat)}`}</span><span class=cc-l>${esc(label)}</span></button>`;
+ return tile('All Kategori','',"go('cat')",false)+visible.map(c=>tile(c,photoByCat[c],`S.cat=this.dataset.c;S.promo=false;S.q='';home()`,S.cat===c).replace('class="cc-it ','data-c="'+esc(c)+'" class="cc-it ')).join('');
 }
 /* ===== Produk Populer & daftar produk ===== */
 let LISTK='all',LISTN=60,LISTC=[],FILTN=60,FILTK='';const PAGE=60;
@@ -392,7 +437,7 @@ function home(){
  const iCat='<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>';
  const iScan='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>';
  const catTiles=catCircles();
- $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="openDrawer()" aria-label="Menu">${svg(HDR_IC.menu)}</button><div class=hdr-brand><img src="assets/brand-logo.png" alt="NICESO"><small>PRODUCT COLLECTION</small></div><div class=hdr-r><button type=button class=ib onclick="infoSheet('notif')" aria-label="Notifikasi">${svg(HDR_IC.bell)}</button></div></div><div class=sr><input id=q type=search placeholder="Cari nama produk atau kode barang..." value="${esc(S.q)}"><button class=scan-btn onclick="startBarcodeScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div></div>${promoBanner()}<div class=cc-grid>${catTiles}</div><div id=hs></div><div class=hd id=cn></div><div id=g class=g3></div><div id=gm></div>`;
+ $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="openDrawer()" aria-label="Menu">${svg(HDR_IC.menu)}</button><img class="home-logo" src="assets/icon-logo.png" alt="NICESO"><div class=hdr-brand><b>Selamat Datang</b><small>Produk Collection</small></div><div class=hdr-r><button type=button class=ib onclick="infoSheet('notif')" aria-label="Notifikasi">${svg(HDR_IC.bell)}</button></div></div><div class=sr><input id=q type=search placeholder="Cari nama produk atau kode barang..." value="${esc(S.q)}"><button class=scan-btn onclick="startBarcodeScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div></div>${promoBanner()}<div class=cc-grid>${catTiles}</div><div id=hs></div><div class=hd id=cn></div><div id=g class=g3></div><div id=gm></div>`;
  $('#q').oninput=e=>{S.q=e.target.value;grid()};grid()}
 let barcodeReader=null,barcodeControls=null,scanBusy=false,scanSession=0;
 async function startBarcodeScan(){
@@ -435,9 +480,29 @@ function filtMore(){FILTN+=PAGE;grid()}
 function cats(){$('#v').innerHTML=`<div class=pad><h2>Kategori</h2>${CATS.length?`<div class=cg>${CATS.map(c=>`<div class=ct onclick="S.cat=this.dataset.c;S.promo=false;S.q='';go('home')" data-c="${esc(c)}"><i>▦</i><b>${esc(c)}</b><small>${P.filter(p=>p.cat===c).length} produk</small></div>`).join('')}</div>`:'<div class=empty>Belum ada kategori</div>'}</div>`}
 function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div class=pad><h2>Favorit</h2></div><div class=grid>${l.length?l.map(card).join(''):'<div class=empty>♡<br>Belum ada favorit.<br>Ketuk ikon hati pada produk.</div>'}</div>`}
 /* ===== Detail ===== */
-function sheet(h){$('#m').innerHTML=`<div>${h}</div>`;$('#m').classList.add('on')}
-const closeM=()=>$('#m').classList.remove('on');$('#m').onclick=e=>{if(e.target.id==='m')closeM()};
-function detail(id){if(!$('#m').classList.contains('on'))noteView(id);const p=P.find(x=>x.id===id);sheet(`${p.url?`<img class=big src="${p.url}">`:'<div class=big></div>'}<h2 style="margin-top:14px">${esc(p.name)}</h2><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><div style="font-size:24px;margin:10px 0">${price(p)}</div>${prom(p)?`<b class=badge style="position:static;display:inline-block">PROMO -${pct(p)}%</b>`:''}<div class=kv><span>Kategori</span>${esc(p.cat)}</div><div class=kv><span>Status harga</span>${prom(p)?'Harga Promo':'Harga Normal'}</div><div class=kv><span>Harga normal</span>${rp(p.normal)}</div>${p.promo>0?`<div class=kv><span>Harga promo</span>${rp(p.promo)}</div>`:''}<div class=row style="margin-top:14px"><button class="btn o" onclick="fav('${p.id}');detail('${p.id}')">${S.fav.has(p.id)?'♥ Hapus favorit':'♡ Favorit'}</button><button class=btn onclick="closeM()">Tutup</button></div>`)}
+let sheetPreviousOverflow='';
+function sheet(h){
+ const m=$('#m');
+ if(!m.classList.contains('on'))sheetPreviousOverflow=document.body.style.overflow||'';
+ document.body.style.overflow='hidden';
+ m.innerHTML=`<div class="sheet-panel"><div class="sheet-grab-area" aria-label="Tarik untuk mengubah ukuran panel"><span class="sheet-grab"></span></div><div class="sheet-content">${h}</div></div>`;
+ m.classList.add('on');
+ const panel=m.querySelector('.sheet-panel'),grab=m.querySelector('.sheet-grab-area');
+ panel.dataset.expanded='0';
+ let startY=0,lastY=0,dragging=false;
+ grab.onpointerdown=e=>{dragging=true;startY=lastY=e.clientY;panel.style.transition='none';grab.setPointerCapture?.(e.pointerId)};
+ grab.onpointermove=e=>{if(!dragging)return;lastY=e.clientY;const delta=Math.max(-120,Math.min(260,lastY-startY));if(delta>0)panel.style.transform=`translateY(${delta}px)`;else if(panel.dataset.expanded!=='1')panel.style.transform=`translateY(${delta}px)`};
+ const finish=()=>{if(!dragging)return;dragging=false;panel.style.transition='';const delta=lastY-startY;panel.style.transform='';if(delta>95){closeM()}else if(delta< -45){panel.dataset.expanded='1';panel.classList.add('expanded')}else{panel.classList.remove('expanded');panel.dataset.expanded='0'}};
+ grab.onpointerup=finish;grab.onpointercancel=finish;
+}
+const closeM=()=>{const m=$('#m');m.classList.remove('on');document.body.style.overflow=$('#drawer')?.classList.contains('on')?'hidden':sheetPreviousOverflow;sheetPreviousOverflow=''};
+$('#m').onclick=e=>{if(e.target.id==='m')closeM()};
+function detail(id){
+ if(!$('#m').classList.contains('on'))noteView(id);
+ const p=P.find(x=>x.id===id);if(!p)return;
+ const desc=p.description?`<div class="detail-desc"><b>Deskripsi Produk</b><p>${esc(p.description)}</p></div>`:'';
+ sheet(`${p.url?`<img class=big src="${p.url}" alt="${esc(p.name)}">`:'<div class=big></div>'}<h2 style="margin-top:14px">${esc(p.name)}</h2><small style="color:var(--mut)">Kode Produk: ${esc(p.sku)}</small><div style="font-size:24px;margin:10px 0">${price(p)}</div>${prom(p)?`<b class=badge style="position:static;display:inline-block">PROMO -${pct(p)}%</b>`:''}<div class=kv><span>Kategori</span>${esc(p.cat)}</div><div class=kv><span>Status harga</span>${prom(p)?'Harga Promo':'Harga Normal'}</div><div class=kv><span>Harga normal</span>${rp(p.normal)}</div>${p.promo>0?`<div class=kv><span>Harga promo</span>${rp(p.promo)}</div>`:''}${desc}<div class=row style="margin-top:14px"><button class="btn o" onclick="fav('${p.id}');detail('${p.id}')">${S.fav.has(p.id)?'♥ Hapus favorit':'♡ Favorit'}</button><button class=btn onclick="closeM()">Tutup</button></div>`);
+}
 /* ===== Gambar & Visual Search ===== */
 async function proc(file){const b=await createImageBitmap(file);const sc=Math.min(1,800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return{blob,hash:hashOf(b)}}
