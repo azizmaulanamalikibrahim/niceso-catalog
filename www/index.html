@@ -446,9 +446,15 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
  .adm-lo{width:40px;height:40px;padding:0;justify-content:center}
 }
 /* ===== Perbaikan Beranda v3: ikon love seragam (pojok kanan bawah), kotak pelacak scanner ===== */
-.fv,.cs-hr{position:absolute;top:auto;left:auto;right:8px;bottom:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#d71920;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15);outline:0;-webkit-appearance:none;appearance:none}
+.fv,.cs-hr{position:static;flex:none;top:auto;right:auto;bottom:auto;left:auto;width:32px;height:32px;border:0;border-radius:50%;background:rgba(215,25,32,.09);color:var(--r);display:grid;place-items:center;padding:0;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
+.cs-hr{width:26px;height:26px}
 .fv:focus,.fv:focus-visible,.cs-hr:focus,.cs-hr:focus-visible{outline:0;border:0}
 .fv svg,.cs-hr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cs-hr svg{width:15px;height:15px}
+.prow,.cs-prow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pbox,.cs-pbox{min-width:0;flex:1}
+.prow{margin-top:4px}.prow .pr{margin-top:0}
+.cs-prow{margin-top:2px}.cs-prow .cs-pr{margin-top:0;font-size:clamp(9.5px,2.9vw,12px)}
 .fv.on svg,.cs-hr.on svg{fill:currentColor}
 .scan-trk{position:absolute;left:0;top:0;width:0;height:0;border:2.5px solid #fff;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 14px rgba(255,255,255,.35);opacity:0;pointer-events:none;z-index:1;transition:left .1s linear,top .1s linear,width .1s linear,height .1s linear,opacity .15s,border-color .2s}
 .scan-trk.show{opacity:1}
@@ -503,7 +509,7 @@ function catCmp(a,b){if(HAS_CATX){const x=CATM[a]||{},y=CATM[b]||{};if(!!y.pri!=
 
 const price=p=>`<div class="pr ${prom(p)?'red':''}">${rp(cur(p))}</div>${prom(p)?`<s>${rp(p.normal)}</s>`:''}`;
 let FAVDIR='on';
-const card=p=>`<div class=card onclick="detail('${p.id}')"><div class=im>${p.url?`<img loading=lazy src="${p.url}">`:svgi(ICX.img)}${prom(p)?`<b class=badge>PROMO -${pct(p)}%</b>`:''}<button class="fv ${S.fav.has(p.id)?'on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}" aria-label="Favorit" onclick="event.stopPropagation();fav('${p.id}')">${svgi(IC.fav)}</button></div><div class=bd><small>${esc(p.sku)}</small><div class=nm>${esc(p.name)}</div>${price(p)}</div></div>`;
+const card=p=>`<div class=card onclick="detail('${p.id}')"><div class=im>${p.url?`<img loading=lazy src="${p.url}">`:svgi(ICX.img)}${prom(p)?`<b class=badge>PROMO -${pct(p)}%</b>`:''}</div><div class=bd><small>${esc(p.sku)}</small><div class=nm>${esc(p.name)}</div><div class=prow><div class=pbox>${price(p)}</div><button class="fv ${S.fav.has(p.id)?'on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}" aria-label="Favorit" onclick="event.stopPropagation();fav('${p.id}')">${svgi(IC.fav)}</button></div></div></div>`;
 function fav(id){const had=S.fav.has(id);had?S.fav.delete(id):S.fav.add(id);localStorage.fav=JSON.stringify([...S.fav]);FAVPOP=id;FAVDIR=had?'off':'on';logAct(id,had?'unfav':'fav');
  /* Ubah ikon di tempat tanpa render ulang halaman, jadi posisi scroll tetap */
  const on=!had,key="fav('"+id+"')";
@@ -520,7 +526,7 @@ function navTap(t){
  if(t!=='home'){go(t);return}
  if(barcodeReader)stopBarcodeScan();
  S.q='';S.cat='';S.promo=false;
- if(S.tab==='home'){render()}else{go('home')}
+ if(S.tab==='home'){PREV_TAB='';render()}else{go('home')}
  window.scrollTo(0,0);
 }
 function handleAppBack(App){
@@ -624,7 +630,7 @@ let VW={};try{VW=JSON.parse(localStorage.vw||'{}')}catch(e){}
 function noteView(id){try{const v=JSON.parse(localStorage.views||'{}');v[id]=(v[id]||0)+1;localStorage.views=JSON.stringify(v)}catch(e){}
  try{VW[id]=(VW[id]||0)+1}catch(e){}
  logAct(id,'open')}
-const cardS=p=>`<div class=cs onclick="detail('${p.id}')"><div class=cs-im>${p.url?`<img loading=lazy src="${p.url}" alt="">`:svgi(ICX.img)}${prom(p)?`<b class=cs-bg>-${pct(p)}%</b>`:''}<button type=button class="cs-hr ${S.fav.has(p.id)?'on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}" aria-label="Favorit" onclick="event.stopPropagation();fav('${p.id}')">${svgi(IC.fav)}</button></div><div class=cs-bd><div class=cs-nm>${esc(p.name)}</div><div class=cs-sk>${esc(p.sku)}</div><div class="cs-pr ${prom(p)?'red':''}">${rp(cur(p))}</div>${prom(p)?`<span class=cs-pn>${rp(p.normal)}</span>`:''}</div></div>`;
+const cardS=p=>`<div class=cs onclick="detail('${p.id}')"><div class=cs-im>${p.url?`<img loading=lazy src="${p.url}" alt="">`:svgi(ICX.img)}${prom(p)?`<b class=cs-bg>-${pct(p)}%</b>`:''}</div><div class=cs-bd><div class=cs-nm>${esc(p.name)}</div><div class=cs-sk>${esc(p.sku)}</div><div class=cs-prow><div class=cs-pbox><div class="cs-pr ${prom(p)?'red':''}">${rp(cur(p))}</div>${prom(p)?`<span class=cs-pn>${rp(p.normal)}</span>`:''}</div><button type=button class="cs-hr ${S.fav.has(p.id)?'on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}" aria-label="Favorit" onclick="event.stopPropagation();fav('${p.id}')">${svgi(IC.fav)}</button></div></div></div>`;
 function homeSections(){
  if(!P.length)return '<div class=empty>Belum ada produk</div>';HOMEN=PAGE;
  return `<div class=sec><b>PRODUK POPULER</b><button type=button onclick="openList('pop')">Lihat Semua ${svgi(PM_IC.arrow)}</button></div><div class=g3>${popFill(6).map(cardS).join('')}</div><div class=sec><b>SEMUA PRODUK (${P.length})</b></div><div class=g3 id=ag>${P.slice(0,HOMEN).map(cardS).join('')}</div><div class=mr id=am>${moreBtn(P.length,HOMEN,'homeMore()')}</div>`;
@@ -863,7 +869,7 @@ async function startBarcodeScan(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Kamera tidak didukung di perangkat ini');
  if(SCAN.stream||barcodeReader)return; /* cegah dua sesi scanning bersamaan */
  const session=++scanSession;SCAN.found=false;SCAN.last='';SCAN.lastT=0;
- sheet(`<h2>Scan Barcode</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-fr id=scanFr><i></i><i></i><i></i><i></i><span class=scan-ln></span></div><div class=scan-trk id=scanTrk></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan barcode ke dalam kotak. Pemindaian berlangsung otomatis.</div><div id=scanRes></div><div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="stopBarcodeScan()">Tutup Kamera</button></div>`);
+ sheet(`<h2>Scan Barcode</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-trk id=scanTrk></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan kamera ke barcode. Pemindaian berlangsung otomatis.</div><div id=scanRes></div><div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="stopBarcodeScan()">Tutup Kamera</button></div>`);
  try{await scanOpen(session)}
  catch(e){
   if(session!==scanSession)return;
