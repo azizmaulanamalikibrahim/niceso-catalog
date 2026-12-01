@@ -445,6 +445,16 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
  .adm-st i{width:9px;height:9px}
  .adm-lo{width:40px;height:40px;padding:0;justify-content:center}
 }
+/* ===== Perbaikan Beranda v3: ikon love seragam (pojok kanan bawah), kotak pelacak scanner ===== */
+.fv,.cs-hr{position:absolute;top:auto;left:auto;right:8px;bottom:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#d71920;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15);outline:0;-webkit-appearance:none;appearance:none}
+.fv:focus,.fv:focus-visible,.cs-hr:focus,.cs-hr:focus-visible{outline:0;border:0}
+.fv svg,.cs-hr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fv.on svg,.cs-hr.on svg{fill:currentColor}
+.scan-trk{position:absolute;left:0;top:0;width:0;height:0;border:2.5px solid #fff;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 14px rgba(255,255,255,.35);opacity:0;pointer-events:none;z-index:1;transition:left .1s linear,top .1s linear,width .1s linear,height .1s linear,opacity .15s,border-color .2s}
+.scan-trk.show{opacity:1}
+.scan-trk.ok{border-color:#22c55e;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 16px rgba(34,197,94,.6)}
+.scan-trk.no{border-color:#f59e0b}
+.scan-box.trk .scan-ln{display:none}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -494,13 +504,25 @@ function catCmp(a,b){if(HAS_CATX){const x=CATM[a]||{},y=CATM[b]||{};if(!!y.pri!=
 const price=p=>`<div class="pr ${prom(p)?'red':''}">${rp(cur(p))}</div>${prom(p)?`<s>${rp(p.normal)}</s>`:''}`;
 let FAVDIR='on';
 const card=p=>`<div class=card onclick="detail('${p.id}')"><div class=im>${p.url?`<img loading=lazy src="${p.url}">`:svgi(ICX.img)}${prom(p)?`<b class=badge>PROMO -${pct(p)}%</b>`:''}<button class="fv ${S.fav.has(p.id)?'on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}" aria-label="Favorit" onclick="event.stopPropagation();fav('${p.id}')">${svgi(IC.fav)}</button></div><div class=bd><small>${esc(p.sku)}</small><div class=nm>${esc(p.name)}</div>${price(p)}</div></div>`;
-function fav(id){const had=S.fav.has(id);had?S.fav.delete(id):S.fav.add(id);localStorage.fav=JSON.stringify([...S.fav]);FAVPOP=id;FAVDIR=had?'off':'on';logAct(id,had?'unfav':'fav');render(true);setTimeout(()=>FAVPOP='',500)}
+function fav(id){const had=S.fav.has(id);had?S.fav.delete(id):S.fav.add(id);localStorage.fav=JSON.stringify([...S.fav]);FAVPOP=id;FAVDIR=had?'off':'on';logAct(id,had?'unfav':'fav');
+ /* Ubah ikon di tempat tanpa render ulang halaman, jadi posisi scroll tetap */
+ const on=!had,key="fav('"+id+"')";
+ document.querySelectorAll('.fv,.cs-hr').forEach(b=>{if((b.getAttribute('onclick')||'').indexOf(key)<0)return;b.classList.remove('pp','po');b.classList.toggle('on',on);void b.offsetWidth;b.classList.add(on?'pp':'po');b.blur()});
+ setTimeout(()=>FAVPOP='',500)}
 /* ===== Navigasi ===== */
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',vis:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle class="l" cx="12" cy="13" r="3.5"/>',fav:'<path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>'};
 const TABS=[['home','Beranda'],['cat','Kategori'],['vis','Visual'],['fav','Favorit'],['me','Profil']];
-$('#nav').innerHTML=TABS.map(t=>`<button data-t=${t[0]} onclick="go('${t[0]}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
+$('#nav').innerHTML=TABS.map(t=>`<button data-t=${t[0]} onclick="navTap('${t[0]}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
 const TAB_HISTORY=[];
 const go=t=>{if(!t||t===S.tab)return;if(barcodeReader)stopBarcodeScan();TAB_HISTORY.push(S.tab);S.tab=t;render()};
+/* Tombol tab bawah: Beranda selalu kembali ke tampilan awal (reset pencarian/filter, scroll ke atas) */
+function navTap(t){
+ if(t!=='home'){go(t);return}
+ if(barcodeReader)stopBarcodeScan();
+ S.q='';S.cat='';S.promo=false;
+ if(S.tab==='home'){render()}else{go('home')}
+ window.scrollTo(0,0);
+}
 function handleAppBack(App){
  // Modal/detail dan scanner selalu ditangani sebelum navigasi halaman.
  if(barcodeReader||barcodeControls||$('#scanVideo')){stopBarcodeScan();return}
@@ -828,20 +850,20 @@ function matchQ(k){return P.filter(p=>(!S.cat||p.cat===S.cat)&&(!S.promo||prom(p
 
 /* ===== Scanner barcode v2: BarcodeDetector (cepat) -> cadangan ZXing ===== */
 let barcodeReader=null,barcodeControls=null,scanSession=0;
-const SCAN={stream:null,det:null,zx:null,timer:0,busy:false,found:false,torch:false,facing:'environment',last:'',lastT:0,res:0};
+const SCAN={stream:null,det:null,zx:null,timer:0,busy:false,found:false,torch:false,facing:'environment',last:'',lastT:0,res:0,trkT:0,seen:'',seenN:0};
 const SCAN_FMT=['ean_13','ean_8','upc_a','upc_e','code_128'];
 let SKUIDX=new Map();
 /* Kunci pencocokan: angka -> buang nol di depan (UPC-A 12 digit = EAN-13 diawali 0); selain itu huruf kecil */
 const bcKey=c=>{c=String(c==null?'':c).trim().toLowerCase();return /^\d+$/.test(c)?c.replace(/^0+/,''):c};
 function buildSkuIdx(){const m=new Map();for(const p of P){for(const v of [p.sku,p.bc]){const k=bcKey(v);if(k&&!m.has(k))m.set(k,p)}}SKUIDX=m}
 const findByCode=c=>{const k=bcKey(c);return k?(SKUIDX.get(k)||null):null};
-const SC_IC={flash:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',flip:'<path d="M20 7h-9a5 5 0 0 0-5 5M4 17h9a5 5 0 0 0 5-5"/><path d="M17 4l3 3-3 3M7 14l-3 3 3 3"/>'};
+const SC_IC={flash:'<path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12h.01"/>',flip:'<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/>'};
 
 async function startBarcodeScan(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Kamera tidak didukung di perangkat ini');
  if(SCAN.stream||barcodeReader)return; /* cegah dua sesi scanning bersamaan */
  const session=++scanSession;SCAN.found=false;SCAN.last='';SCAN.lastT=0;
- sheet(`<h2>Scan Barcode</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-fr id=scanFr><i></i><i></i><i></i><i></i><span class=scan-ln></span></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan barcode ke dalam kotak. Pemindaian berlangsung otomatis.</div><div id=scanRes></div><div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="stopBarcodeScan()">Tutup Kamera</button></div>`);
+ sheet(`<h2>Scan Barcode</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-fr id=scanFr><i></i><i></i><i></i><i></i><span class=scan-ln></span></div><div class=scan-trk id=scanTrk></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan barcode ke dalam kotak. Pemindaian berlangsung otomatis.</div><div id=scanRes></div><div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="stopBarcodeScan()">Tutup Kamera</button></div>`);
  try{await scanOpen(session)}
  catch(e){
   if(session!==scanSession)return;
@@ -867,17 +889,47 @@ async function scanOpen(session){
  }
  await scanZX(session,stream);
 }
-/* Jalur cepat: BarcodeDetector, satu deteksi pada satu waktu, jeda 120 ms antar-frame */
+/* Kotak pelacak: posisi barcode (koordinat video) dikonversi ke koordinat layar (object-fit:cover) */
+function scanTrack(x,y,w,h){
+ const v=$('#scanVideo'),t=$('#scanTrk');if(!v||!t||!v.videoWidth)return;
+ const W=v.clientWidth,H=v.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*k)/2,oy=(H-v.videoHeight*k)/2,pd=8;
+ if(!t.classList.contains('show'))t.style.transition='none';
+ t.style.left=(x*k+ox-pd)+'px';t.style.top=(y*k+oy-pd)+'px';t.style.width=(w*k+pd*2)+'px';t.style.height=(h*k+pd*2)+'px';
+ if(!t.classList.contains('show')){void t.offsetWidth;t.style.transition=''}
+ t.classList.add('show');if(t.parentElement)t.parentElement.classList.add('trk');SCAN.trkT=Date.now();
+}
+function scanTrackOff(force){
+ const t=$('#scanTrk');if(!t)return;
+ if(!force&&Date.now()-SCAN.trkT<250)return;
+ t.classList.remove('show','ok','no');if(t.parentElement)t.parentElement.classList.remove('trk');
+}
+function scanTrackZX(res){
+ try{const p=res.getResultPoints&&res.getResultPoints();if(!p||!p.length)return;
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;p.forEach(q=>{x1=Math.min(x1,q.getX());y1=Math.min(y1,q.getY());x2=Math.max(x2,q.getX());y2=Math.max(y2,q.getY())});
+  const w=x2-x1;let h=y2-y1;if(h<w*.3){const c=(y1+y2)/2;h=w*.3;y1=c-h/2}
+  scanTrack(x1,y1,w,h)}catch(e){}
+}
+/* Jalur cepat: BarcodeDetector, satu deteksi pada satu waktu, jeda 100 ms antar-frame */
 function scanLoopNative(session){
  const v=$('#scanVideo');
  const tick=async()=>{
   if(session!==scanSession||!SCAN.det)return;
   if(v&&v.readyState>=2&&!SCAN.busy&&!SCAN.found&&!document.hidden){
    SCAN.busy=true;
-   try{const r=await SCAN.det.detect(v);if(session===scanSession&&r&&r.length)scanHit(r[0].rawValue,session)}catch(e){}
+   try{
+    const r=await SCAN.det.detect(v);
+    if(session===scanSession){
+     if(r&&r.length){
+      const c=r[0],bb=c.boundingBox,code=String(c.rawValue||'');
+      if(bb)scanTrack(bb.x,bb.y,bb.width,bb.height); /* kotak mengikuti barcode */
+      if(code&&code===SCAN.seen)SCAN.seenN++;else{SCAN.seen=code;SCAN.seenN=1}
+      if(SCAN.seenN>=2)scanHit(c.rawValue,session); /* terbaca 2 frame berturut-turut = stabil */
+     }else{SCAN.seen='';SCAN.seenN=0;scanTrackOff()}
+    }
+   }catch(e){}
    SCAN.busy=false;
   }
-  if(session===scanSession)SCAN.timer=setTimeout(tick,120);
+  if(session===scanSession)SCAN.timer=setTimeout(tick,100);
  };
  tick();
 }
@@ -886,7 +938,7 @@ async function scanZX(session,stream){
  const Z=window.ZXingBrowser;if(!Z||!Z.BrowserMultiFormatReader)throw new Error('zx');
  const reader=new Z.BrowserMultiFormatReader();SCAN.zx=reader;
  try{if(reader.options&&typeof reader.options==='object')reader.options.delayBetweenScanAttempts=200}catch(e){}
- const cb=res=>{if(session!==scanSession||!res)return;scanHit(res.getText(),session)};
+ const cb=res=>{if(session!==scanSession||!res)return;scanTrackZX(res);scanHit(res.getText(),session)};
  const v=$('#scanVideo');
  const ctl=reader.decodeFromStream?await reader.decodeFromStream(stream,v,cb):await reader.decodeFromVideoDevice(undefined,v,cb);
  if(session!==scanSession){try{ctl&&ctl.stop()}catch(e){}return}
@@ -899,7 +951,7 @@ function scanHit(raw,session){
  const now=Date.now();if(code===SCAN.last&&now-SCAN.lastT<2500)return;
  SCAN.last=code;SCAN.lastT=now;SCAN.found=true;
  const p=findByCode(code),fr=$('#scanFr');
- if(fr)fr.classList.add(p?'ok':'no');
+ if(fr)fr.classList.add(p?'ok':'no');const tk=$('#scanTrk');if(tk)tk.classList.add(p?'ok':'no');
  try{navigator.vibrate&&navigator.vibrate(p?60:[40,60,40])}catch(e){}
  if(p){
   const rs=$('#scanRes');if(rs)rs.innerHTML='<div class=scan-ld><span class=spin></span>Mencari produk...</div>';
@@ -915,7 +967,7 @@ function scanHit(raw,session){
   if(rs)rs.innerHTML=`<div class=scan-nf><b>Barcode tidak ditemukan</b><span>${esc(code)}</span><button type=button class="btn o w" onclick="scanAgain()">Pindai lagi</button></div>`;
  }
 }
-function scanAgain(){SCAN.found=false;SCAN.lastT=Date.now();const fr=$('#scanFr');if(fr)fr.classList.remove('ok','no');const rs=$('#scanRes');if(rs)rs.innerHTML=''}
+function scanAgain(){SCAN.found=false;SCAN.lastT=Date.now();SCAN.seen='';SCAN.seenN=0;scanTrackOff(true);const fr=$('#scanFr');if(fr)fr.classList.remove('ok','no');const rs=$('#scanRes');if(rs)rs.innerHTML=''}
 function scanManual(){
  const pre=SCAN.found?SCAN.last:'';
  stopBarcodeScan();
@@ -937,7 +989,7 @@ async function scanTorch(){
 }
 async function scanFlip(){
  const nf=SCAN.facing==='environment'?'user':'environment';
- scanCleanup();SCAN.facing=nf;const session=++scanSession;SCAN.found=false;SCAN.last='';
+ scanCleanup();SCAN.facing=nf;const session=++scanSession;SCAN.found=false;SCAN.last='';scanTrackOff(true);
  const fr=$('#scanFr');if(fr)fr.classList.remove('ok','no');const rs=$('#scanRes');if(rs)rs.innerHTML='';
  try{await scanOpen(session)}catch(e){if(session===scanSession){stopBarcodeScan();toast('Tidak dapat membuka kamera.')}}
 }
@@ -947,7 +999,7 @@ function scanCleanup(){
  try{SCAN.zx&&SCAN.zx.reset&&SCAN.zx.reset()}catch(e){}SCAN.zx=null;
  const v=$('#scanVideo');if(v){try{v.pause()}catch(e){}v.srcObject=null}
  if(SCAN.stream){SCAN.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});SCAN.stream=null}
- SCAN.torch=false;SCAN.found=false;barcodeReader=null;
+ SCAN.torch=false;SCAN.found=false;SCAN.seen='';SCAN.seenN=0;barcodeReader=null;
 }
 function stopBarcodeScan(){
  scanCleanup();closeM();
