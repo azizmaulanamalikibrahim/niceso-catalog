@@ -530,6 +530,11 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .mn.mn2 button>svg:last-child{width:16px;height:16px}
 .mn-out{margin-top:22px}
 .mn-out button{color:var(--r)}
+
+/* Announcement UI */
+.notif-btn{position:relative}.notif-count{position:absolute;right:-3px;top:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#e11d2e;color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center;border:2px solid var(--bg);display:none}.notif-count.show{display:block}
+.nf-list{display:flex;flex-direction:column;gap:9px;max-height:min(65vh,620px);overflow:auto;padding:2px 1px 8px}.nf-item{width:100%;text-align:left;display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--bd);border-radius:15px;background:var(--card);cursor:pointer}.nf-dot{width:9px;height:9px;border-radius:50%;background:#e11d2e;flex:none;margin-top:6px}.nf-dot.read{background:transparent;border:1px solid var(--mut)}.nf-item-main{flex:1;min-width:0}.nf-item-main b{display:block;font-size:14px;line-height:1.4}.nf-item-main p{margin:5px 0 6px;color:var(--mut);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nf-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:10px}.nf-type{border-radius:20px;padding:3px 8px;font-weight:700;background:rgba(215,25,32,.1);color:var(--r)}.nf-type.info{background:var(--bd);color:var(--tx)}.nf-detail{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 20px}
+.ann-form{display:grid;gap:10px}.ann-form label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin-bottom:3px}.ann-form input,.ann-form textarea,.ann-form select{margin:0}.ann-form textarea{width:100%;min-height:130px;resize:vertical;padding:12px 14px;border:0;border-radius:14px;background:var(--card);color:var(--tx);font:inherit;outline:0}.ann-status{font-size:11px;padding:4px 9px;border-radius:20px;background:var(--bd);color:var(--mut);font-weight:700}.ann-status.active{background:rgba(22,163,74,.12);color:#16a34a}.ann-status.inactive{background:rgba(120,120,120,.13);color:var(--mut)}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -660,15 +665,35 @@ function drawerGo(k){
 }
 function infoSheet(k){
  if(k==='about'){sheet(`<h2>NICESO CATALOG</h2><div class=kv><span>Versi</span>${APP_VER}</div><div class=kv><span>Jumlah produk</span>${P.length}</div><div class=kv><span>Kategori</span>${CATS.length}</div><p style="color:var(--mut);font-size:13px;line-height:1.5">Katalog produk NICESO untuk melihat harga, promo, dan kode barang dengan cepat.</p><button class="btn o w" onclick="closeM()">Tutup</button>`);return}
- const E={notif:[HDR_IC.bell,'Notifikasi','Belum ada notifikasi','Pengumuman dan info terbaru dari NICESO akan tampil di sini.']};
- const e=E[k];if(!e)return;
- sheet(`<h2>${e[1]}</h2><div class=nf-empty><svg viewBox="0 0 24 24" aria-hidden="true">${e[0]}</svg><b style="color:var(--tx)">${e[2]}</b><p style="margin:6px 0 0;font-size:13px">${e[3]}</p></div><button class="btn o w" onclick="closeM()">Tutup</button>`);
+ if(k==='notif'){sheet(`<div class=row style="align-items:center"><h2 style="margin:0;flex:1">Notifikasi</h2><button type=button class="btn o" style="flex:none;padding:8px 10px;font-size:12px" onclick="markAllAnnouncementsRead()">Tandai dibaca</button></div><div id=announcementList class=nf-list style="margin-top:14px"><div class=empty>Memuat pengumuman...</div></div>`);loadAnnouncementPanel();return}
 }
+const ANN_READ_KEY='niceso_catalog_announcements_read_v1';
+let ANN_ACTIVE=[];
+function readAnnouncementIds(){try{const v=JSON.parse(localStorage.getItem(ANN_READ_KEY)||'[]');return Array.isArray(v)?v.map(String):[]}catch(e){return[]}}
+function saveAnnouncementIds(ids){try{localStorage.setItem(ANN_READ_KEY,JSON.stringify([...new Set(ids.map(String))]))}catch(e){toast('Penyimpanan status baca tidak tersedia di perangkat ini')}}
+function announcementUnread(){const read=new Set(readAnnouncementIds());return ANN_ACTIVE.filter(a=>!read.has(String(a.id))).length}
+function updateAnnouncementBadge(){const b=$('#notifCount');if(!b)return;const n=announcementUnread();b.textContent=n>99?'99+':String(n);b.classList.toggle('show',n>0)}
+async function fetchAnnouncements(){
+ const {data,error}=await sb.from('announcements').select('id,title,content,type,is_active,created_at,updated_at').eq('is_active',true).order('created_at',{ascending:false}).limit(100);
+ if(error)throw error;ANN_ACTIVE=data||[];updateAnnouncementBadge();return ANN_ACTIVE;
+}
+function announcementDate(v){try{return new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+async function loadAnnouncementPanel(){
+ const el=$('#announcementList');if(!el)return;
+ try{const rows=await fetchAnnouncements();if(!el.isConnected)return;const read=new Set(readAnnouncementIds());
+ el.innerHTML=rows.length?rows.map(a=>`<button type=button class=nf-item onclick="openAnnouncement('${a.id}')"><span class="nf-dot ${read.has(String(a.id))?'read':''}"></span><span class=nf-item-main><b>${esc(a.title)}</b><p>${esc(a.content)}</p><span class=nf-meta><span class="nf-type ${a.type==='info'?'info':''}">${a.type==='promo'?'PROMO':'INFO'}</span>${announcementDate(a.created_at)}${read.has(String(a.id))?' · Sudah dibaca':' · Belum dibaca'}</span></span></button>`).join(''):'<div class=nf-empty><svg viewBox="0 0 24 24" aria-hidden="true">'+HDR_IC.bell+'</svg><b style="color:var(--tx)">Belum ada pengumuman</b><p style="margin:6px 0 0;font-size:13px">Pengumuman dan info terbaru dari NICESO akan tampil di sini.</p></div>';
+ }catch(e){if(el.isConnected)el.innerHTML=`<div class=empty>Tidak dapat memuat pengumuman.<br><small>${esc(e.message||e)}</small><br><button type=button class="btn o" style="margin-top:12px" onclick="loadAnnouncementPanel()">Coba lagi</button></div>`}
+}
+function openAnnouncement(id){
+ const a=ANN_ACTIVE.find(x=>String(x.id)===String(id));if(!a)return;const ids=readAnnouncementIds();if(!ids.includes(String(id))){ids.push(String(id));saveAnnouncementIds(ids)}updateAnnouncementBadge();
+ sheet(`<button type=button class="btn o" style="margin-bottom:12px" onclick="infoSheet('notif')">‹ Kembali ke Notifikasi</button><span class="nf-type ${a.type==='info'?'info':''}">${a.type==='promo'?'PROMO':'INFO'}</span><h2 style="margin:12px 0 4px">${esc(a.title)}</h2><small style="color:var(--mut)">${announcementDate(a.created_at)}</small><div class=nf-detail>${esc(a.content)}</div><button class="btn w" onclick="closeM()">Tutup</button>`);
+}
+async function markAllAnnouncementsRead(){try{const rows=await fetchAnnouncements();saveAnnouncementIds([...readAnnouncementIds(),...rows.map(a=>String(a.id))]);updateAnnouncementBadge();loadAnnouncementPanel()}catch(e){toast('Gagal memperbarui status baca')}}
 /* ===== Banner promo & halaman Promo ===== */
 const svgi=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICX={cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'};
 const ic=n=>svgi(ICX[n]);
-const AIC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',img:ICX.img};
+const AIC={bell:HDR_IC.bell,dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',img:ICX.img};
 function dataCheck(){const n=P.length,nf=P.filter(p=>!p.url).length,np=P.filter(p=>!(p.normal>0)).length,pr=P.filter(p=>p.on&&!(p.promo>0)).length;
  const row=(l,v,bad)=>`<div class=kv><span>${l}</span><b class="${bad?'red':''}">${v}</b></div>`;
  return `<div class="admin-panel"><h3>Status &amp; validasi data</h3><p>Ringkasan kondisi data katalog saat ini.</p>${row('Sinkronisasi',OFF?'Offline (data tersimpan di HP)':'Online',OFF)}${row('Jumlah produk',n.toLocaleString('id-ID'))}${row('Jumlah kategori',CATS.length)}${row('Produk tanpa foto',nf,nf>0)}${row('Harga normal belum diisi',np,np>0)}${row('Promo aktif tanpa harga promo',pr,pr>0)}</div>`}
@@ -730,8 +755,8 @@ function home(){
  const iScan='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>';
  const en=HOME_ENTER;HOME_ENTER=false;
  const catTiles=catCircles(en);
- $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="openDrawer()" aria-label="Menu">${svg(HDR_IC.menu)}</button><img class=hdr-lg src="assets/icon-logo.png" alt="NICESO"><div class=hdr-tx><b>NICESO CATALOG</b><span>Produk Collection</span></div><div class=hdr-r><button type=button class=ib onclick="infoSheet('notif')" aria-label="Notifikasi">${svg(HDR_IC.bell)}</button></div></div><div class=sr><input id=q type=search placeholder="Cari nama produk atau kode barang..." value="${esc(S.q)}"><button class=scan-btn onclick="startBarcodeScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div></div>${promoBanner(en)}<div class=cc-grid>${catTiles}</div><div id=hs${en?` class=rise style="--i:5" onanimationend="this.classList.remove('rise')"`:''}></div><div class=hd id=cn></div><div id=g class=g3></div><div id=gm></div>`;
- $('#q').oninput=e=>{S.q=e.target.value;grid();noteSearch()};grid()}
+ $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="openDrawer()" aria-label="Menu">${svg(HDR_IC.menu)}</button><img class=hdr-lg src="assets/icon-logo.png" alt="NICESO"><div class=hdr-tx><b>NICESO CATALOG</b><span>Produk Collection</span></div><div class=hdr-r><button type=button class="ib notif-btn" onclick="infoSheet('notif')" aria-label="Notifikasi">${svg(HDR_IC.bell)}<span id=notifCount class=notif-count></span></button></div></div><div class=sr><input id=q type=search placeholder="Cari nama produk atau kode barang..." value="${esc(S.q)}"><button class=scan-btn onclick="startBarcodeScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div></div>${promoBanner(en)}<div class=cc-grid>${catTiles}</div><div id=hs${en?` class=rise style="--i:5" onanimationend="this.classList.remove('rise')"`:''}></div><div class=hd id=cn></div><div id=g class=g3></div><div id=gm></div>`;
+ $('#q').oninput=e=>{S.q=e.target.value;grid();noteSearch()};grid();updateAnnouncementBadge()}
 function grid(){const k=S.q.trim().toLowerCase(),flt=!!(k||S.cat||S.promo),hs=$('#hs'),cn=$('#cn'),g=$('#g'),gm=$('#gm');
  if(!hs||!cn||!g||!gm)return;
  hs.style.display=flt?'none':'';cn.style.display=flt?'':'none';g.style.display=flt?'':'none';
@@ -1244,7 +1269,7 @@ async function doLogout(){
 }
 
 /* ----- Rangka dashboard ----- */
-const ADM_MENU=[['ov','Overview','dash'],['prod','Produk','box'],['kat','Kategori','tag'],['pop','Produk Populer','star'],['ana','Analitik','chart'],['usr','Pengguna','users'],['set','Pengaturan','gear']];
+const ADM_MENU=[['ov','Overview','dash'],['prod','Produk','box'],['kat','Kategori','tag'],['pop','Produk Populer','star'],['ana','Analitik','chart'],['ann','Pengumuman','bell'],['usr','Pengguna','users'],['set','Pengaturan','gear']];
 let ADM_ENTER=false,ADM_RK=7,ADM_PN=80;
 function admSide(on){const s=$('#admSide'),o=$('#admOv');if(s)s.classList.toggle('open',!!on);if(o)o.classList.toggle('on',!!on)}
 function admGo(k){S.adm=k;ADM_PN=80;admSide(false);adminPage();window.scrollTo(0,0)}
@@ -1257,7 +1282,7 @@ function adminPage(){
  $('#v').innerHTML=`<div class="admin-shell${enter?' adm-in':''}"><div class=adm-ov id=admOv onclick="admSide(false)"></div><aside class=admin-side id=admSide><div class=admin-brand><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div><b>NICESO</b><small>ADMIN DASHBOARD</small></div></div><div class=admin-nav>${nav}</div><div class=admin-side-foot>Masuk sebagai<br><b style="color:var(--tx)">${esc(adminName())}</b><br><small>${esc(S.adminEmail||'')}</small></div></aside><main class=admin-main><header class=adm-top><button type=button class="ib adm-menu" onclick="admSide(true)" aria-label="Buka menu">${svgi(HDR_IC.menu)}</button><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div class=adm-t><b>Dashboard Admin</b><small>${esc(adminName())} · ${date}</small></div><span class="adm-st${off?' off':''}"><i></i>${off?'Offline':'Online'}</span><button type=button class="ib" onclick="applyTheme(curTheme()==='dark'?'light':'dark');adminPage()" aria-label="Ganti tema">${ic(curTheme()==='dark'?'sun':'moon')}</button><button type=button class="btn o adm-lo" onclick="logout()">${svgi(AIC.out)}<span>Keluar</span></button></header><div class=admin-head><div><h2>${act}</h2></div></div><section id=admBody class=admin-content></section></main></div>`;
  admBody();
 }
-function admBody(){const el=$('#admBody');if(!el)return;({ov:admOv,prod:admProd,kat:admKat,pop:admPop,ana:admAna,usr:admUsr,set:admSet})[S.adm](el)}
+function admBody(){const el=$('#admBody');if(!el)return;({ov:admOv,prod:admProd,kat:admKat,pop:admPop,ana:admAna,ann:admAnn,usr:admUsr,set:admSet})[S.adm](el)}
 const rngChips=()=>`<div class=chips style="padding:0 0 14px">${[[7,'7 hari'],[30,'30 hari'],[0,'Sepanjang waktu']].map(c=>`<span class="chip${ADM_RK===c[0]?' on':''}" onclick="admRange(${c[0]})">${c[1]}</span>`).join('')}</div>`;
 function admRange(d){ADM_RK=d;admBody()}
 
@@ -1387,6 +1412,40 @@ async function admAna(el){
  b.innerHTML=`<div class=admin-kpis>${k(0,'Pencarian',nfmt(sS),ADM_RK===0?'Sepanjang waktu':ADM_RK+' hari terakhir')}${k(1,'Klik produk',nfmt(sO),ADM_RK===0?'Sepanjang waktu':ADM_RK+' hari terakhir')}${k(2,'Rata-rata / hari',nfmt(Math.round((rows.reduce((a,r)=>a+r.searches+r.opens,0))/Math.max(1,rows.length))),'Pencarian + klik')}${k(3,'Hari tersibuk',busy,'Pada rentang grafik')}</div>${apn('Grafik aktivitas harian',ADM_RK===0?'Grafik menampilkan 90 hari terakhir; kartu di atas memakai total sepanjang waktu.':'Pencarian dan klik produk per hari',barChart(rows))}`;
 }
 
+/* ----- Pengumuman Admin ----- */
+let ANN_EDIT_ID=null;
+async function admAnn(el){
+ el.innerHTML='<div class=empty>Memuat pengumuman...</div>';
+ const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false});
+ if(S.adm!=='ann')return;
+ if(error){el.innerHTML=apn('Pengumuman','Fitur ini membutuhkan migration_v3.sql.',`<div class=adm-warn>Jalankan file <b>migration_v3.sql</b> di Supabase SQL Editor, lalu muat ulang aplikasi.<br><small>${esc(error.message||error)}</small></div>`);return}
+ const rows=data||[];
+ el.innerHTML=`${apn('Kelola pengumuman','Buat informasi Promo atau Info yang akan tampil kepada seluruh pengguna NICESO CATALOG.',`<button type=button class=btn onclick="annEditor()">${ic('plus')} Buat Pengumuman</button>`)}<div style="margin-top:16px"></div>${apn('Daftar pengumuman',`${rows.length} pengumuman tersimpan. Pengumuman nonaktif tidak ditampilkan kepada pengguna.`,`<div class=admin-list style="border:0;padding:0">${rows.map(a=>`<div class=li style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(a.title)}</b><span class="nf-type ${a.type==='info'?'info':''}">${a.type==='promo'?'PROMO':'INFO'}</span><span class="ann-status ${a.is_active?'active':'inactive'}">${a.is_active?'AKTIF':'NONAKTIF'}</span></div><small>${esc(a.content).slice(0,180)}${a.content.length>180?'…':''}</small><br><small>${announcementDate(a.created_at)}</small></div><div class=admin-actions><button type=button class="btn o" onclick="annEditor('${a.id}')">Edit</button><button type=button class="btn o" onclick="annToggle('${a.id}',${a.is_active?'false':'true'})">${a.is_active?'Sembunyikan':'Aktifkan'}</button><button type=button class="btn o" onclick="annDelete('${a.id}')">Hapus</button></div></div>`).join('')||'<div class=empty>Belum ada pengumuman</div>'}</div>`)}`;
+}
+async function annEditor(id){
+ ANN_EDIT_ID=id||null;let a=null;
+ if(id){const {data,error}=await sb.from('announcements').select('*').eq('id',id).single();if(error)return toast('Gagal memuat pengumuman: '+error.message);a=data}
+ sheet(`<h2>${a?'Edit':'Buat'} Pengumuman</h2><form class=ann-form onsubmit="event.preventDefault();annSave()"><div><label for=annTitle>Judul Pengumuman *</label><input id=annTitle type=text maxlength=160 required placeholder="Contoh: Promo Akhir Tahun" value="${a?esc(a.title):''}"></div><div><label for=annContent>Isi Pengumuman *</label><textarea id=annContent required maxlength=5000 placeholder="Tulis isi pengumuman...">${a?esc(a.content):''}</textarea></div><div><label for=annType>Jenis Pengumuman</label><select id=annType><option value=promo ${a?.type==='promo'?'selected':''}>Promo</option><option value=info ${a?.type==='info'?'selected':''}>Info</option></select></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=annActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan pengumuman kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=annSaveBtn class=btn>Simpan</button></div></form>`);
+}
+async function annSave(){
+ const title=$('#annTitle')?.value.trim(),content=$('#annContent')?.value.trim(),type=$('#annType')?.value,is_active=!!$('#annActive')?.checked,b=$('#annSaveBtn');
+ if(!title||!content)return toast('Judul dan isi pengumuman wajib diisi');if(!['promo','info'].includes(type))return toast('Jenis pengumuman tidak valid');
+ if(b){if(b.disabled)return;b.disabled=true;b.textContent='Menyimpan...'}
+ const payload={title,content,type,is_active,updated_at:new Date().toISOString()};
+ const {error}=ANN_EDIT_ID?await sb.from('announcements').update(payload).eq('id',ANN_EDIT_ID):await sb.from('announcements').insert(payload);
+ if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast('Gagal menyimpan: '+error.message)}
+ closeM();toast('Pengumuman berhasil disimpan');await admAnn($('#admBody'));fetchAnnouncements().catch(()=>{});
+}
+async function annToggle(id,on){
+ const {error}=await sb.from('announcements').update({is_active:on,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error)return toast('Gagal mengubah status: '+error.message);toast(on?'Pengumuman diaktifkan':'Pengumuman disembunyikan');await admAnn($('#admBody'));fetchAnnouncements().catch(()=>{});
+}
+async function annDelete(id){
+ if(!confirm('Hapus pengumuman ini secara permanen?'))return;
+ const {error}=await sb.from('announcements').delete().eq('id',id);
+ if(error)return toast('Gagal menghapus: '+error.message);toast('Pengumuman dihapus');await admAnn($('#admBody'));fetchAnnouncements().catch(()=>{});
+}
+
 /* ----- Pengguna ----- */
 async function admUsr(el){
  el.innerHTML='<div class=empty>Memuat...</div>';
@@ -1413,10 +1472,12 @@ async function admSet(el){
 
 if(localStorage.theme&&localStorage.theme!=='auto')document.documentElement.dataset.theme=localStorage.theme;
 (async()=>{try{await load()}catch(e){$('#v').innerHTML='<div class=pad>Tidak bisa memuat data. Periksa internet dan config.js.<br><small>'+esc(e.message||e)+'</small></div>';hideSplash();return}
- S.admin=await chkAdmin().catch(()=>false);render();hideSplash();
+ S.admin=await chkAdmin().catch(()=>false);render();hideSplash();fetchAnnouncements().catch(()=>{});
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.admin){setTimeout(()=>{S.admin=false;S.adminEmail='';if(S.tab==='admin')S.tab='me';render()},0)}});
  await registerAndroidBackHandler();
  const rf=async()=>{try{await load()}catch(e){return}if(S.tab==='home')render(true);else if(S.tab==='cat'||S.tab==='fav'||S.tab==='promo'||S.tab==='list')render()};
  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'products'},rf).subscribe();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)rf()})})();
+ sb.channel('announcements-rt').on('postgres_changes',{event:'*',schema:'public',table:'announcements'},()=>fetchAnnouncements().catch(()=>{})).subscribe();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rf();fetchAnnouncements().catch(()=>{})}});
+ window.addEventListener('online',()=>fetchAnnouncements().catch(()=>{}))})();
 </script></body></html>
