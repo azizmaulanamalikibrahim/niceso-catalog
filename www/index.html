@@ -461,6 +461,19 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .scan-trk.ok{border-color:#22c55e;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 16px rgba(34,197,94,.6)}
 .scan-trk.no{border-color:#f59e0b}
 .scan-box.trk .scan-ln{display:none}
+/* ===== Visual Search: loading ===== */
+.vs-pv{height:90px;border-radius:12px;display:block;margin:0 auto 12px}
+.vs-ld{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tx);font-size:14px}
+.vs-sp{width:18px;height:18px;border:2.5px solid var(--bd);border-top-color:var(--r);border-radius:50%;animation:spn .7s linear infinite}
+.vs-bar{height:3px;width:60%;margin:12px auto 0;border-radius:3px;background:var(--bd);overflow:hidden}
+.vs-bar i{display:block;height:100%;width:40%;border-radius:3px;background:var(--r);animation:vsbar 1.1s ease-in-out infinite}
+@keyframes vsbar{0%{margin-left:-40%}100%{margin-left:100%}}
+.vs-sk{border-radius:18px;background:var(--card);overflow:hidden;padding-bottom:14px}
+.vs-sk i{display:block;aspect-ratio:1.08;background:linear-gradient(90deg,var(--bd) 25%,rgba(128,128,128,.12) 50%,var(--bd) 75%);background-size:200% 100%;animation:vsh 1.2s linear infinite}
+.vs-sk b{display:block;height:10px;margin:10px 12px 0;border-radius:6px;background:var(--bd)}
+.vs-sk b+b{width:50%}
+@keyframes vsh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.vs-sp,.vs-bar i,.vs-sk i{animation-duration:2.4s}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -728,8 +741,24 @@ async function proc(file){const b=await createImageBitmap(file);const sc=Math.mi
 function hashOf(b){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(b,0,0,8,8);const d=x.getImageData(0,0,8,8).data,v=[];for(let i=0;i<64;i++)v.push(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);const a=v.reduce((s,n)=>s+n)/64;return v.map(n=>n>=a?'1':'0').join('')}
 const dist=(a,b)=>{if(!a||!b||a.length!==b.length)return 64;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d};
 function vis(){$('#v').innerHTML=`<div class=pad><h2>Visual Search</h2><div class=row><button class=btn onclick="$('#fc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#fg').click()">${ic('img')}Upload foto</button></div><input id=fc type=file accept="image/*" capture=environment hidden><input id=fg type=file accept="image/*" hidden><div id=vr style="color:var(--mut);text-align:center;margin-top:24px">Foto barang untuk mencari produk yang mirip. Hasil terbaik: barang di tengah, latar polos, cahaya cukup.</div></div><div id=g></div>`;
- const h=async e=>{const f=e.target.files[0];if(!f)return;const{blob,hash}=await proc(f);const all=P.filter(p=>p.hash&&p.url).map(p=>({p,d:dist(hash,p.hash)})).sort((a,b)=>a.d-b.d),main=all.filter(x=>x.d<=12).slice(0,5).map(x=>x.p),alt=main.length<5?all.filter(x=>x.d>12&&x.d<=22).slice(0,3).map(x=>x.p):[],r=main.concat(alt);
-  $('#vr').innerHTML=`<img src="${URL.createObjectURL(blob)}" style="height:90px;border-radius:12px"><br>Produk paling mirip`;$('#g').innerHTML=r.length?(main.length?`<div class=hd>Hasil utama (${main.length})</div><div class=grid>${main.map(card).join('')}</div>`:'')+(alt.length?`<div class=hd>Alternatif (${alt.length})</div><div class=grid>${alt.map(card).join('')}</div>`:''):`<div class=pm-empty><div class=pm-ei>${svgi(ICX.search)}</div><b>Foto belum ditemukan</b><p>Tidak ada produk yang cukup mirip. Coba foto dengan latar polos dan cahaya cukup.</p></div>`};
+ const h=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const vr=$('#vr'),g=$('#g'),bt=[...document.querySelectorAll('#v .pad .row .btn')],t0=Date.now(),u0=URL.createObjectURL(f),alive=()=>$('#vr')===vr;
+ /* Loading: tombol dikunci, foto langsung tampil, ada spinner + teks tahap + kartu skeleton */
+ bt.forEach(b=>b.disabled=true);
+ vr.innerHTML=`<img src="${u0}" class=vs-pv alt=""><div class=vs-ld role=status><span class=vs-sp></span><b id=vsT>Membaca foto...</b></div><div class=vs-bar><i></i></div>`;
+ g.innerHTML=`<div class=grid>${'<div class=vs-sk><i></i><b></b><b></b></div>'.repeat(4)}</div>`;
+ try{
+  const{blob,hash}=await proc(f);if(!alive())return;
+  const t=$('#vsT');if(t)t.textContent='Mencari produk yang mirip...';
+  /* loading minimal 0,8 detik agar tidak berkedip saat hasil cepat */
+  await new Promise(r=>setTimeout(r,Math.max(120,800-(Date.now()-t0))));if(!alive())return;
+  const all=P.filter(p=>p.hash&&p.url).map(p=>({p,d:dist(hash,p.hash)})).sort((a,b)=>a.d-b.d),main=all.filter(x=>x.d<=12).slice(0,5).map(x=>x.p),alt=main.length<5?all.filter(x=>x.d>12&&x.d<=22).slice(0,3).map(x=>x.p):[],r=main.concat(alt);
+  $('#vr').innerHTML=`<img src="${URL.createObjectURL(blob)}" style="height:90px;border-radius:12px"><br>Produk paling mirip`;$('#g').innerHTML=r.length?(main.length?`<div class=hd>Hasil utama (${main.length})</div><div class=grid>${main.map(card).join('')}</div>`:'')+(alt.length?`<div class=hd>Alternatif (${alt.length})</div><div class=grid>${alt.map(card).join('')}</div>`:''):`<div class=pm-empty><div class=pm-ei>${svgi(ICX.search)}</div><b>Foto belum ditemukan</b><p>Tidak ada produk yang cukup mirip. Coba foto dengan latar polos dan cahaya cukup.</p></div>`;
+ }catch(err){
+  if(alive()){vr.innerHTML='<b style="color:var(--tx)">Foto tidak bisa diproses</b><br>Coba foto lain atau ulangi.';g.innerHTML=''}
+ }finally{bt.forEach(b=>b.disabled=false);URL.revokeObjectURL(u0)}
+};
  $('#fc').onchange=h;$('#fg').onchange=h}
 /* ===== Profil & Admin ===== */
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('niceso'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
