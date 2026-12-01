@@ -474,6 +474,11 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .vs-sk b+b{width:50%}
 @keyframes vsh{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.vs-sp,.vs-bar i,.vs-sk i{animation-duration:2.4s}}
+/* ===== Perbaikan: panel admin tidak boleh melebihi lebar layar ===== */
+/* 1fr = minmax(auto,1fr) membuat kolom melebar mengikuti teks panjang; minmax(0,1fr) menahannya sebatas layar */
+@media(max-width:900px){.admin-panels{grid-template-columns:minmax(0,1fr)}}
+.admin-panels>*,.admin-panel,.admin-content,.admin-main{min-width:0;max-width:100%}
+.pr-row{min-width:0}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -782,16 +787,20 @@ async function saveP(){const sku=$('#fs').value.trim(),name=$('#fn').value.trim(
  await sb.from('categories').upsert({name:cat});await load();closeM();admRefresh();toast('Tersimpan')}catch(e){$('#sv').disabled=false;toast('Gagal: '+(e.message||e))}}
 /* ===== Upload foto massal (nama file = SKU) ===== */
 async function bulkPhotos(e){
-  const files=[...e.target.files];e.target.value='';
+  const files=[...e.target.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name));e.target.value='';
   if(!files.length)return;
-  const bySku=new Map(P.map(p=>[p.sku.toLowerCase(),p]));
-  const todo=[],miss=[];
+  /* Kunci pencocokan: SKU atau barcode; angka -> nol di depan diabaikan (sama seperti scanner) */
+  const idx=new Map();for(const p of P){for(const v of [p.sku,p.bc]){const k=bcKey(v);if(k&&!idx.has(k))idx.set(k,p)}}
+  const todo=[],miss=[],dup=[],seen=new Set();
   for(const f of files){
-    const k=f.name.replace(/\.[^.]+$/,'').trim().toLowerCase();
-    const p=bySku.get(k);
-    p?todo.push({f,p}):miss.push(f.name);
+    const stem=f.name.replace(/\.[^.]+$/,'').trim();
+    /* urutan coba: nama persis -> tanpa akhiran "(1)" bawaan unduhan -> tanpa spasi */
+    const p=idx.get(bcKey(stem))||idx.get(bcKey(stem.replace(/\s*\(\d+\)$/,'')))||idx.get(bcKey(stem.replace(/\s+/g,'')))||null;
+    if(!p){miss.push(f.name);continue}
+    if(seen.has(p.id)){dup.push(f.name);continue}
+    seen.add(p.id);todo.push({f,p});
   }
-  if(!todo.length)return alert('Tidak ada foto yang cocok dengan SKU.\nPastikan nama file = SKU, contoh: 12345.jpg');
+  if(!todo.length)return alert('Tidak ada foto yang cocok dengan SKU.\nNama file yang terbaca: '+(files.slice(0,3).map(f=>f.name).join(', ')||'-')+'\nContoh SKU di aplikasi: '+P.slice(0,3).map(p=>p.sku).join(', ')+'\nNama file harus = SKU, contoh: 12345.jpg. Pilih foto lewat aplikasi File/Dokumen, bukan Galeri.');
   if(!confirm(todo.length+' dari '+files.length+' foto cocok dengan SKU produk.\nFoto lama produk tersebut akan diganti. Lanjut?'))return;
   let n=0;const fail=[];let firstErr='';
   for(let i=0;i<todo.length;i++){
@@ -811,6 +820,7 @@ async function bulkPhotos(e){
   let msg='Berhasil: '+n+' foto';
   if(fail.length)msg+='\nGagal: '+fail.length+' ('+firstErr+')\n'+fail.slice(0,10).join(', ');
   if(miss.length)msg+='\nTidak cocok SKU: '+miss.length+'\n'+miss.slice(0,10).join(', ');
+  if(dup.length)msg+='\nDilewati (SKU ganda): '+dup.length+'\n'+dup.slice(0,10).join(', ');
   alert(msg);
 }
 /* ===== Excel & Backup ===== */
@@ -1237,7 +1247,7 @@ async function admPop(el){
  b.className='';
  if(r.e){b.innerHTML=MIG;return}
  const rows=r.d||[];
- b.innerHTML=rows.length?`<div class=admin-panels>${apn('Ranking produk populer','Skor = pencarian x1 + klik x2',popRows(rows,'sc'))}<div style="display:grid;gap:16px;align-content:start">${apn('Paling sering dicari','Jumlah pencarian',popRows(rows,'s'))}${apn('Paling sering diklik','Jumlah klik / buka detail',popRows(rows,'o'))}</div></div>`:`<div class=pm-empty><div class=pm-ei>${svgi(AIC.chart)}</div><b>Belum ada aktivitas</b><p>Aktivitas pencarian dan klik produk pada periode ini belum tercatat.</p></div>`;
+ b.innerHTML=rows.length?`<div class=admin-panels>${apn('Ranking produk populer','Skor = pencarian x1 + klik x2',popRows(rows,'sc'))}<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-width:0">${apn('Paling sering dicari','Jumlah pencarian',popRows(rows,'s'))}${apn('Paling sering diklik','Jumlah klik / buka detail',popRows(rows,'o'))}</div></div>`:`<div class=pm-empty><div class=pm-ei>${svgi(AIC.chart)}</div><b>Belum ada aktivitas</b><p>Aktivitas pencarian dan klik produk pada periode ini belum tercatat.</p></div>`;
 }
 async function admAna(el){
  const days=ADM_RK===0?90:ADM_RK;
@@ -1274,7 +1284,7 @@ async function setRole(id,mk){
 /* ----- Pengaturan ----- */
 async function admSet(el){
  const st=(l,v,good)=>`<div class=kv><span>${l}</span><b class="${good?'':'red'}">${v}</b></div>`;
- el.innerHTML=`${dataCheck()}<div style="margin-top:16px"></div>${apn('Status fitur database','Fitur baru membutuhkan <b>migration_v2.sql</b> (sekali saja).',`<div id=migB>${st('Aktivitas &amp; Produk Populer','Memeriksa...',true)}${st('Kolom barcode produk',HAS_BC?'Aktif':'Belum aktif',HAS_BC)}${st('Urutan &amp; prioritas kategori',HAS_CATX?'Aktif':'Belum aktif',HAS_CATX)}</div>`)}<div style="margin-top:16px"></div>${apn('Impor dan ekspor data','Kelola data katalog menggunakan file Excel.',`<button type=button class="btn w" onclick="$('#xi').click()">${ic('up')}Import Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)"><button type=button class="btn o w" onclick="expX()">${ic('down')}Export Excel</button><button type=button class="btn o w" onclick="$('#xp').click()">${ic('img')}Upload Foto Massal</button><input id=xp type=file accept="image/*" multiple hidden onchange="bulkPhotos(event)"><p style="margin-top:14px">Kolom Excel: SKU | Nama Barang | Kategori | Harga Normal | Harga Promo | Status (PROMO/NORMAL). SKU yang sudah ada diperbarui (foto tetap). Foto massal: nama file = SKU, contoh 12345.jpg.</p>`)}<div style="margin-top:16px"></div>${apn('Keamanan akun','Sesi login dikelola oleh Supabase. Password tidak pernah disimpan di aplikasi.',`<button type=button class="btn o w" onclick="chpw()">Ganti password admin</button><button type=button class="btn o w" onclick="logout()">${svgi(AIC.out)}Keluar dari akun</button>`)}<div style="margin-top:16px"></div>${apn('Tentang',null,`<div class=kv><span>Versi aplikasi</span>${APP_VER}</div><div class=kv><span>Tema</span>${curTheme()==='dark'?'Gelap':'Terang'}</div><div class=dr-tr style="margin-top:12px">${[['light','sun','Terang'],['dark','moon','Gelap']].map(x=>`<button type=button class="dr-tb ${curTheme()===x[0]?'on':''}" onclick="applyTheme('${x[0]}');setTimeout(admSet.bind(null,$('#admBody')),340)">${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</div>`)}`;
+ el.innerHTML=`${dataCheck()}<div style="margin-top:16px"></div>${apn('Status fitur database','Fitur baru membutuhkan <b>migration_v2.sql</b> (sekali saja).',`<div id=migB>${st('Aktivitas &amp; Produk Populer','Memeriksa...',true)}${st('Kolom barcode produk',HAS_BC?'Aktif':'Belum aktif',HAS_BC)}${st('Urutan &amp; prioritas kategori',HAS_CATX?'Aktif':'Belum aktif',HAS_CATX)}</div>`)}<div style="margin-top:16px"></div>${apn('Impor dan ekspor data','Kelola data katalog menggunakan file Excel.',`<button type=button class="btn w" onclick="$('#xi').click()">${ic('up')}Import Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)"><button type=button class="btn o w" onclick="expX()">${ic('down')}Export Excel</button><button type=button class="btn o w" onclick="$('#xp').click()">${ic('img')}Upload Foto Massal</button><input id=xp type=file accept="image/jpeg,image/png,image/webp,application/octet-stream" multiple hidden onchange="bulkPhotos(event)"><p style="margin-top:14px">Kolom Excel: SKU | Nama Barang | Kategori | Harga Normal | Harga Promo | Status (PROMO/NORMAL). SKU yang sudah ada diperbarui (foto tetap). Foto massal: nama file = SKU, contoh 12345.jpg.</p>`)}<div style="margin-top:16px"></div>${apn('Keamanan akun','Sesi login dikelola oleh Supabase. Password tidak pernah disimpan di aplikasi.',`<button type=button class="btn o w" onclick="chpw()">Ganti password admin</button><button type=button class="btn o w" onclick="logout()">${svgi(AIC.out)}Keluar dari akun</button>`)}<div style="margin-top:16px"></div>${apn('Tentang',null,`<div class=kv><span>Versi aplikasi</span>${APP_VER}</div><div class=kv><span>Tema</span>${curTheme()==='dark'?'Gelap':'Terang'}</div><div class=dr-tr style="margin-top:12px">${[['light','sun','Terang'],['dark','moon','Gelap']].map(x=>`<button type=button class="dr-tb ${curTheme()===x[0]?'on':''}" onclick="applyTheme('${x[0]}');setTimeout(admSet.bind(null,$('#admBody')),340)">${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</div>`)}`;
  const p=await fetchPop(0,true);
  const b=$('#migB');if(b&&S.adm==='set'){const row=b.querySelector('.kv');if(row)row.outerHTML=st('Aktivitas &amp; Produk Populer',p?'Aktif':'Belum aktif',!!p)}
 }
