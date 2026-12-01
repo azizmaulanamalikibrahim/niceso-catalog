@@ -479,6 +479,16 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 @media(max-width:900px){.admin-panels{grid-template-columns:minmax(0,1fr)}}
 .admin-panels>*,.admin-panel,.admin-content,.admin-main{min-width:0;max-width:100%}
 .pr-row{min-width:0}
+/* ===== Penampil foto penuh ===== */
+#phv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease;touch-action:none;overflow:hidden}
+#phv.on{opacity:1}
+#phv img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.phv-h{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.phv-h.off{opacity:0}
+.bigw{position:relative}
+.bigw .big{cursor:zoom-in}
+.zm{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;pointer-events:none}
+.zm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -541,6 +551,11 @@ const TAB_HISTORY=[];
 const go=t=>{if(!t||t===S.tab)return;if(barcodeReader)stopBarcodeScan();TAB_HISTORY.push(S.tab);S.tab=t;render()};
 /* Tombol tab bawah: Beranda selalu kembali ke tampilan awal (reset pencarian/filter, scroll ke atas) */
 function navTap(t){
+ if(t==='fav'){ /* Favorit: selalu tampil ulang dengan animasi dan kembali ke atas (juga saat sudah di tab Favorit) */
+  if(barcodeReader)stopBarcodeScan();
+  if(S.tab==='fav'){render()}else{go('fav')}
+  window.scrollTo(0,0);return
+ }
  if(t!=='home'){go(t);return}
  if(barcodeReader)stopBarcodeScan();
  S.q='';S.cat='';S.promo=false;
@@ -548,6 +563,7 @@ function navTap(t){
  window.scrollTo(0,0);
 }
 function handleAppBack(App){
+ if($('#phv')){closePhoto();return}
  // Modal/detail dan scanner selalu ditangani sebelum navigasi halaman.
  if(barcodeReader||barcodeControls||$('#scanVideo')){stopBarcodeScan();return}
  if($('#drawer')?.classList.contains('on')){closeDrawer();return}
@@ -687,7 +703,7 @@ function grid(){const k=S.q.trim().toLowerCase(),flt=!!(k||S.cat||S.promo),hs=$(
 function filtMore(){FILTN+=PAGE;grid()}
 function cats(){const inf={};for(const p of P)inf[p.cat]=(inf[p.cat]||0)+1;
  $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(IC.cat)}</span><div class=hdr-tx><b>Kategori</b><span>Temukan produk berdasarkan kategori</span></div></div></div>${CATS.length?`<div class=kg>${CATS.map((c,i)=>{const b=P.find(p=>p.cat===c&&p.url);return `<div class="kc rise" style="--i:${i%8}" onclick="S.cat=this.dataset.c;S.promo=false;S.q='';go('home')" data-c="${esc(c)}"><div class=kc-im>${b?`<img loading=lazy src="${b.url}" alt="">`:svgi(ICX.img)}</div><b>${esc(c)}</b><small>${inf[c]||0} produk</small><span class=kc-ar>${svgi(PM_IC.arrow)}</span></div>`}).join('')}</div>`:'<div class=empty>Belum ada kategori</div>'}`}
-function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div class=pad><h2>Favorit</h2></div><div class=grid>${l.length?l.map(card).join(''):`<div class=pm-empty style="grid-column:1/-1"><div class=pm-ei>${svgi(IC.fav)}</div><b>Belum ada favorit</b><p>Ketuk ikon hati pada produk untuk menyimpannya di sini.</p><button type=button class=btn onclick="drawerGo('home')">Cari produk</button></div>`}</div>`}
+function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div class="pad rise"><h2>Favorit</h2></div><div class=grid>${l.length?l.map((p,i)=>card(p).replace('<div class=card ','<div class="card rise" style="--i:'+(i%8)+'" ')).join(''):`<div class="pm-empty rise" style="grid-column:1/-1"><div class=pm-ei>${svgi(IC.fav)}</div><b>Belum ada favorit</b><p>Ketuk ikon hati pada produk untuk menyimpannya di sini.</p><button type=button class=btn onclick="drawerGo('home')">Cari produk</button></div>`}</div>`}
 /* ===== Detail ===== */
 /* Bottom sheet: slide-up, handle, tarik naik/turun, backdrop, kunci scroll latar */
 function sheet(h,drag){
@@ -731,7 +747,52 @@ function sheetDrag(p,keep){
 const closeM=()=>{$('#m').classList.remove('on');document.documentElement.classList.remove('lock')};
 $('#m').onclick=e=>{if(e.target.id==='m')closeM()};
 $('#m').addEventListener('touchmove',e=>{if(e.target.id==='m'&&e.cancelable)e.preventDefault()},{passive:false}); /* area gelap tidak menggeser halaman belakang */
-function detail(id){if(!$('#m').classList.contains('on'))noteView(id);const p=P.find(x=>x.id===id);sheet(`${p.url?`<img class=big src="${p.url}">`:'<div class=big></div>'}<h2 style="margin-top:14px">${esc(p.name)}</h2><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><div style="font-size:24px;margin:10px 0">${price(p)}</div>${prom(p)?`<b class=badge style="position:static;display:inline-block">PROMO -${pct(p)}%</b>`:''}<div class=kv><span>Kategori</span>${esc(p.cat)}</div><div class=kv><span>Status harga</span>${prom(p)?'Harga Promo':'Harga Normal'}</div><div class=kv><span>Harga normal</span>${rp(p.normal)}</div>${p.promo>0?`<div class=kv><span>Harga promo</span>${rp(p.promo)}</div>`:''}<div class=row style="margin-top:14px"><button class="btn o" onclick="fav('${p.id}');detail('${p.id}')"><span class="fvi${S.fav.has(p.id)?' on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}">${svgi(IC.fav)}</span>${S.fav.has(p.id)?'Hapus favorit':'Favorit'}</button><button class=btn onclick="closeM()">Tutup</button></div>`,true)}
+/* ===== Lihat foto penuh: ketuk foto di detail produk. Cubit = zoom, geser saat zoom, ketuk 2x = zoom cepat, ketuk 1x = tutup ===== */
+function openPhoto(src){
+ if(!src||$('#phv'))return;
+ const o=document.createElement('div');o.id='phv';
+ o.innerHTML=`<img src="${esc(src)}" alt=""><div class=phv-h>Ketuk untuk menutup · cubit untuk zoom</div>`;
+ document.body.appendChild(o);void o.offsetWidth;o.classList.add('on');
+ setTimeout(()=>{const h=o.querySelector('.phv-h');if(h)h.classList.add('off')},2200);
+ const im=o.querySelector('img');
+ let sc=1,tx=0,ty=0,bx=0,by=0,x0=0,y0=0,d0=0,s0=1,mode='',moved=false,lastTap=0,tapT=0;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const put=anim=>{
+  const mx=Math.max(0,(im.clientWidth*sc-o.clientWidth)/2),my=Math.max(0,(im.clientHeight*sc-o.clientHeight)/2);
+  tx=Math.min(mx,Math.max(-mx,tx));ty=Math.min(my,Math.max(-my,ty));
+  im.style.transition=anim?'transform .2s ease':'none';
+  im.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+sc+')';
+ };
+ const snap=()=>{if(sc<1.05){sc=1;tx=0;ty=0;put(true)}};
+ o.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){mode='pinch';d0=dist(e.touches);s0=sc;moved=true;clearTimeout(tapT)}
+  else if(e.touches.length===1){
+   const t=e.touches[0];if(mode==='')moved=false;
+   mode='pan';bx=t.clientX-tx;by=t.clientY-ty;x0=t.clientX;y0=t.clientY;
+  }
+ },{passive:true});
+ o.addEventListener('touchmove',e=>{
+  if(e.cancelable)e.preventDefault();
+  if(mode==='pinch'&&e.touches.length===2){sc=Math.min(4,Math.max(1,s0*dist(e.touches)/d0));put(false)}
+  else if(mode==='pan'&&e.touches.length===1){
+   const t=e.touches[0];if(Math.hypot(t.clientX-x0,t.clientY-y0)>10)moved=true;
+   if(sc>1){tx=t.clientX-bx;ty=t.clientY-by;put(false)}
+  }
+ },{passive:false});
+ o.addEventListener('touchend',e=>{
+  if(e.touches.length===1){const t=e.touches[0];mode='pan';bx=t.clientX-tx;by=t.clientY-ty;x0=t.clientX;y0=t.clientY;moved=true;snap();return}
+  if(e.touches.length>0)return;
+  mode='';snap();
+  if(moved){moved=false;return}
+  const now=Date.now();
+  if(now-lastTap<300){clearTimeout(tapT);lastTap=0;sc=sc>1?1:2.5;tx=0;ty=0;put(true)}
+  else{lastTap=now;tapT=setTimeout(()=>{if(sc<=1.05)closePhoto()},300)}
+ });
+ o.addEventListener('touchcancel',()=>{mode='';moved=false;snap()});
+ if(!('ontouchstart' in window))o.addEventListener('click',closePhoto); /* laptop/browser tanpa layar sentuh */
+}
+function closePhoto(){const o=$('#phv');if(!o)return;o.classList.remove('on');setTimeout(()=>{o.remove()},220)}
+function detail(id){if(!$('#m').classList.contains('on'))noteView(id);const p=P.find(x=>x.id===id);sheet(`${p.url?`<div class=bigw><img class=big src="${p.url}" alt="" onclick="openPhoto(this.src)"><span class=zm>${svgi('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>')}</span></div>`:'<div class=big></div>'}<h2 style="margin-top:14px">${esc(p.name)}</h2><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><div style="font-size:24px;margin:10px 0">${price(p)}</div>${prom(p)?`<b class=badge style="position:static;display:inline-block">PROMO -${pct(p)}%</b>`:''}<div class=kv><span>Kategori</span>${esc(p.cat)}</div><div class=kv><span>Status harga</span>${prom(p)?'Harga Promo':'Harga Normal'}</div><div class=kv><span>Harga normal</span>${rp(p.normal)}</div>${p.promo>0?`<div class=kv><span>Harga promo</span>${rp(p.promo)}</div>`:''}<div class=row style="margin-top:14px"><button class="btn o" onclick="fav('${p.id}');detail('${p.id}')"><span class="fvi${S.fav.has(p.id)?' on':''}${p.id===FAVPOP?(FAVDIR==='off'?' po':' pp'):''}">${svgi(IC.fav)}</span>${S.fav.has(p.id)?'Hapus favorit':'Favorit'}</button><button class=btn onclick="closeM()">Tutup</button></div>`,true)}
 /* ===== Gambar & Visual Search ===== */
 async function proc(file){const b=await createImageBitmap(file);const sc=Math.min(1,800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return{blob,hash:hashOf(b)}}
