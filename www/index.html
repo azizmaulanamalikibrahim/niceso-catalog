@@ -503,10 +503,10 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
  /* align-self:start (untuk tampilan desktop) membuat sidebar hanya setinggi isinya; di HP harus penuh setinggi layar */
  .admin-side{align-self:stretch;width:min(300px,82vw);border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);gap:0;overflow:hidden}
  .admin-side.open{box-shadow:0 0 40px rgba(0,0,0,.25)}
- .admin-brand{padding:22px 20px 16px;gap:12px}
- .admin-brand img.lg-sq{width:52px;height:52px;border-radius:12px;border:1px solid var(--bd);background:#fff;object-fit:contain;flex:none}
- .admin-brand b{display:block;font-size:15px;letter-spacing:.04em}
- .admin-brand small{font-size:9px;letter-spacing:.17em;font-weight:600;margin-top:3px}
+ .admin-side .admin-brand{padding:22px 20px 16px;gap:12px}
+ .admin-side .admin-brand img.lg-sq{width:52px;height:52px;border-radius:12px;border:1px solid var(--bd);background:#fff;object-fit:contain;flex:none}
+ .admin-side .admin-brand b{display:block;font-size:15px;letter-spacing:.04em}
+ .admin-side .admin-brand small{font-size:9px;letter-spacing:.17em;font-weight:600;margin-top:3px}
  .admin-nav{flex:1;overflow:auto;padding:10px;gap:0;align-content:start}
  .admin-nav button{padding:13px 12px;border-radius:14px;font-size:14px;gap:14px;color:var(--tx)}
  .admin-nav button span{width:21px;font-size:inherit}
@@ -515,6 +515,21 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
  .admin-nav button.on span svg{color:var(--r)}
  .admin-side-foot{margin-top:0;padding:14px 20px}
 }
+/* ===== Profil: kartu merek, menu berkelompok, Keluar terpisah ===== */
+.pf.pf2{background:linear-gradient(135deg,#e32027,#b3121a);color:#fff;border:0;box-shadow:0 10px 24px rgba(215,25,32,.25);padding:18px;position:relative;overflow:hidden;margin-top:6px}
+.pf.pf2:after{content:"";position:absolute;right:-36px;top:-44px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.pf2 .av{width:58px;height:58px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:24px;font-weight:800}
+.pf2 .av svg{width:26px;height:26px}
+.pf2 .pf-t{min-width:0;position:relative;z-index:1}
+.pf2 .pf-t b{display:block;font-size:17px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf2 .pf-t small{display:block;margin-top:2px;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf2 .rl{margin-top:8px;padding:3px 11px;background:#fff;color:#c4151c}
+.mn2 button{padding:12px 14px}
+.mn2 .mi{width:36px;height:36px;border-radius:11px;background:rgba(215,25,32,.09);display:grid;place-items:center;flex:none}
+.mn.mn2 .mi svg{width:19px;height:19px;stroke:var(--r)}
+.mn.mn2 button>svg:last-child{width:16px;height:16px}
+.mn-out{margin-top:22px}
+.mn-out button{color:var(--r)}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1182,10 +1197,11 @@ const apn=(t,s,b,x)=>`<div class="admin-panel"${x||''}><h3>${t}</h3>${s?`<p>${s}
 function me(){
  const adm=S.admin;
  const head=adm
-  ?`<div class=pf><div class=av>${ic('user')}</div><div><b>${esc(adminName())}</b><br><small style="color:var(--mut)">${esc(S.adminEmail||'')}</small><br><span class=rl>Admin</span></div></div>`
-  :`<div class=pf><div class=av>${ic('user')}</div><div><b>Pengunjung</b><br><small style="color:var(--mut)">Belum login</small><br><span class=rl>Guest</span></div></div>`;
+  ?`<div class="pf pf2"><div class=av>${esc((adminName()||'A').charAt(0).toUpperCase())}</div><div class=pf-t><b>${esc(adminName())}</b><small>${esc(S.adminEmail||'')}</small><span class=rl>Admin</span></div></div>`
+  :`<div class="pf pf2"><div class=av>${ic('user')}</div><div class=pf-t><b>Pengunjung</b><small>Belum login</small><span class=rl>Guest</span></div></div>`;
+ const it=(i,t,f)=>`<button type=button onclick="${f}"><i class=mi>${svgi(i)}</i><span>${t}</span>${svgi(PM_IC.arrow)}</button>`;
  const login=adm?'':`<div class=sl>Login Admin</div><div class=admin-login><div class=admin-brand><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div><b>Admin Portal</b><small>CATALOG MANAGEMENT</small></div></div><input id=em type=text placeholder="Email admin" autocapitalize=none autocomplete=username inputmode=email><div class=pwf><input id=pw type=password placeholder="Password" autocomplete=current-password><button type=button class=pwe onclick="togglePw(this)" aria-label="Lihat password" aria-pressed="false">${svgi(AIC.eye)}</button></div><label class=rm><input id=rm type=checkbox ${remember()?'checked':''}><span>Ingat Saya</span></label><button id=lg class="btn w" onclick="login()">Masuk ke Dashboard</button><small style="color:var(--mut)">Hanya admin yang perlu login. Pengguna biasa cukup membuka katalog.</small></div>`;
- $('#v').innerHTML=`<div class=pad><h2>Profil</h2>${head}<div class=sl>Menu</div><div class=mn>${adm?`<button type=button onclick="go('admin')">${svgi(AIC.dash)}<span>Dashboard Admin</span>${svgi(PM_IC.arrow)}</button>`:''}<button type=button onclick="go('fav')">${svgi(IC.fav)}<span>Produk favorit (${S.fav.size})</span>${svgi(PM_IC.arrow)}</button><button type=button onclick="infoSheet('notif')">${svgi(HDR_IC.bell)}<span>Notifikasi</span>${svgi(PM_IC.arrow)}</button><button type=button onclick="infoSheet('about')">${svgi(DRAWER_IC.info)}<span>Tentang NICESO CATALOG</span>${svgi(PM_IC.arrow)}</button>${adm?`<button type=button onclick="logout()">${svgi(AIC.out)}<span>Keluar</span>${svgi(PM_IC.arrow)}</button>`:''}</div>${login}</div>`;
+ $('#v').innerHTML=`<div class=pad><h2>Profil</h2>${head}<div class=sl>Akun</div><div class="mn mn2">${adm?it(AIC.dash,'Dashboard Admin',"go('admin')"):''}${it(IC.fav,'Produk favorit ('+S.fav.size+')',"go('fav')")}${it(HDR_IC.bell,'Notifikasi',"infoSheet('notif')")}</div><div class=sl>Aplikasi</div><div class="mn mn2">${it(DRAWER_IC.info,'Tentang NICESO CATALOG',"infoSheet('about')")}</div>${adm?`<div class="mn mn2 mn-out"><button type=button onclick="logout()"><i class=mi>${svgi(AIC.out)}</i><span>Keluar</span></button></div>`:''}${login}</div>`;
  const pw=$('#pw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')login()};
 }
 function togglePw(b){const i=b.parentNode.querySelector('input');if(!i)return;const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=svgi(show?AIC.eyeoff:AIC.eye);b.setAttribute('aria-pressed',show?'true':'false');b.setAttribute('aria-label',show?'Sembunyikan password':'Lihat password')}
