@@ -489,6 +489,15 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .bigw .big{cursor:zoom-in}
 .zm{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;pointer-events:none}
 .zm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== Admin: pencarian kompak + scan; form produk: scan di samping SKU ===== */
+.admin-toolbar .sr{--sr-h:44px;flex:1 1 240px;max-width:420px;margin:0;gap:8px;align-items:stretch}
+.admin-toolbar .sr input{height:44px;min-height:44px;padding:0 14px 0 44px;font-size:14px;border:1px solid var(--bd);border-radius:14px;background:var(--soft);box-shadow:none;margin:0;max-width:none;flex:1;min-width:0}
+.admin-toolbar .sr .scan-btn{width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;box-shadow:none;display:grid;place-items:center}
+@media(max-width:900px){.admin-toolbar .sr{max-width:none;flex:none;width:100%}}
+.fsk{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+.fsk input{flex:1;min-width:0;margin:0}
+.fsk .scan-btn{flex:none;width:48px;height:auto;min-height:44px;padding:0;border-radius:14px;box-shadow:none;display:grid;place-items:center}
+.fsk .scan-btn svg{width:20px;height:20px}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -565,7 +574,7 @@ function navTap(t){
 function handleAppBack(App){
  if($('#phv')){closePhoto();return}
  // Modal/detail dan scanner selalu ditangani sebelum navigasi halaman.
- if(barcodeReader||barcodeControls||$('#scanVideo')){stopBarcodeScan();return}
+ if(barcodeReader||barcodeControls||$('#scanVideo')){scanCancel();return}
  if($('#drawer')?.classList.contains('on')){closeDrawer();return}
  if($('#m')?.classList.contains('on')){closeM();return}
  if(S.tab!=='home'){
@@ -825,12 +834,23 @@ function setTheme(t){if(t==='auto')document.documentElement.removeAttribute('dat
 async function rm(id){const p=P.find(x=>x.id===id);if(!confirm('Hapus produk "'+(p?p.name:'ini')+'"?\nTindakan ini tidak bisa dibatalkan.'))return;if(!ok(await sb.from('products').delete().eq('id',id)))return;await sb.storage.from('products').remove([id+'.jpg']);await load();admRefresh();toast('Produk dihapus')}
 async function chpw(){const n=prompt('Password baru (min. 6 karakter)');if(!n)return;if(n.length<6)return toast('Terlalu pendek');if(ok(await sb.auth.updateUser({password:n})))toast('Password diganti')}
 let F={};
-function formP(id){const p=P.find(x=>x.id===id)||{};F={id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
+function formP(id,draft){const p=Object.assign({},P.find(x=>x.id===id)||{},draft?draft.v:{});F=draft?draft.F:{id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
  sheet(`<h2>${id?'Edit':'Tambah'} Produk</h2><img id=pv class=big style="aspect-ratio:1.6" ${p.url?`src="${p.url}"`:''}><div class=row><button class="btn o" onclick="$('#pc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#pg').click()">${ic('img')}Galeri</button></div><input id=pc type=file accept="image/*" capture=environment hidden><input id=pg type=file accept="image/*" hidden>
- <input id=fs type=text placeholder="SKU / Kode Barang" value="${esc(p.sku)}">${HAS_BC?`<input id=fb type=text inputmode=numeric placeholder="Barcode tambahan (opsional, jika beda dari SKU)" value="${esc(p.bc)}">`:''}<input id=fn type=text placeholder="Nama Barang" value="${esc(p.name)}"><input id=fk type=text list=dl placeholder="Kategori (pilih / ketik baru)" value="${esc(p.cat)}"><datalist id=dl>${CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <div class=fsk><input id=fs type=text placeholder="SKU / Kode Barang" value="${esc(p.sku)}"><button type=button class=scan-btn onclick="formScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(iScan)}</button></div>${HAS_BC?`<input id=fb type=text inputmode=numeric placeholder="Barcode tambahan (opsional, jika beda dari SKU)" value="${esc(p.bc)}">`:''}<input id=fn type=text placeholder="Nama Barang" value="${esc(p.name)}"><input id=fk type=text list=dl placeholder="Kategori (pilih / ketik baru)" value="${esc(p.cat)}"><datalist id=dl>${CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>
  <div class=row><button class="btn o" onclick="closeM()">Batal</button><button id=sv class=btn onclick="saveP()">Simpan</button></div>`);
  const h=async e=>{const f=e.target.files[0];if(!f)return;const r=await proc(f);F.blob=r.blob;F.hash=r.hash;F.url=URL.createObjectURL(r.blob);$('#pv').src=F.url};$('#pc').onchange=h;$('#pg').onchange=h}
+function formScan(){
+ const g=k=>{const e=$(k);return e?e.value:''};
+ const d={F:Object.assign({},F),v:{sku:g('#fs'),name:g('#fn'),cat:g('#fk'),normal:g('#fh'),promo:g('#fp'),on:!!($('#fo')&&$('#fo').checked),url:F.url}};
+ if($('#fb'))d.v.bc=g('#fb');
+ const back=()=>formP(d.F.id,d);
+ startBarcodeScan({title:'Scan SKU / Barcode',onCancel:back,onCode:code=>{
+  d.v.sku=code;back();
+  const o=P.find(x=>x.id!==d.F.id&&x.sku.toLowerCase()===code.toLowerCase());
+  toast(o?'SKU sudah dipakai: '+o.name:'SKU terisi dari barcode');
+ }});
+}
 async function saveP(){const sku=$('#fs').value.trim(),name=$('#fn').value.trim(),cat=$('#fk').value.trim(),normal=parseFloat($('#fh').value),pr=$('#fp').value===''?null:parseFloat($('#fp').value),on=$('#fo').checked;
  if(!sku||!name||!cat)return toast('SKU, nama, dan kategori wajib diisi');if(isNaN(normal))return toast('Harga normal tidak valid');if(on&&!(pr>0))return toast('Isi harga promo atau matikan promo');
  if(P.some(p=>p.id!==F.id&&p.sku.toLowerCase()===sku.toLowerCase()))return toast('SKU sudah dipakai');
@@ -948,7 +968,7 @@ function matchQ(k){return P.filter(p=>(!S.cat||p.cat===S.cat)&&(!S.promo||prom(p
 
 /* ===== Scanner barcode v2: BarcodeDetector (cepat) -> cadangan ZXing ===== */
 let barcodeReader=null,barcodeControls=null,scanSession=0;
-const SCAN={stream:null,det:null,zx:null,timer:0,busy:false,found:false,torch:false,facing:'environment',last:'',lastT:0,res:0,trkT:0,seen:'',seenN:0};
+const SCAN={stream:null,det:null,zx:null,timer:0,busy:false,found:false,torch:false,facing:'environment',last:'',lastT:0,res:0,trkT:0,seen:'',seenN:0,ctx:null};
 const SCAN_FMT=['ean_13','ean_8','upc_a','upc_e','code_128'];
 let SKUIDX=new Map();
 /* Kunci pencocokan: angka -> buang nol di depan (UPC-A 12 digit = EAN-13 diawali 0); selain itu huruf kecil */
@@ -957,15 +977,16 @@ function buildSkuIdx(){const m=new Map();for(const p of P){for(const v of [p.sku
 const findByCode=c=>{const k=bcKey(c);return k?(SKUIDX.get(k)||null):null};
 const SC_IC={flash:'<path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12h.01"/>',flip:'<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/>'};
 
-async function startBarcodeScan(){
+async function startBarcodeScan(ctx){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Kamera tidak didukung di perangkat ini');
  if(SCAN.stream||barcodeReader)return; /* cegah dua sesi scanning bersamaan */
+ SCAN.ctx=(ctx&&typeof ctx.onCode==='function')?ctx:null; /* ctx: {onCode,onCancel,title} untuk scan dari form/admin */
  const session=++scanSession;SCAN.found=false;SCAN.last='';SCAN.lastT=0;
- sheet(`<h2>Scan Barcode</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-trk id=scanTrk></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan kamera ke barcode. Pemindaian berlangsung otomatis.</div><div id=scanRes></div><div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="stopBarcodeScan()">Tutup Kamera</button></div>`);
+ sheet(`<h2>${SCAN.ctx&&SCAN.ctx.title||'Scan Barcode'}</h2><div class=scan-box><video id=scanVideo playsinline muted autoplay></video><div class=scan-trk id=scanTrk></div><div class=scan-tools><button type=button class=scan-tb id=scanTorch hidden onclick="scanTorch()" aria-label="Senter">${svgi(SC_IC.flash)}</button><button type=button class=scan-tb id=scanFlip hidden onclick="scanFlip()" aria-label="Ganti kamera">${svgi(SC_IC.flip)}</button></div></div><div class=scan-help id=scanHelp>Arahkan kamera ke barcode. Pemindaian berlangsung otomatis.</div><div id=scanRes></div>${SCAN.ctx?'<div class=row><button class="btn o" onclick="scanCancel()">Batal</button></div>':`<div class=row><button class="btn o" onclick="scanManual()">${svgi(ICX.search)}Cari manual</button><button class="btn o" onclick="scanCancel()">Tutup Kamera</button></div>`}`);
  try{await scanOpen(session)}
  catch(e){
   if(session!==scanSession)return;
-  stopBarcodeScan();
+  scanCancel();
   toast(e&&e.message==='zx'?'Modul scan belum termuat. Periksa koneksi lalu muat ulang aplikasi.':'Tidak dapat membuka kamera. Izinkan akses kamera pada aplikasi.');
  }
 }
@@ -1048,6 +1069,12 @@ function scanHit(raw,session){
  if(!code||session!==scanSession||SCAN.found)return;
  const now=Date.now();if(code===SCAN.last&&now-SCAN.lastT<2500)return;
  SCAN.last=code;SCAN.lastT=now;SCAN.found=true;
+ if(SCAN.ctx){ /* mode form/admin: teruskan kode ke pemanggil, tidak mencari di Beranda */
+  const cx=SCAN.ctx,tk0=$('#scanTrk');if(tk0)tk0.classList.add('ok');
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  setTimeout(()=>{if(session!==scanSession)return;SCAN.ctx=null;scanCleanup();cx.onCode(code)},260);
+  return;
+ }
  const p=findByCode(code),fr=$('#scanFr');
  if(fr)fr.classList.add(p?'ok':'no');const tk=$('#scanTrk');if(tk)tk.classList.add(p?'ok':'no');
  try{navigator.vibrate&&navigator.vibrate(p?60:[40,60,40])}catch(e){}
@@ -1089,7 +1116,7 @@ async function scanFlip(){
  const nf=SCAN.facing==='environment'?'user':'environment';
  scanCleanup();SCAN.facing=nf;const session=++scanSession;SCAN.found=false;SCAN.last='';scanTrackOff(true);
  const fr=$('#scanFr');if(fr)fr.classList.remove('ok','no');const rs=$('#scanRes');if(rs)rs.innerHTML='';
- try{await scanOpen(session)}catch(e){if(session===scanSession){stopBarcodeScan();toast('Tidak dapat membuka kamera.')}}
+ try{await scanOpen(session)}catch(e){if(session===scanSession){scanCancel();toast('Tidak dapat membuka kamera.')}}
 }
 function scanCleanup(){
  scanSession++;clearTimeout(SCAN.timer);SCAN.det=null;SCAN.busy=false;
@@ -1099,8 +1126,10 @@ function scanCleanup(){
  if(SCAN.stream){SCAN.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});SCAN.stream=null}
  SCAN.torch=false;SCAN.found=false;SCAN.seen='';SCAN.seenN=0;barcodeReader=null;
 }
+/* Batal/tutup scanner: dari form kembali ke form (data terisi tetap), selain itu menutup sheet */
+function scanCancel(){const cx=SCAN.ctx;SCAN.ctx=null;if(cx&&typeof cx.onCancel==='function'){scanCleanup();cx.onCancel()}else stopBarcodeScan()}
 function stopBarcodeScan(){
- scanCleanup();closeM();
+ SCAN.ctx=null;scanCleanup();closeM();
  setTimeout(()=>{const m=$('#m');if(m&&!m.classList.contains('on'))m.innerHTML=''},450);
 }
 /* Kamera & proses scanning berhenti saat aplikasi ke latar belakang / halaman ditutup */
@@ -1170,8 +1199,13 @@ async function login(){
   S.admin=true;ADM_ENTER=true;S.adm='ov';go('admin');window.scrollTo(0,0);
  }catch(e){reset();toast('Login gagal: '+((e&&e.message)||e))}
 }
-async function logout(){
- await doSignOut();S.admin=false;S.adminEmail='';S.adminId='';
+/* Keluar akun: minta konfirmasi dulu (bottom sheet), baru benar-benar logout */
+function logout(){
+ sheet(`<h2>Keluar dari akun?</h2><p style="color:var(--mut);margin:6px 0 18px;line-height:1.55">${S.adminEmail?'Anda masuk sebagai <b>'+esc(S.adminEmail)+'</b>. ':''}Anda perlu login lagi untuk mengelola produk. Data katalog tidak terhapus.</p><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=button id=lgo class=btn onclick="doLogout()">Ya, keluar</button></div>`);
+}
+async function doLogout(){
+ const b=$('#lgo');if(b){if(b.disabled)return;b.disabled=true;b.textContent='Keluar...'}
+ await doSignOut();S.admin=false;S.adminEmail='';S.adminId='';closeM();
  if(S.tab==='admin')S.tab='me';render();toast('Anda sudah keluar');
 }
 
@@ -1230,9 +1264,10 @@ async function admOv(el){
 
 /* ----- Produk ----- */
 function admProd(el){
- el.innerHTML=`<div class=admin-toolbar><input id=adminProductSearch type=search placeholder="Cari SKU, barcode, atau nama..." oninput="admProdF()"><select id=adminCatFilter onchange="admProdF()"><option value="">Semua kategori</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><select id=adminStFilter onchange="admProdF()"><option value="">Semua status</option><option value=promo>Promo aktif</option><option value=normal>Harga normal</option><option value=nophoto>Tanpa foto</option></select><button type=button class=btn style="flex:none" onclick="formP()">${ic('plus')}Tambah Produk</button></div><div id=admCnt class=hd style="padding:0 2px 10px"></div><div class=admin-list id=adminProductList></div><div id=admMore></div>`;
+ el.innerHTML=`<div class=admin-toolbar><div class=sr><input id=adminProductSearch type=search placeholder="Cari SKU, barcode, atau nama..." oninput="admProdF()"><button type=button class=scan-btn onclick="admScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div><select id=adminCatFilter onchange="admProdF()"><option value="">Semua kategori</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><select id=adminStFilter onchange="admProdF()"><option value="">Semua status</option><option value=promo>Promo aktif</option><option value=normal>Harga normal</option><option value=nophoto>Tanpa foto</option></select><button type=button class=btn style="flex:none" onclick="formP()">${ic('plus')}Tambah Produk</button></div><div id=admCnt class=hd style="padding:0 2px 10px"></div><div class=admin-list id=adminProductList></div><div id=admMore></div>`;
  admProdF(true);
 }
+function admScan(){startBarcodeScan({onCode:code=>{stopBarcodeScan();const i=$('#adminProductSearch');if(i){i.value=code;admProdF()}toast('Barcode: '+code)}})}
 function admProdRows(list){
  return list.length?list.map(p=>`<div class=li>${p.url?`<img src="${p.url}" alt="" loading=lazy>`:'<span class=ph></span>'}<div><b>${esc(p.name)}</b><br><small>${esc(p.sku)} · ${esc(p.cat)} · ${rp(cur(p))}${prom(p)?' · PROMO':''}${p.bc?' · Barcode '+esc(p.bc):''}</small></div><div class=admin-actions><button type=button class="btn o" title="Edit" aria-label="Edit" onclick="formP('${p.id}')">${ic('edit')}</button><button type=button class="btn o" title="Hapus" aria-label="Hapus" onclick="rm('${p.id}')">${ic('trash')}</button></div></div>`).join(''):'<div class=empty>Produk tidak ditemukan</div>';
 }
