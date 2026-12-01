@@ -498,6 +498,23 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .fsk input{flex:1;min-width:0;margin:0}
 .fsk .scan-btn{flex:none;width:48px;height:auto;min-height:44px;padding:0;border-radius:14px;box-shadow:none;display:grid;place-items:center}
 .fsk .scan-btn svg{width:20px;height:20px}
+/* ===== Sidebar Dashboard Admin: ukuran & gaya disamakan dengan sidebar Beranda ===== */
+@media(max-width:899px){
+ /* align-self:start (untuk tampilan desktop) membuat sidebar hanya setinggi isinya; di HP harus penuh setinggi layar */
+ .admin-side{align-self:stretch;width:min(300px,82vw);border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);gap:0;overflow:hidden}
+ .admin-side.open{box-shadow:0 0 40px rgba(0,0,0,.25)}
+ .admin-brand{padding:22px 20px 16px;gap:12px}
+ .admin-brand img.lg-sq{width:52px;height:52px;border-radius:12px;border:1px solid var(--bd);background:#fff;object-fit:contain;flex:none}
+ .admin-brand b{display:block;font-size:15px;letter-spacing:.04em}
+ .admin-brand small{font-size:9px;letter-spacing:.17em;font-weight:600;margin-top:3px}
+ .admin-nav{flex:1;overflow:auto;padding:10px;gap:0;align-content:start}
+ .admin-nav button{padding:13px 12px;border-radius:14px;font-size:14px;gap:14px;color:var(--tx)}
+ .admin-nav button span{width:21px;font-size:inherit}
+ .admin-nav button span svg{width:21px;height:21px;color:var(--mut)}
+ .admin-nav button.on{color:var(--r)}
+ .admin-nav button.on span svg{color:var(--r)}
+ .admin-side-foot{margin-top:0;padding:14px 20px}
+}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
