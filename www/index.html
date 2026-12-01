@@ -693,48 +693,40 @@ function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div cla
 function sheet(h,drag){
  const m=$('#m'),was=m.classList.contains('on'),old=was?m.querySelector('.sh-p.dr'):null;
  const keep=old?{s:old.dataset.s,t:old.querySelector('.sh-c').scrollTop}:null;
- m.innerHTML=`<div class="sh-p${drag?' dr':''}">${drag?`<div class=sh-g><span class=sh-hd></span></div><button type=button class=sh-x onclick="closeM()" aria-label="Tutup">${svgi('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`:''}<div class=sh-c>${h}</div></div>`;
+ m.innerHTML=`<div class="sh-p${drag?' dr':''}">${drag?`<div class=sh-g><span class=sh-hd></span></div>`:''}<div class=sh-c>${h}</div></div>`;
  if(drag)sheetDrag(m.firstElementChild,keep);
  document.documentElement.classList.add('lock');
  if(!was)void m.offsetHeight; /* paksa render posisi awal (di luar layar) agar animasi slide-up berjalan */
  m.classList.add('on');
 }
 function sheetDrag(p,keep){
- const m=$('#m'),c=p.querySelector('.sh-c'),g=p.querySelector('.sh-g');
- const full=p.offsetHeight,off=Math.max(0,full-Math.min(full,Math.round(m.clientHeight*.64)));
- let s=(off>0&&!(keep&&keep.s==='e'))?'c':'e';
- p.style.height=full+'px';
+ /* Sheet selalu terbuka penuh setinggi isinya (maks 92% layar); jika isi lebih tinggi, isi di dalamnya yang di-scroll.
+    Tarik handle / tarik ke bawah dari posisi paling atas untuk menutup. */
+ const c=p.querySelector('.sh-c');
  const put=y=>p.style.setProperty('--y',y+'px');
- const setS=ns=>{s=ns;p.dataset.s=ns;put(ns==='e'?0:off);c.style.overflowY=ns==='e'?'auto':'hidden';if(ns==='c')c.scrollTop=0};
- setS(s);if(keep&&s==='e')c.scrollTop=keep.t;
- let sy=0,y0=0,ly=0,lt=0,vel=0,cy=0,mode='',grab=false;
- p.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;sy=ly=e.touches[0].clientY;lt=e.timeStamp;vel=0;mode='';y0=cy=(s==='e'?0:off);grab=!!e.target.closest('.sh-g')},{passive:true});
+ put(0);if(keep&&keep.t)c.scrollTop=keep.t;
+ let sy=0,ly=0,lt=0,vel=0,cy=0,mode='',grab=false;
+ p.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;sy=ly=e.touches[0].clientY;lt=e.timeStamp;vel=0;cy=0;mode='';grab=!!e.target.closest('.sh-g')},{passive:true});
  p.addEventListener('touchmove',e=>{
   if(e.touches.length!==1)return;const t=e.touches[0].clientY;
   if(!mode){
    const dy=t-sy;if(Math.abs(dy)<4)return;
-   /* drag panel: dari handle, saat setengah terbuka, atau saat konten ada di paling atas dan ditarik ke bawah; selain itu biarkan konten ter-scroll biasa */
-   mode=(grab||s==='c'||(c.scrollTop<=0&&dy>0))?'drag':'scroll';
+   /* menarik panel hanya dari handle, atau saat isi sudah di paling atas lalu ditarik ke bawah; selain itu isi ter-scroll biasa */
+   mode=(grab||(c.scrollTop<=0&&dy>0))?'drag':'scroll';
    if(mode==='drag'){p.style.transition='none';sy=t}
   }
   if(mode!=='drag')return;
   if(e.cancelable)e.preventDefault();
-  let ny=y0+(t-sy);if(ny<0)ny*=.18;cy=ny;put(ny);
+  cy=Math.max(0,t-sy);put(cy);
   const dt=e.timeStamp-lt;if(dt>0)vel=.7*vel+.3*((t-ly)/dt);ly=t;lt=e.timeStamp;
  },{passive:false});
  const end=()=>{
   if(mode!=='drag'){mode='';return}
   mode='';p.style.transition='';
-  let tg;
-  if(vel>.55)tg=(s==='e'&&off>0)?'c':'x';
-  else if(vel<-.55)tg='e';
-  else if(cy>off+Math.min(110,(full-off)*.3))tg='x';
-  else tg=(off>0&&cy>off/2)?'c':'e';
-  if(tg==='x'){put(cy);closeM();return}
-  setS(tg);
+  if(vel>.55||cy>Math.min(140,p.offsetHeight*.3)){put(cy);closeM();return}
+  put(0);
  };
  p.addEventListener('touchend',end);p.addEventListener('touchcancel',end);
- g.addEventListener('click',()=>{if(off>0)setS(s==='e'?'c':'e')});
 }
 const closeM=()=>{$('#m').classList.remove('on');document.documentElement.classList.remove('lock')};
 $('#m').onclick=e=>{if(e.target.id==='m')closeM()};
