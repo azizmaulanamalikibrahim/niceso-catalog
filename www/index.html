@@ -574,6 +574,8 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .sub-lb{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:rgba(215,25,32,.1);color:var(--r);font-size:10px;font-weight:700;line-height:1.4}
 .sub-big{font-size:12px;padding:3px 10px;margin:0 0 0 6px}
 .cs-sub{display:block;margin-top:5px;padding:2px 6px;border-radius:999px;background:rgba(215,25,32,.1);color:var(--r);font-size:8.5px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.sub-other{margin:2px 0 8px;animation:subIn .18s ease}.sub-other small{display:block;color:var(--mut);font-size:11px;line-height:1.4;margin:0 2px}.sub-other input[type=text]{border-color:var(--r);margin:4px 0}
+@keyframes subIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -620,6 +622,8 @@ const promSt=p=>!(p.on&&p.promo>0)?'':promPeriod(p)?'now':(p.pf&&wibDay()<p.pf?'
 const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const fmtD=v=>{if(!v)return'';const a=String(v).split('-');return a.length<3?'':(+a[2])+' '+MON[+a[1]-1]+' '+a[0]};
 const promRange=p=>p.pf&&p.pt?fmtD(p.pf)+' - '+fmtD(p.pt):p.pt?'s/d '+fmtD(p.pt):p.pf?'mulai '+fmtD(p.pf):'';
+const OTHER='Promo Lainnya';
+const inSub=(p,sub)=>!sub||(sub===OTHER?!!p.ps&&(p.ps===OTHER||!SUBS.includes(p.ps)):p.ps===sub);
 const subLb=(p,c)=>prom(p)&&p.ps?`<span class="${c}">${esc(p.ps)}</span>`:'';
 const prom=p=>p.on&&p.promo>0&&promPeriod(p),cur=p=>prom(p)?p.promo:p.normal,pct=p=>p.normal>0?Math.round((p.normal-p.promo)/p.normal*100):0;
 async function load(){try{let all=[],f=0;for(;;){const{data,error}=await sb.from('products').select('*').order('name').range(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;f+=1000}
@@ -797,7 +801,7 @@ function dataCheck(){const n=P.length,nf=P.filter(p=>!p.url).length,np=P.filter(
  const row=(l,v,bad)=>`<div class=kv><span>${l}</span><b class="${bad?'red':''}">${v}</b></div>`;
  return `<div class="admin-panel"><h3>Status &amp; validasi data</h3><p>Ringkasan kondisi data katalog saat ini.</p>${row('Sinkronisasi',OFF?'Offline (data tersimpan di HP)':'Online',OFF)}${row('Jumlah produk',n.toLocaleString('id-ID'))}${row('Jumlah kategori',CATS.length)}${row('Produk tanpa foto',nf,nf>0)}${row('Harga normal belum diisi',np,np>0)}${row('Promo aktif tanpa harga promo',pr,pr>0)}</div>`}
 const PM_IC={back:'<path d="M15 5l-7 7 7 7"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
-function promoList(sub){return P.filter(p=>prom(p)&&(!sub||p.ps===sub)).sort((a,b)=>pct(b)-pct(a))}
+function promoList(sub){return P.filter(p=>prom(p)&&inSub(p,sub)).sort((a,b)=>pct(b)-pct(a))}
 function setSub(v){S.sub=v||'';render();}
 function promoBanner(en){
  const l=promoList(),n=l.length,im=l.filter(p=>p.url).slice(0,3);
@@ -806,7 +810,7 @@ function promoBanner(en){
 }
 function pageBack(){const previous=TAB_HISTORY.pop();S.tab=previous||'home';render()}
 function promoPage(){
- const all=promoList(),subs=[...SUBS,...new Set(all.map(p=>p.ps).filter(x=>x&&!SUBS.includes(x)))].map(x=>({n:x,c:all.filter(p=>p.ps===x).length})).filter(x=>x.c>0);
+ const all=promoList(),subs=[...SUBS.filter(x=>x!==OTHER),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
  const l=promoList(S.sub),n=l.length;
  const chips=subs.length?`<div class=chips id=psf style="padding:12px 16px 0"><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
@@ -994,16 +998,18 @@ function setTheme(t){if(t==='auto')document.documentElement.removeAttribute('dat
 async function rm(id){const p=P.find(x=>x.id===id);if(!confirm('Hapus produk "'+(p?p.name:'ini')+'"?\nTindakan ini tidak bisa dibatalkan.'))return;if(!ok(await sb.from('products').delete().eq('id',id)))return;await sb.storage.from('products').remove([id+'.jpg']);await load();admRefresh();toast('Produk dihapus')}
 async function chpw(){const n=prompt('Password baru (min. 6 karakter)');if(!n)return;if(n.length<6)return toast('Terlalu pendek');if(ok(await sb.auth.updateUser({password:n})))toast('Password diganti')}
 let F={};
+function subPick(){const v=$('#fsub')?.value,w=$('#fsubw');if(!w)return;w.style.display=v===OTHER?'block':'none';if(v===OTHER)setTimeout(()=>$('#fsubx')?.focus(),60)}
 function formP(id,draft){const p=Object.assign({},P.find(x=>x.id===id)||{},draft?draft.v:{});F=draft?draft.F:{id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
  sheet(`<h2>${id?'Edit':'Tambah'} Produk</h2><img id=pv class=big style="aspect-ratio:1.6" ${p.url?`src="${p.url}"`:''}><div class=row><button class="btn o" onclick="$('#pc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#pg').click()">${ic('img')}Galeri</button></div><input id=pc type=file accept="image/*" capture=environment hidden><input id=pg type=file accept="image/*" hidden>
  <div class=fsk><input id=fs type=text placeholder="SKU / Kode Barang" value="${esc(p.sku)}"><button type=button class=scan-btn onclick="formScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div>${HAS_BC?`<input id=fb type=text inputmode=numeric placeholder="Barcode tambahan (opsional, jika beda dari SKU)" value="${esc(p.bc)}">`:''}<input id=fn type=text placeholder="Nama Barang" value="${esc(p.name)}"><input id=fk type=text list=dl placeholder="Kategori (pilih / ketik baru)" value="${esc(p.cat)}"><datalist id=dl>${CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
- <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>${HAS_PX?`<select id=fsub><option value="">Subkategori promo (opsional)</option>${[...SUBS,...(p.ps&&!SUBS.includes(p.ps)?[p.ps]:[])].map(x=>`<option value="${esc(x)}"${p.ps===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
+ <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>${HAS_PX?(()=>{const lst=[...SUBS.filter(x=>x!==OTHER),OTHER],cus=!!p.ps&&!lst.includes(p.ps),sel=cus?OTHER:(p.ps||'');return `<select id=fsub onchange="subPick()"><option value="">Subkategori promo (opsional)</option>${lst.map(x=>`<option value="${esc(x)}"${sel===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div id=fsubw class=sub-other style="display:${sel===OTHER?'block':'none'}"><small>Nama promo (diketik manual)</small><input id=fsubx type=text maxlength=30 placeholder="Contoh: Promo Ramadan" value="${cus?esc(p.ps):''}"><small>Tampil sebagai label promo. Kosongkan untuk memakai "${OTHER}".</small></div>`})()+`<div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
  <div class=row><button class="btn o" onclick="closeM()">Batal</button><button id=sv class=btn onclick="saveP()">Simpan</button></div>`);
  const h=async e=>{const f=e.target.files[0];if(!f)return;const r=await proc(f);F.blob=r.blob;F.hash=r.hash;F.url=URL.createObjectURL(r.blob);$('#pv').src=F.url};$('#pc').onchange=h;$('#pg').onchange=h}
 function formScan(){
  const g=k=>{const e=$(k);return e?e.value:''};
  const d={F:Object.assign({},F),v:{sku:g('#fs'),name:g('#fn'),cat:g('#fk'),normal:g('#fh'),promo:g('#fp'),on:!!($('#fo')&&$('#fo').checked),url:F.url}};
  if($('#fb'))d.v.bc=g('#fb');
+ if($('#fsub')){const sv=g('#fsub');d.v.ps=sv===OTHER?(g('#fsubx').trim()||OTHER):sv;d.v.pf=g('#fps');d.v.pt=g('#fpe')}
  const back=()=>formP(d.F.id,d);
  startBarcodeScan({title:'Scan SKU / Barcode',onCancel:back,onCode:code=>{
   d.v.sku=code;back();
@@ -1013,7 +1019,8 @@ function formScan(){
 }
 async function saveP(){const sku=$('#fs').value.trim(),name=$('#fn').value.trim(),cat=$('#fk').value.trim(),normal=parseFloat($('#fh').value),pr=$('#fp').value===''?null:parseFloat($('#fp').value),on=$('#fo').checked;
  if(!sku||!name||!cat)return toast('SKU, nama, dan kategori wajib diisi');if(isNaN(normal))return toast('Harga normal tidak valid');if(on&&!(pr>0))return toast('Isi harga promo atau matikan promo');
- const psub=HAS_PX?($('#fsub')?.value||null):null,pst=HAS_PX?($('#fps')?.value||null):null,pen=HAS_PX?($('#fpe')?.value||null):null;
+ let psub=HAS_PX?($('#fsub')?.value||null):null;if(psub===OTHER){const t=($('#fsubx')?.value||'').trim().replace(/\s+/g,' ');psub=SUBS.find(x=>x.toLowerCase()===t.toLowerCase())||t||OTHER}
+ const pst=HAS_PX?($('#fps')?.value||null):null,pen=HAS_PX?($('#fpe')?.value||null):null;
  if(pst&&pen&&pen<pst)return toast('Tanggal berakhir tidak boleh sebelum tanggal mulai');
  if((pst||pen)&&!on)return toast('Centang "Aktifkan harga promo" agar jadwal promo berlaku');
  if(P.some(p=>p.id!==F.id&&p.sku.toLowerCase()===sku.toLowerCase()))return toast('SKU sudah dipakai');
@@ -1071,7 +1078,6 @@ async function impX(e){const f=e.target.files[0];if(!f)return;if(typeof XLSX==='
  const a=[...m.values()];toast('Mengimpor '+a.length+' produk...');
  for(let i=0;i<a.length;i+=300){if(!ok(await sb.from('products').upsert(a.slice(i,i+300),{onConflict:'sku'})))return}
  await sb.from('categories').upsert([...new Set(a.map(x=>x.cat))].map(name=>({name})));
- if(PX){const ns=[...new Set(a.map(x=>x.promo_sub).filter(x=>x&&!SUBS.includes(x)))];if(ns.length){let o=Math.max(0,...SUBS.map(x=>SUBM[x]||0));await sb.from('promo_subs').upsert(ns.map(name=>({name,sort_order:(o+=10)})))}}
  await load();admRefresh();toast(a.length+' produk diimpor')}
 
 /* ===== Aktivitas pengguna & Produk Populer (v2) ===== */
@@ -1462,8 +1468,8 @@ function admKat(el){
 /* ----- Subkategori Promo ----- */
 function admSubPanel(){
  const note=HAS_PX?'Dipakai untuk label promo dan filter di halaman Promo.':'Aktif setelah <b>migration_promo.sql</b> dijalankan (lihat Pengaturan).';
- const l=SUBS.map(n=>({n,c:P.filter(p=>p.ps===n).length}));
- return apn('Subkategori promo',note,HAS_PX?`<div class=row><input id=ns type=text placeholder="Nama subkategori promo baru"><button type=button class=btn style="flex:none" onclick="addSub()">${ic('plus')}Tambah</button></div>${l.map(x=>`<div class=li><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><br><small style="color:var(--mut)">${x.c} produk</small></div><div class=admin-actions><button type=button class="btn o" title="Ubah nama" aria-label="Ubah nama" data-s="${esc(x.n)}" onclick="subEdit(this.dataset.s)">${ic('edit')}</button><button type=button class="btn o" title="Hapus" aria-label="Hapus" data-s="${esc(x.n)}" onclick="subDel(this.dataset.s)">${ic('trash')}</button></div></div>`).join('')||'<div class=empty>Belum ada subkategori</div>'}`:'');
+ const l=SUBS.map(n=>({n,c:P.filter(p=>inSub(p,n)).length}));
+ return apn('Subkategori promo',note,HAS_PX?`<div class=row><input id=ns type=text placeholder="Nama subkategori promo baru"><button type=button class=btn style="flex:none" onclick="addSub()">${ic('plus')}Tambah</button></div><small style="color:var(--mut);display:block;margin:0 2px 8px">"Promo Lainnya" selalu ada di urutan terakhir dan memungkinkan admin mengetik nama promo sendiri.</small>${l.map(x=>`<div class=li><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><br><small style="color:var(--mut)">${x.c} produk</small></div>${x.n===OTHER?'<span class=rl style="margin:0">Bawaan</span>':`<div class=admin-actions><button type=button class="btn o" title="Ubah nama" aria-label="Ubah nama" data-s="${esc(x.n)}" onclick="subEdit(this.dataset.s)">${ic('edit')}</button><button type=button class="btn o" title="Hapus" aria-label="Hapus" data-s="${esc(x.n)}" onclick="subDel(this.dataset.s)">${ic('trash')}</button></div>`}</div>`).join('')||'<div class=empty>Belum ada subkategori</div>'}`:'');
 }
 async function addSub(){
  const v=($('#ns')?.value||'').trim();if(!v)return toast('Isi nama subkategori');
@@ -1472,6 +1478,7 @@ async function addSub(){
  await load();admRefresh();toast('Subkategori ditambahkan');
 }
 async function subEdit(c){
+ if(c===OTHER)return toast('"'+OTHER+'" adalah pilihan bawaan');
  const n=(prompt('Nama subkategori baru',c)||'').trim();if(!n||n===c)return;
  if(SUBS.some(x=>x!==c&&x.toLowerCase()===n.toLowerCase()))return toast('Nama sudah dipakai subkategori lain');
  if(!ok(await sb.from('promo_subs').upsert({name:n,sort_order:SUBM[c]||0})))return;
@@ -1480,6 +1487,7 @@ async function subEdit(c){
  await load();admRefresh();toast('Subkategori diubah');
 }
 async function subDel(c){
+ if(c===OTHER)return toast('"'+OTHER+'" adalah pilihan bawaan');
  const n=P.filter(p=>p.ps===c).length;
  if(!confirm('Hapus subkategori "'+c+'"?'+(n?'\n'+n+' produk akan kehilangan label subkategori ini (harga dan data produk lainnya tidak berubah).':'')))return;
  if(n&&!ok(await sb.from('products').update({promo_sub:null}).eq('promo_sub',c)))return;
