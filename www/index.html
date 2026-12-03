@@ -226,11 +226,14 @@ nav{z-index:15}
 /* ===== Splash screen ===== */
 #splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .6s ease}
 #splash.out{opacity:0;pointer-events:none}
-.sp-logo{position:relative;display:flex;justify-content:center}
-.sp-logo img{display:block;width:min(46vw,200px);height:auto;object-fit:contain;animation:spIn 1s ease both}
-.sp-txt{position:absolute;top:100%;left:50%;width:90vw;margin-left:-45vw;margin-top:26px;text-align:center}
-.sp-t{display:block;font-size:19px;font-weight:800;letter-spacing:.14em;color:#191919;animation:spUp .8s ease 1.2s both}
-.sp-d{display:block;margin-top:8px;font-size:12px;letter-spacing:.04em;color:#555;animation:spUp .8s ease 2.1s both}
+/*SPNEW*/.sp-logo{display:flex;flex-direction:column;align-items:center;padding-bottom:7vh}
+.sp-logo img{display:block;width:min(30vw,120px);height:auto;object-fit:contain;animation:spIn 1s ease both}
+.sp-txt{margin-top:22px;text-align:center}
+.sp-t{display:block;font-size:17px;font-weight:700;letter-spacing:.22em;padding-left:.22em;line-height:1.2;color:#191919;animation:spUp .8s ease 1.2s both}
+.sp-ln{display:block;width:28px;height:2px;border-radius:2px;background:#d71920;margin:12px auto 0;animation:spUp .8s ease 1.5s both}
+.sp-ft{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;animation:spUp .8s ease 2.1s both}
+.sp-d{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:#6b6b6b}
+.sp-v{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.08em;color:#a0a0a0}
 @keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes spUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -576,8 +579,29 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .cs-sub{display:block;margin-top:5px;padding:2px 6px;border-radius:999px;background:rgba(215,25,32,.1);color:var(--r);font-size:8.5px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .sub-other{margin:2px 0 8px;animation:subIn .18s ease}.sub-other small{display:block;color:var(--mut);font-size:11px;line-height:1.4;margin:0 2px}.sub-other input[type=text]{border-color:var(--r);margin:4px 0}
 @keyframes subIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* ===== Halaman penuh (Notifikasi & Tentang) ===== */
+#m.sheet.full>.sh-p{top:0;max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none}
+#m.sheet.full .sh-c{padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+.fp-bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--bd)}
+.fp-row{display:flex;align-items:center;gap:10px;min-height:44px;max-width:640px;margin:0 auto}
+.fp-ti{flex:1;min-width:0}.fp-ti>b{display:block;font-size:18px;font-weight:800;line-height:1.2}
+.fp-bar .nf-chips{padding:8px 0 2px;max-width:640px;margin:0 auto}
+.fp-bd{padding:14px 16px 0;max-width:640px;margin:0 auto}
+#m.full .nf-list{max-height:none;overflow:visible}
+.ab-hero{text-align:center;padding:10px 0 4px}.ab-hero img{display:block;width:84px;height:84px;margin:0 auto;border-radius:22px;object-fit:cover;border:1px solid var(--bd);background:#fff}
+.ab-hero h2{margin:14px 0 6px;font-size:20px;letter-spacing:.1em}
+.ab-ver{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(215,25,32,.1);color:var(--r);font-size:12px;font-weight:700}
+.ab-desc{color:var(--mut);font-size:13.5px;line-height:1.6;text-align:center;margin:14px 4px 18px}
+.ab-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ab-st>div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 6px;text-align:center}
+.ab-st b{display:block;font-size:20px;color:var(--r);line-height:1.2}.ab-st span{font-size:11px;color:var(--mut)}
+.ab-sec{margin:24px 2px 10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ab-team{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.ab-m{display:flex;align-items:center;gap:12px;padding:12px 14px}.ab-m+.ab-m{border-top:1px solid var(--bd)}
+.ab-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(215,25,32,.1);color:var(--r);font-weight:800;font-size:13px}
+.ab-m b{font-weight:600;font-size:14px}
+.ab-ft{text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7;margin:26px 0 4px}
 </style></head><body>
-<div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><span class="sp-d">Developer by Aziz Maulana Malik Ibrahim</span></div></div></div>
+<div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
 <nav id="nav"></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -627,8 +651,8 @@ const inSub=(p,sub)=>!sub||(sub===OTHER?!!p.ps&&(p.ps===OTHER||!SUBS.includes(p.
 const subLb=(p,c)=>prom(p)&&p.ps?`<span class="${c}">${esc(p.ps)}</span>`:'';
 const prom=p=>p.on&&p.promo>0&&promPeriod(p),cur=p=>prom(p)?p.promo:p.normal,pct=p=>p.normal>0?Math.round((p.normal-p.promo)/p.normal*100):0;
 async function load(){try{let all=[],f=0;for(;;){const{data,error}=await sb.from('products').select('*').order('name').range(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;f+=1000}
- const c=await sb.from('categories').select('*');if(c.error)throw c.error;HAS_BC=!!(all.length&&'barcode' in all[0]);HAS_CATX=!!(c.data.length&&'sort_order' in c.data[0]);HAS_PX=!!(all.length&&'promo_start' in all[0]);if(!all.length){const t=await sb.from('products').select('promo_start').limit(1);HAS_PX=!t.error}SUBS=[];SUBM={};if(HAS_PX){const sr=await sb.from('promo_subs').select('*').order('sort_order').order('name');if(!sr.error&&sr.data)sr.data.forEach(x=>{SUBS.push(x.name);SUBM[x.name]=+x.sort_order||0})}P=all.map(fromRow);CATM={};c.data.forEach(x=>{CATM[x.name]={sort:+x.sort_order||0,pri:!!x.priority}});CATS=c.data.map(x=>x.name);localStorage.cache=JSON.stringify({P,CATS,CATM,HAS_BC,HAS_CATX,HAS_PX,SUBS});OFF=false;loadPopularSoon();try{const w=await sb.from('product_views').select('product_id,views').order('views',{ascending:false}).limit(200);if(!w.error&&w.data){VW={};w.data.forEach(r=>{VW[r.product_id]=+r.views});localStorage.vw=JSON.stringify(VW)}}catch(e){}}
- catch(e){const c=JSON.parse(localStorage.cache||'null');if(!c)throw e;P=c.P;CATS=c.CATS;CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=c.SUBS||[];if(!OFF)toast('Mode offline - memakai data tersimpan');OFF=true}
+ const c=await sb.from('categories').select('*');if(c.error)throw c.error;HAS_BC=!!(all.length&&'barcode' in all[0]);HAS_CATX=!!(c.data.length&&'sort_order' in c.data[0]);HAS_PX=!!(all.length&&'promo_start' in all[0]);if(!all.length){const t=await sb.from('products').select('promo_start').limit(1);HAS_PX=!t.error}const nS=[],nM={};if(HAS_PX){const sr=await sb.from('promo_subs').select('*').order('sort_order').order('name');if(!sr.error&&sr.data)sr.data.forEach(x=>{if(!(x.name in nM)){nS.push(x.name);nM[x.name]=+x.sort_order||0}})}SUBS=nS;SUBM=nM;P=all.map(fromRow);CATM={};c.data.forEach(x=>{CATM[x.name]={sort:+x.sort_order||0,pri:!!x.priority}});CATS=c.data.map(x=>x.name);localStorage.cache=JSON.stringify({P,CATS,CATM,HAS_BC,HAS_CATX,HAS_PX,SUBS});OFF=false;loadPopularSoon();try{const w=await sb.from('product_views').select('product_id,views').order('views',{ascending:false}).limit(200);if(!w.error&&w.data){VW={};w.data.forEach(r=>{VW[r.product_id]=+r.views});localStorage.vw=JSON.stringify(VW)}}catch(e){}}
+ catch(e){const c=JSON.parse(localStorage.cache||'null');if(!c)throw e;P=c.P;CATS=c.CATS;CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=[...new Set(c.SUBS||[])];if(!OFF)toast('Mode offline - memakai data tersimpan');OFF=true}
  CATS=[...new Set([...CATS,...P.map(p=>p.cat)])].filter(Boolean).sort(catCmp);buildSkuIdx()}
 function catCmp(a,b){if(HAS_CATX){const x=CATM[a]||{},y=CATM[b]||{};if(!!y.pri!==!!x.pri)return y.pri?1:-1;if((x.sort||0)!==(y.sort||0))return(x.sort||0)-(y.sort||0)}return a.localeCompare(b)}
 
@@ -693,7 +717,7 @@ function render(keep){$('#nav').style.display='flex';document.querySelectorAll('
  HOME_ENTER=(PREV_TAB!=='home');PREV_TAB=S.tab;
  ({home,cat:cats,vis,fav:favs,me,promo:promoPage,list:listPage,admin:adminPage})[S.tab]()}
 /* ===== Header, sidebar & notifikasi ===== */
-const APP_VER='1.0.0';
+const APP_VER='1.0.0';{const v=document.getElementById('spV');if(v)v.textContent='Versi '+APP_VER}
 const HDR_IC={menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'};
 const DRAWER_IC={all:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',promo:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',set:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 function drawerItems(){return [['home','Beranda',IC.home],['all','Semua Produk',DRAWER_IC.all],['cat','Kategori Produk',IC.cat],['promo','Promo',DRAWER_IC.promo],['fav','Produk Favorit',IC.fav],['me','Pengaturan',DRAWER_IC.set],['about','Tentang NICESO CATALOG',DRAWER_IC.info]]}
@@ -714,9 +738,12 @@ function drawerGo(k){
  else if(k==='promo')to('promo');
  else to(k);
 }
+function fpBar(back,title,sub,right,extra){return `<div class=fp-bar><div class=fp-row><button type=button class="ib fp-bk" onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 18l-6-6 6-6"/>')}</button><div class=fp-ti><b>${title}</b>${sub||''}</div>${right||''}</div>${extra||''}</div>`}
+const fullSheet=h=>sheet(h,false,true);
 function infoSheet(k){
- if(k==='about'){sheet(`<h2>NICESO CATALOG</h2><div class=kv><span>Versi</span>${APP_VER}</div><div class=kv><span>Jumlah produk</span>${P.length}</div><div class=kv><span>Kategori</span>${CATS.length}</div><p style="color:var(--mut);font-size:13px;line-height:1.5">Katalog produk NICESO untuk melihat harga, promo, dan kode barang dengan cepat.</p><button class="btn o w" onclick="closeM()">Tutup</button>`);return}
- if(k==='notif'){sheet(`<div class=nf-hd><div><h2>Notifikasi</h2><small id=nfSub class=nf-sub></small></div><button type=button class=nf-mark onclick="markAllAnnouncementsRead()">Tandai dibaca</button></div><div class="chips nf-chips" id=nfChips>${[['all','Semua'],['promo','Promo'],['info','Info']].map(c=>`<span class="chip${ANN_FILTER===c[0]?' on':''}" data-f="${c[0]}" onclick="annFilter('${c[0]}')">${c[1]}</span>`).join('')}</div><div id=announcementList class=nf-list><div class=empty>Memuat pengumuman...</div></div>`);if(ANN_ACTIVE.length)renderAnnouncementList();loadAnnouncementPanel();return}
+if(k==='about'){const T=['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani'],ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+ fullSheet(fpBar('closeM()','Tentang Aplikasi')+`<div class=fp-bd><div class=ab-hero><img src="assets/icon-logo.png" alt="NICESO"><h2>NICESO CATALOG</h2><span class=ab-ver>Versi ${APP_VER}</span></div><p class=ab-desc>Katalog produk NICESO untuk melihat harga, promo, dan kode barang dengan cepat.</p><div class=ab-st><div><b>${nfmt(P.length)}</b><span>Produk</span></div><div><b>${nfmt(CATS.length)}</b><span>Kategori</span></div><div><b>${nfmt(promoList().length)}</b><span>Promo aktif</span></div></div><div class=ab-sec>App Development Team</div><div class=ab-team>${T.map(n=>`<div class=ab-m><span class=ab-av>${ini(n)}</span><b>${n}</b></div>`).join('')}</div><div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);return}
+if(k==='notif'){fullSheet(fpBar('closeM()','Notifikasi','<small id=nfSub class=nf-sub></small>','<button type=button class=nf-mark onclick="markAllAnnouncementsRead()">Tandai dibaca</button>',`<div class="chips nf-chips" id=nfChips>${[['all','Semua'],['promo','Promo'],['info','Info']].map(c=>`<span class="chip${ANN_FILTER===c[0]?' on':''}" data-f="${c[0]}" onclick="annFilter('${c[0]}')">${c[1]}</span>`).join('')}</div>`)+`<div class=fp-bd><div id=announcementList class=nf-list><div class=empty>Memuat pengumuman...</div></div></div>`);if(ANN_ACTIVE.length)renderAnnouncementList();loadAnnouncementPanel();return}
 }
 const ANN_READ_KEY='niceso_catalog_announcements_read_v1';
 let ANN_ACTIVE=[];
@@ -754,7 +781,7 @@ function openAnnouncement(id){
  const a=ANN_ACTIVE.find(x=>String(x.id)===String(id));if(!a)return;
  const ids=readAnnouncementIds();if(!ids.includes(String(id))){ids.push(String(id));saveAnnouncementIds(ids)}updateAnnouncementBadge();
  const promo=a.type==='promo';
- sheet(`<div class=nf-dh><button type=button class="ib nf-back" onclick="infoSheet('notif')" aria-label="Kembali ke Notifikasi">${svgi('<path d="M15 18l-6-6 6-6"/>')}</button><span class="nf-type ${promo?'':'info'}">${promo?'PROMO':'INFO'}</span></div><span class="nf-ic big ${a.type}">${svgi(ANN_IC[a.type]||ANN_IC.info)}</span><h2 class=nf-ttl>${esc(a.title)}</h2><div class=nf-when>${annRel(a.created_at)} · ${announcementDate(a.created_at)}</div><div class=nf-detail>${esc(a.content)}</div><div class=row>${promo?'<button type=button class="btn o" onclick="closeM()">Tutup</button><button type=button class=btn onclick="closeM();drawerGo(\'promo\')">Lihat Promo</button>':'<button type=button class="btn w" onclick="closeM()">Tutup</button>'}</div>`);
+ fullSheet(fpBar("infoSheet('notif')",'Detail Notifikasi','',`<span class="nf-type ${promo?'':'info'}">${promo?'PROMO':'INFO'}</span>`)+`<div class=fp-bd><span class="nf-ic big ${a.type}">${svgi(ANN_IC[a.type]||ANN_IC.info)}</span><h2 class=nf-ttl>${esc(a.title)}</h2><div class=nf-when>${annRel(a.created_at)} · ${announcementDate(a.created_at)}</div><div class=nf-detail>${esc(a.content)}</div><div class=row>${promo?'<button type=button class="btn o" onclick="closeM()">Tutup</button><button type=button class=btn onclick="closeM();drawerGo(\'promo\')">Lihat Promo</button>':'<button type=button class="btn w" onclick="closeM()">Tutup</button>'}</div></div>`);
 }
 function markAllAnnouncementsRead(){saveAnnouncementIds([...readAnnouncementIds(),...ANN_ACTIVE.map(a=>String(a.id))]);updateAnnouncementBadge();renderAnnouncementList()}
 
@@ -810,7 +837,7 @@ function promoBanner(en){
 }
 function pageBack(){const previous=TAB_HISTORY.pop();S.tab=previous||'home';render()}
 function promoPage(){
- const all=promoList(),subs=[...SUBS.filter(x=>x!==OTHER),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
+ const all=promoList(),subs=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
  const l=promoList(S.sub),n=l.length;
  const chips=subs.length?`<div class=chips id=psf style="padding:12px 16px 0"><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
@@ -879,12 +906,13 @@ function cats(){const inf={};for(const p of P)inf[p.cat]=(inf[p.cat]||0)+1;
 function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div class="pad rise"><h2>Favorit</h2></div><div class=grid>${l.length?l.map((p,i)=>card(p).replace('<div class=card ','<div class="card rise" style="--i:'+(i%8)+'" ')).join(''):`<div class="pm-empty rise" style="grid-column:1/-1"><div class=pm-ei>${svgi(IC.fav)}</div><b>Belum ada favorit</b><p>Ketuk ikon hati pada produk untuk menyimpannya di sini.</p><button type=button class=btn onclick="drawerGo('home')">Cari produk</button></div>`}</div>`}
 /* ===== Detail ===== */
 /* Bottom sheet: slide-up, handle, tarik naik/turun, backdrop, kunci scroll latar */
-function sheet(h,drag){
+function sheet(h,drag,full){
  const m=$('#m'),was=m.classList.contains('on'),old=was?m.querySelector('.sh-p.dr'):null;
  const keep=old?{s:old.dataset.s,t:old.querySelector('.sh-c').scrollTop}:null;
  m.innerHTML=`<div class="sh-p${drag?' dr':''}">${drag?`<div class=sh-g><span class=sh-hd></span></div>`:''}<div class=sh-c>${h}</div></div>`;
  if(drag)sheetDrag(m.firstElementChild,keep);
  document.documentElement.classList.add('lock');
+ m.classList.toggle('full',!!full);
  if(!was)void m.offsetHeight; /* paksa render posisi awal (di luar layar) agar animasi slide-up berjalan */
  m.classList.add('on');
 }
@@ -1002,7 +1030,7 @@ function subPick(){const v=$('#fsub')?.value,w=$('#fsubw');if(!w)return;w.style.
 function formP(id,draft){const p=Object.assign({},P.find(x=>x.id===id)||{},draft?draft.v:{});F=draft?draft.F:{id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
  sheet(`<h2>${id?'Edit':'Tambah'} Produk</h2><img id=pv class=big style="aspect-ratio:1.6" ${p.url?`src="${p.url}"`:''}><div class=row><button class="btn o" onclick="$('#pc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#pg').click()">${ic('img')}Galeri</button></div><input id=pc type=file accept="image/*" capture=environment hidden><input id=pg type=file accept="image/*" hidden>
  <div class=fsk><input id=fs type=text placeholder="SKU / Kode Barang" value="${esc(p.sku)}"><button type=button class=scan-btn onclick="formScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div>${HAS_BC?`<input id=fb type=text inputmode=numeric placeholder="Barcode tambahan (opsional, jika beda dari SKU)" value="${esc(p.bc)}">`:''}<input id=fn type=text placeholder="Nama Barang" value="${esc(p.name)}"><input id=fk type=text list=dl placeholder="Kategori (pilih / ketik baru)" value="${esc(p.cat)}"><datalist id=dl>${CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
- <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>${HAS_PX?(()=>{const lst=[...SUBS.filter(x=>x!==OTHER),OTHER],cus=!!p.ps&&!lst.includes(p.ps),sel=cus?OTHER:(p.ps||'');return `<select id=fsub onchange="subPick()"><option value="">Subkategori promo (opsional)</option>${lst.map(x=>`<option value="${esc(x)}"${sel===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div id=fsubw class=sub-other style="display:${sel===OTHER?'block':'none'}"><small>Nama promo (diketik manual)</small><input id=fsubx type=text maxlength=30 placeholder="Contoh: Promo Ramadan" value="${cus?esc(p.ps):''}"><small>Tampil sebagai label promo. Kosongkan untuk memakai "${OTHER}".</small></div>`})()+`<div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
+ <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>${HAS_PX?(()=>{const lst=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER],cus=!!p.ps&&!lst.includes(p.ps),sel=cus?OTHER:(p.ps||'');return `<select id=fsub onchange="subPick()"><option value="">Subkategori promo (opsional)</option>${lst.map(x=>`<option value="${esc(x)}"${sel===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div id=fsubw class=sub-other style="display:${sel===OTHER?'block':'none'}"><small>Nama promo (diketik manual)</small><input id=fsubx type=text maxlength=30 placeholder="Contoh: Promo Ramadan" value="${cus?esc(p.ps):''}"><small>Tampil sebagai label promo. Kosongkan untuk memakai "${OTHER}".</small></div>`})()+`<div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
  <div class=row><button class="btn o" onclick="closeM()">Batal</button><button id=sv class=btn onclick="saveP()">Simpan</button></div>`);
  const h=async e=>{const f=e.target.files[0];if(!f)return;const r=await proc(f);F.blob=r.blob;F.hash=r.hash;F.url=URL.createObjectURL(r.blob);$('#pv').src=F.url};$('#pc').onchange=h;$('#pg').onchange=h}
 function formScan(){
