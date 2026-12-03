@@ -652,7 +652,7 @@ function grid(){const k=S.q.trim().toLowerCase(),flt=!!(k||S.cat||S.promo),hs=$(
  const key=k+'|'+S.cat+'|'+S.promo;if(key!==FILTK){FILTK=key;FILTN=PAGE}
  hs.innerHTML='';
  const l=matchQ(k);
- cn.textContent=l.length+' produk';g.innerHTML=l.length?l.slice(0,FILTN).map(cardS).join(''):`<div class=empty>${svgi(ICX.search)}<br>Produk tidak ditemukan</div>`;
+ cn.innerHTML=nfmt(l.length)+' produk'+(S.cat?' dari kategori <b style="color:var(--r)">'+esc(S.cat)+'</b>':'');g.innerHTML=l.length?l.slice(0,FILTN).map(cardS).join(''):`<div class=empty>${svgi(ICX.search)}<br>Produk tidak ditemukan</div>`;
  gm.innerHTML=l.length>FILTN?`<div class=mr>${moreBtn(l.length,FILTN,'filtMore()')}</div>`:''}
 function filtMore(){FILTN+=PAGE;grid()}
 function cats(){const inf={};for(const p of P)inf[p.cat]=(inf[p.cat]||0)+1;
