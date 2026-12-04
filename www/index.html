@@ -601,6 +601,161 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .ab-m b{font-weight:600;font-size:14px}
 .ab-ft{text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7;margin:26px 0 4px}
 .vs-sc{position:absolute;left:8px;bottom:8px;z-index:2;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;line-height:1.5}
+
+/* ===== NICESO Pro UI v4: redesain Profil & Admin (hanya tampilan, tanpa ubah logika) ===== */
+:root{--rs:rgba(215,25,32,.08);--rs2:rgba(215,25,32,.14);--ok:#16a34a;--wn:#d97706;--ln:var(--bd);--sh2:0 1px 2px rgba(16,16,20,.04),0 10px 30px -12px rgba(16,16,20,.12)}
+:root[data-theme=dark]{--rs:rgba(255,90,95,.12);--rs2:rgba(255,90,95,.2);--sh2:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -14px rgba(0,0,0,.6)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--rs:rgba(255,90,95,.12);--rs2:rgba(255,90,95,.2);--sh2:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -14px rgba(0,0,0,.6)}}
+.admin-shell *:focus-visible,.pad *:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+.admin-shell,.pad{font-feature-settings:"tnum" 1,"cv11" 1}
+
+/* --- Rangka admin --- */
+.admin-shell{max-width:1480px;padding:24px 28px 110px;gap:28px;grid-template-columns:264px minmax(0,1fr)}
+.admin-side{border-radius:20px;padding:0;gap:0;box-shadow:var(--sh2);overflow:hidden}
+.admin-side .admin-brand{padding:22px 20px 18px;border-bottom:1px solid var(--ln);gap:12px}
+.admin-brand b{font-size:15px;letter-spacing:.06em;font-weight:800}
+.admin-brand small{font-size:10px;letter-spacing:.14em;font-weight:600;margin-top:4px}
+.admin-brand img.lg-sq{width:44px;height:44px;border-radius:12px;padding:3px}
+.admin-nav{padding:14px 12px;gap:2px;flex:1}
+.admin-nav button{position:relative;padding:11px 14px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--mut);gap:12px;transition:background-color .18s,color .18s}
+.admin-nav button span svg{width:19px;height:19px}
+.admin-nav button:hover{background:var(--soft);color:var(--tx)}
+.admin-nav button.on{background:var(--rs);color:var(--r);font-weight:700}
+.admin-nav button.on:before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--r)}
+.admin-side-foot{margin:0;padding:16px 20px;border-top:1px solid var(--ln);background:var(--soft);font-size:11.5px;line-height:1.5;color:var(--mut)}
+.admin-side-foot b{font-size:13px;display:block;margin-top:2px}
+.admin-main{padding:0}
+
+/* --- Bilah atas --- */
+.adm-top{gap:12px;padding:10px 12px 10px 18px;margin-bottom:22px;background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh2)}
+.adm-top .lg-sq{width:38px;height:38px;border-radius:10px}
+@media(min-width:900px){.adm-top .lg-sq{display:none}}
+.adm-t b{font-size:15px;font-weight:750;letter-spacing:-.015em}
+.adm-t small{font-size:12px;margin-top:1px}
+.adm-st{padding:6px 12px;font-size:11.5px;font-weight:650;background:var(--soft);border:1px solid var(--ln)}
+.adm-st i{background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.adm-st.off i{background:var(--wn);box-shadow:0 0 0 3px rgba(217,119,6,.18)}
+.adm-top .ib{width:40px;height:40px;border-radius:11px;box-shadow:none;background:var(--card)}
+.adm-top .ib:hover,.adm-lo:hover{background:var(--soft)}
+.adm-lo{border-radius:11px;padding:0 14px;height:40px;font-size:13px;font-weight:650}
+.admin-head{margin:0 0 18px}
+.admin-head h2{font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.04em}
+
+/* --- KPI --- */
+.admin-kpis{gap:14px;margin-bottom:18px}
+.admin-kpi{padding:18px 18px 16px;border-radius:16px;box-shadow:var(--sh2);transition:border-color .2s,transform .2s var(--ease)}
+.admin-kpi:hover{border-color:var(--rs2);transform:translateY(-1px)}
+.admin-kpi-top{font-size:12.5px;font-weight:650;letter-spacing:0}
+.admin-kpi-icon{width:36px;height:36px;border-radius:10px;background:var(--rs)}
+.admin-kpi strong{font-size:30px;font-weight:800;letter-spacing:-.045em;margin-top:14px;line-height:1.05}
+.admin-kpi small{font-size:11.5px;margin-top:6px;line-height:1.4}
+
+/* --- Panel --- */
+.admin-panels{gap:16px}
+.admin-panel{padding:22px;border-radius:16px;box-shadow:var(--sh2)}
+.admin-panel h3{font-size:15.5px;font-weight:750;letter-spacing:-.02em;margin:0 0 4px}
+.admin-panel>p{font-size:12.5px;line-height:1.5;margin:0 0 18px;max-width:62ch}
+.cat-bar-track{height:7px;background:var(--soft)}
+.cat-bar-fill{background:linear-gradient(90deg,var(--r),color-mix(in srgb,var(--r) 70%,#fff));transition:width .6s var(--ease)}
+.cat-bar-row{font-size:12.5px;gap:12px}
+.cat-bar-count{font-weight:700;color:var(--tx)}
+.chart{border-radius:8px}.chart-lg{gap:18px;margin-top:12px;font-size:11.5px}
+.pr-row{padding:12px 0;gap:12px}
+.pr-n{width:24px;height:24px;line-height:24px;border-radius:8px;background:var(--soft);font-size:12px}
+.pr-row:nth-child(-n+3) .pr-n{background:var(--rs);color:var(--r)}
+.pr-row img,.pr-row .ph{border-radius:10px;border:1px solid var(--ln)}
+.pr-c{font-size:15px;letter-spacing:-.02em}
+
+/* --- Bilah alat & daftar --- */
+.admin-toolbar{gap:10px;margin-bottom:14px;padding:12px;background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh2)}
+.admin-toolbar input,.admin-toolbar select{margin:0;height:44px;border-radius:12px;background:var(--soft);border:1px solid transparent;font-size:13.5px;transition:border-color .18s,background-color .18s,box-shadow .18s}
+.admin-toolbar select{padding:0 12px}
+.admin-toolbar input:focus,.admin-toolbar select:focus,.admin-panel input:focus,.admin-panel select:focus,.ann-form input:focus,.ann-form textarea:focus,.ann-form select:focus,.admin-login input:focus{border-color:var(--r);background:var(--card);box-shadow:0 0 0 3px var(--rs)}
+.admin-toolbar .sr input{border-color:transparent}
+.admin-toolbar .btn{height:44px;border-radius:12px;padding:0 18px;box-shadow:none}
+.hd#admCnt,#admCnt{padding:2px 4px 10px!important;font-size:12.5px;font-weight:650;letter-spacing:0}
+.admin-list{border-radius:16px;padding:4px 18px;box-shadow:var(--sh2)}
+.admin-list .li,.admin-panel .li{padding:13px 0;gap:14px;transition:background-color .15s}
+.admin-list .li img,.admin-list .li .ph,.admin-panel .li img,.admin-panel .li .ph{width:46px;height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--soft)}
+.admin-list .li b,.admin-panel .li>div>b{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.admin-list .li small,.admin-panel .li small{font-size:12px;line-height:1.55}
+.admin-actions{gap:6px}
+.admin-actions .btn,.admin-actions .btn.o{height:36px;min-width:36px;padding:0 11px;border-radius:10px;font-size:12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none;background:var(--card);border:1px solid var(--ln);color:var(--tx);transition:background-color .15s,border-color .15s,color .15s}
+.admin-actions .btn svg{width:16px;height:16px;margin:0}
+.admin-actions .btn.o:hover{background:var(--soft);border-color:color-mix(in srgb,var(--mut) 45%,transparent)}
+.admin-actions .btn.o[aria-label=Hapus]:hover,.admin-actions .btn.o[title=Hapus]:hover{color:var(--r);border-color:var(--rs2);background:var(--rs)}
+.btn.o.on-pri{background:var(--rs);border-color:var(--rs2)}
+.admin-panel .row{gap:10px;margin-bottom:6px}
+.admin-panel input[type=text],.admin-panel select{height:44px;margin:6px 0;background:var(--soft);border:1px solid transparent;border-radius:12px}
+.admin-panel .btn{height:44px;border-radius:12px;box-shadow:none}
+.admin-panel .btn.w{margin:6px 0}
+.admin-panel .btn.o{background:var(--card);border:1px solid var(--ln)}
+.admin-panel .btn.o:hover{background:var(--soft)}
+.admin-panel .kv{padding:12px 0;font-size:13.5px}
+.admin-panel .kv span{font-size:13px}
+.admin-panel .kv b.red{color:var(--wn)}
+.admin-panel .kv b:not(.red){color:var(--ok)}
+.admin-panel #vsN,.admin-panel #vsR{color:var(--tx)!important}
+.adm-warn{border-radius:14px;padding:14px 16px;font-size:13px;background:rgba(217,119,6,.09);border-color:rgba(217,119,6,.3)}
+.chips .chip{font-size:13px;padding:8px 16px;font-weight:600}
+.admin-content .chips{padding-bottom:16px!important}
+.admin-content .chip.on{box-shadow:none}
+.admin-content .empty,.admin-content .pm-empty{padding:44px 16px}
+.rl{font-weight:700;letter-spacing:.01em}
+.nf-type,.ann-status{font-weight:700;border-radius:999px;padding:3px 9px}
+.ann-status.active{background:rgba(22,163,74,.12);color:var(--ok)}
+.ann-form label{font-size:12.5px;font-weight:650;color:var(--tx);margin-bottom:5px}
+.ann-form input,.ann-form textarea,.ann-form select{border:1px solid transparent;background:var(--soft);border-radius:12px}
+
+/* --- Profil --- */
+.pad>h2{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.04em;margin:0 0 16px}
+.pf.pf2{padding:22px 20px;border-radius:22px;gap:16px;margin-top:0;background:radial-gradient(120% 140% at 100% 0,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 46%),linear-gradient(135deg,#e5232b 0%,#b3121a 62%,#7d0b11 130%);box-shadow:0 18px 36px -16px rgba(179,18,26,.55)}
+.pf.pf2:after{width:190px;height:190px;right:-60px;top:-70px;background:rgba(255,255,255,.08)}
+.pf2 .av{width:62px;height:62px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.18);font-size:25px;box-shadow:0 0 0 5px rgba(255,255,255,.1)}
+.pf2 .pf-t b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.pf2 .pf-t small{font-size:13px;margin-top:3px}
+.pf2 .rl{margin-top:10px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.04em;background:rgba(255,255,255,.96);color:#b3121a}
+.sl{margin:26px 4px 10px;font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:700;color:var(--mut)}
+.mn{border-radius:18px;box-shadow:var(--sh2)}
+.mn2 button{padding:13px 16px;gap:14px;font-size:14px;font-weight:650;transition:background-color .15s}
+.mn2 button:hover{background:var(--soft)}
+.mn2 .mi{width:38px;height:38px;border-radius:11px;background:var(--rs)}
+.mn.mn2 .mi svg{width:19px;height:19px}
+.mn.mn2 button>svg:last-child{stroke:var(--mut);opacity:.7}
+.mn-out{margin-top:24px}
+.mn-out button{color:var(--r)}
+.mn-out .mi{background:var(--rs2)}
+.pad .admin-login{max-width:none;margin:0;padding:22px;border-radius:20px;box-shadow:var(--sh2)}
+.admin-login .admin-brand{padding:0 0 18px;margin-bottom:16px;border-bottom:1px solid var(--ln)}
+.admin-login input[type=text],.admin-login input[type=password]{height:48px;margin:6px 0;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:0 14px}
+.admin-login .pwf input{padding-right:48px}
+.admin-login .rm{margin:12px 2px 14px;font-size:13.5px;font-weight:550}
+.admin-login .btn.w{height:48px;border-radius:12px;font-size:14.5px;font-weight:700;margin:2px 0 14px;box-shadow:0 10px 20px -10px rgba(215,25,32,.7)}
+.admin-login>small{display:block;font-size:12px;line-height:1.55;text-align:center}
+@media(min-width:900px){.pad:has(.pf2){max-width:680px;margin:0 auto}}
+
+.admin-panel .admin-list{box-shadow:none;border-radius:0;background:transparent}
+/* --- Mobile / tablet --- */
+@media(max-width:899px){
+.admin-shell{padding:12px 14px 110px}
+.admin-side{border-radius:0 22px 22px 0}
+.admin-nav button.on:before{left:0}
+.adm-top{padding:8px 10px 8px 12px;margin-bottom:16px;border-radius:14px}
+.adm-top .lg-sq{display:block}
+.admin-kpi strong{font-size:26px}
+}
+@media(max-width:640px){
+.adm-st{font-size:0;gap:0;padding:8px;min-width:0}.adm-st i{width:9px;height:9px}
+.adm-top{gap:8px}.adm-t b{font-size:14px}
+.admin-kpis{gap:10px}.admin-kpi{padding:14px;border-radius:14px}.admin-kpi-icon{width:32px;height:32px}
+.admin-panel{padding:16px;border-radius:14px}
+.admin-toolbar{padding:10px;border-radius:14px}
+.admin-list{padding:2px 14px}
+.admin-list .li img,.admin-list .li .ph{width:42px;height:42px}
+.admin-actions .btn,.admin-actions .btn.o{height:34px;min-width:34px}
+.pf.pf2{padding:18px 16px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){.admin-kpi,.cat-bar-fill{transition:none}.admin-kpi:hover{transform:none}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
