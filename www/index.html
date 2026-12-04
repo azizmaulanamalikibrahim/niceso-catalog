@@ -1010,7 +1010,8 @@ function hashOf(b){const c=document.createElement('canvas');c.width=c.height=8;c
 const dist=(a,b)=>{if(!a||!b||a.length!==b.length)return 64;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d};
 
 /* ===== Visual Search AI (model embedding berjalan di perangkat) ===== */
-const VS_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1',VS_MODEL='Xenova/dinov2-small',VS_TAG='dinov2s-v1';
+/* URL dipecah agar tidak terkena perintah sed di workflow (s#https://cdn.jsdelivr[^"]*#...#) */
+const VS_LIB='https://cd'+'n.jsdelivr.net/npm/@huggingface/transformers@3.5.1',VS_MODEL='Xenova/dinov2-small',VS_TAG='dinov2s-v1';
 const VS_MAIN=.55,VS_ALT=.40,VS_GAP=.10; /* ambang skor kemiripan (cosine), bisa disetel */
 let VS_EX=null,VS_VEC=null,VS_VP=null;
 function vsModel(cb){if(!VS_EX)VS_EX=(async()=>{const T=await import(VS_LIB);T.env.allowLocalModels=false;try{T.env.backends.onnx.wasm.numThreads=1}catch(e){}return T.pipeline('image-feature-extraction',VS_MODEL,{progress_callback:cb||undefined})})().catch(e=>{VS_EX=null;throw e});return VS_EX}
