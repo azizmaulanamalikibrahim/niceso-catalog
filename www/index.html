@@ -770,6 +770,14 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .vs-sk{padding:8px 8px 14px;border-radius:20px}.vs-sk i{border-radius:12px}.vs-sk b{margin-left:6px;margin-right:6px}
 .kc{border-radius:22px}.kc-im{border-radius:12px}
 @media(max-width:640px){.card{padding:7px;border-radius:19px}.card .im{border-radius:12px}.card .bd{padding:10px 5px 5px}}
+
+/* ===== Border kartu & foto produk (abu-abu sedikit tua) ===== */
+:root{--cbd:#d3d3d9;--pbd:#c4c4cb}
+:root[data-theme=dark]{--cbd:#3c3c42;--pbd:#4a4a51}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cbd:#3c3c42;--pbd:#4a4a51}}
+.card,.cs{border:1px solid var(--cbd)}
+.card .im,.cs .cs-im{border:1px solid var(--pbd)}
+.scan-btn svg{stroke-width:2.2}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1064,7 +1072,7 @@ function home(){
  const iAll='<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
  const iPromo='<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>';
  const iCat='<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>';
- const iScan='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>';
+ const iScan='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7.5 12h9"/>';
  const en=HOME_ENTER;HOME_ENTER=false;
  const catTiles=catCircles(en);
  $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="openDrawer()" aria-label="Menu">${svg(HDR_IC.menu)}</button><img class=hdr-lg src="assets/icon-logo.png" alt="NICESO"><div class=hdr-tx><b>NICESO CATALOG</b><span>Produk Collection</span></div><div class=hdr-r><button type=button class="ib notif-btn" onclick="infoSheet('notif')" aria-label="Notifikasi">${svg(HDR_IC.bell)}<span id=notifCount class=notif-count></span></button></div></div><div class=sr><input id=q type=search placeholder="Cari nama produk atau kode barang..." value="${esc(S.q)}"><button class=scan-btn onclick="startBarcodeScan()" aria-label="Scan barcode" title="Scan barcode">${svg(iScan)}</button></div></div>${promoBanner(en)}<div class=cc-grid>${catTiles}</div><div id=hs${en?` class=rise style="--i:5" onanimationend="this.classList.remove('rise')"`:''}></div><div class=hd id=cn></div><div id=g class=g3></div><div id=gm></div>`;
@@ -1398,7 +1406,7 @@ let SKUIDX=new Map();
 const bcKey=c=>{c=String(c==null?'':c).trim().toLowerCase();return /^\d+$/.test(c)?c.replace(/^0+/,''):c};
 function buildSkuIdx(){const m=new Map();for(const p of P){for(const v of [p.sku,p.bc]){const k=bcKey(v);if(k&&!m.has(k))m.set(k,p)}}SKUIDX=m}
 const findByCode=c=>{const k=bcKey(c);return k?(SKUIDX.get(k)||null):null};
-const SCAN_ICON='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>'; /* ikon scan untuk admin & form produk (iScan di Beranda bersifat lokal) */
+const SCAN_ICON='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7.5 12h9"/>'; /* ikon scan untuk admin & form produk (iScan di Beranda bersifat lokal) */
 const SC_IC={flash:'<path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12h.01"/>',flip:'<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/>'};
 
 async function startBarcodeScan(ctx){
