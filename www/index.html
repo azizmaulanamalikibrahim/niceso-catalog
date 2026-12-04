@@ -605,6 +605,14 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
 <nav id="nav"></nav>
+<script>
+/* Layar diagnosis: jika ada error saat aplikasi dibuka, splash ditutup dan pesan error ditampilkan (ketuk untuk menutup) */
+(function(){
+ function box(t){try{var s=document.getElementById('splash');if(s)s.remove();var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.onclick=function(){d.remove()};d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:9999;background:#fff;color:#b00020;border:1px solid #d71920;border-radius:12px;padding:12px;font:12px/1.5 monospace;word-break:break-word;max-height:60vh;overflow:auto';document.body.appendChild(d)}d.textContent=t}catch(x){}}
+ window.addEventListener('error',function(e){if(e&&e.message)box('Error: '+e.message+' | baris '+(e.lineno||'?')+':'+(e.colno||'?')+' '+String(e.filename||'').split('/').pop())});
+ setTimeout(function(){var s=document.getElementById('splash');if(s&&!s.dataset.done)box('Aplikasi gagal dimulai: script utama tidak berjalan. Periksa file index.html (mungkin terpotong/rusak saat disalin) dan config.js.')},10000);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
