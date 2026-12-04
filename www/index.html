@@ -600,6 +600,7 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .ab-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(215,25,32,.1);color:var(--r);font-weight:800;font-size:13px}
 .ab-m b{font-weight:600;font-size:14px}
 .ab-ft{text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7;margin:26px 0 4px}
+.vs-sc{position:absolute;left:8px;bottom:8px;z-index:2;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;line-height:1.5}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -999,7 +1000,44 @@ async function proc(file){const b=await createImageBitmap(file);const sc=Math.mi
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return{blob,hash:hashOf(b)}}
 function hashOf(b){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(b,0,0,8,8);const d=x.getImageData(0,0,8,8).data,v=[];for(let i=0;i<64;i++)v.push(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);const a=v.reduce((s,n)=>s+n)/64;return v.map(n=>n>=a?'1':'0').join('')}
 const dist=(a,b)=>{if(!a||!b||a.length!==b.length)return 64;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d};
-function vis(){$('#v').innerHTML=`<div class=pad><h2>Visual Search</h2><div class=row><button class=btn onclick="$('#fc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#fg').click()">${ic('img')}Upload foto</button></div><input id=fc type=file accept="image/*" capture=environment hidden><input id=fg type=file accept="image/*" hidden><div id=vr style="color:var(--mut);text-align:center;margin-top:24px">Foto barang untuk mencari produk yang mirip. Hasil terbaik: barang di tengah, latar polos, cahaya cukup.</div></div><div id=g></div>`;
+
+/* ===== Visual Search AI (model embedding berjalan di perangkat) ===== */
+const VS_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1',VS_MODEL='Xenova/dinov2-small',VS_TAG='dinov2s-v1';
+const VS_MAIN=.55,VS_ALT=.40,VS_GAP=.10; /* ambang skor kemiripan (cosine), bisa disetel */
+let VS_EX=null,VS_VEC=null,VS_VP=null;
+function vsModel(cb){if(!VS_EX)VS_EX=(async()=>{const T=await import(VS_LIB);T.env.allowLocalModels=false;try{T.env.backends.onnx.wasm.numThreads=1}catch(e){}return T.pipeline('image-feature-extraction',VS_MODEL,{progress_callback:cb||undefined})})().catch(e=>{VS_EX=null;throw e});return VS_EX}
+const vsL2=v=>{let n=0;for(let i=0;i<v.length;i++)n+=v[i]*v[i];n=Math.sqrt(n)||1;const o=new Float32Array(v.length);for(let i=0;i<v.length;i++)o[i]=v[i]/n;return o};
+async function vsEmbed(src){
+ try{const ex=await vsModel(),out=await ex(src),d=out.data,dm=out.dims;
+  if(dm.length===3){const n=dm[1],k=dm[2],m=new Float32Array(k);for(let t=1;t<n;t++)for(let i=0;i<k;i++)m[i]+=d[t*k+i];for(let i=0;i<k;i++)m[i]/=Math.max(1,n-1);const r=new Float32Array(2*k);r.set(vsL2(d.slice(0,k)));r.set(vsL2(m),k);return vsL2(r)}
+  return vsL2(Float32Array.from(d))}
+ finally{URL.revokeObjectURL(src)}}
+/* bingkai persegi (letterbox) agar seluruh barang masuk; crop=zoom ke tengah; aug=variasi untuk uji akurasi */
+function vsLetter(bm,crop,aug){const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ let sx=0,sy=0,sw=bm.width,sh=bm.height;if(crop){const m=Math.min(sw,sh)*crop;sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+ const t=document.createElement('canvas');t.width=t.height=1;const tx=t.getContext('2d');tx.drawImage(bm,sx,sy,sw,sh,0,0,1,1);const px=tx.getImageData(0,0,1,1).data;
+ x.fillStyle='rgb('+px[0]+','+px[1]+','+px[2]+')';x.fillRect(0,0,S,S);
+ if(aug){x.filter='brightness(.85) contrast(1.1)';x.translate(S/2,S/2);x.rotate(.1);x.translate(-S/2,-S/2)}
+ const k=Math.min(S/sw,S/sh)*(crop?1:.92),w=sw*k,h=sh*k;x.drawImage(bm,sx,sy,sw,sh,(S-w)/2,(S-h)/2,w,h);
+ return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.92))}
+function vsEnc(v){let m=0;for(let i=0;i<v.length;i++)m=Math.max(m,Math.abs(v[i]));m=m||1;const b=new Uint8Array(4+v.length);new DataView(b.buffer).setFloat32(0,m,true);for(let i=0;i<v.length;i++)b[4+i]=Math.round(v[i]/m*127)&255;let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)}
+function vsDec(t){const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);const m=new DataView(b.buffer).getFloat32(0,true),v=new Float32Array(b.length-4);for(let i=0;i<v.length;i++)v[i]=(b[4+i]<<24>>24)/127*m;return vsL2(v)}
+const vsCos=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=a[i]*b[i];return d};
+function vsLoadVec(force){if(VS_VEC&&!force)return Promise.resolve(VS_VEC);if(!VS_VP)VS_VP=(async()=>{const m=new Map();let from=0;for(;;){const r=await sb.from('product_vectors').select('product_id,src,v').eq('model',VS_TAG).range(from,from+999);if(r.error)throw r.error;r.data.forEach(x=>m.set(x.product_id,{src:x.src,v:vsDec(x.v)}));if(r.data.length<1000)break;from+=1000}VS_VEC=m;return m})().finally(()=>{VS_VP=null});return VS_VP}
+const vsRank=(qs,cand,vec)=>cand.map(p=>{const v=vec.get(p.id).v;let s=-1;qs.forEach(q=>{s=Math.max(s,vsCos(q,v))});return{p,s}}).sort((a,b)=>b.s-a.s);
+/* Pencarian AI. Mengembalikan null bila AI belum siap (admin belum menyiapkan vektor) -> pakai mode dasar */
+async function vsAI(blob,say){
+ let vec;try{vec=await vsLoadVec()}catch(e){return null}
+ const cand=P.filter(p=>p.url&&vec.has(p.id)&&vec.get(p.id).src===p.url);if(!cand.length)return null;
+ say('Menyiapkan AI (pertama kali mengunduh model, mohon tunggu)...');
+ let last=0;await vsModel(e=>{if(e&&e.status==='progress'&&e.total>5e6&&Math.round(e.progress)!==last){last=Math.round(e.progress);say('Mengunduh model AI '+last+'% (sekali saja)')}});
+ say('Menganalisis foto...');
+ const bm=await createImageBitmap(blob),qs=[];for(const cr of [0,.75])qs.push(await vsEmbed(await vsLetter(bm,cr)));
+ const sc=vsRank(qs,cand,vec),best=sc[0].s;
+ const main=sc.filter(x=>x.s>=VS_MAIN&&x.s>=best-VS_GAP).slice(0,5),alt=sc.filter(x=>!main.includes(x)&&x.s>=VS_ALT).slice(0,3);
+ return{main,alt,missing:P.filter(p=>p.url).length-cand.length}}
+const vsCard=x=>card(x.p).replace('<div class=im>','<div class=im><span class=vs-sc>'+Math.round(Math.max(0,Math.min(1,x.s))*100)+'% mirip</span>');
+function vis(){$('#v').innerHTML=`<div class=pad><h2>Visual Search</h2><div class=row><button class=btn onclick="$('#fc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#fg').click()">${ic('img')}Upload foto</button></div><input id=fc type=file accept="image/*" capture=environment hidden><input id=fg type=file accept="image/*" hidden><div id=vr style="color:var(--mut);text-align:center;margin-top:24px">Foto barang untuk mencari produk yang mirip (didukung AI). Hasil terbaik: barang di tengah, latar polos, cahaya cukup.</div></div><div id=g></div>`;
  const h=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  const vr=$('#vr'),g=$('#g'),bt=[...document.querySelectorAll('#v .pad .row .btn')],t0=Date.now(),u0=URL.createObjectURL(f),alive=()=>$('#vr')===vr;
@@ -1012,8 +1050,14 @@ function vis(){$('#v').innerHTML=`<div class=pad><h2>Visual Search</h2><div clas
   const t=$('#vsT');if(t)t.textContent='Mencari produk yang mirip...';
   /* loading minimal 0,8 detik agar tidak berkedip saat hasil cepat */
   await new Promise(r=>setTimeout(r,Math.max(120,800-(Date.now()-t0))));if(!alive())return;
+  let ai=null;try{ai=await vsAI(blob,m=>{const t=$('#vsT');if(t)t.textContent=m})}catch(e){console.warn('Visual AI gagal',e)}
+  if(!alive())return;
+  if(ai){
+   $('#vr').innerHTML=`<img src="${URL.createObjectURL(blob)}" style="height:90px;border-radius:12px"><br>Produk paling mirip`+(ai.missing>0?`<br><small>${ai.missing} produk belum disiapkan AI</small>`:'');
+   $('#g').innerHTML=(ai.main.length||ai.alt.length)?(ai.main.length?`<div class=hd>Hasil utama (${ai.main.length})</div><div class=grid>${ai.main.map(vsCard).join('')}</div>`:'')+(ai.alt.length?`<div class=hd>Alternatif (${ai.alt.length})</div><div class=grid>${ai.alt.map(vsCard).join('')}</div>`:''):`<div class=pm-empty><div class=pm-ei>${svgi(ICX.search)}</div><b>Foto belum ditemukan</b><p>Tidak ada produk yang cukup mirip. Coba foto dengan latar polos dan cahaya cukup.</p></div>`;
+   return}
   const all=P.filter(p=>p.hash&&p.url).map(p=>({p,d:dist(hash,p.hash)})).sort((a,b)=>a.d-b.d),main=all.filter(x=>x.d<=12).slice(0,5).map(x=>x.p),alt=main.length<5?all.filter(x=>x.d>12&&x.d<=22).slice(0,3).map(x=>x.p):[],r=main.concat(alt);
-  $('#vr').innerHTML=`<img src="${URL.createObjectURL(blob)}" style="height:90px;border-radius:12px"><br>Produk paling mirip`;$('#g').innerHTML=r.length?(main.length?`<div class=hd>Hasil utama (${main.length})</div><div class=grid>${main.map(card).join('')}</div>`:'')+(alt.length?`<div class=hd>Alternatif (${alt.length})</div><div class=grid>${alt.map(card).join('')}</div>`:''):`<div class=pm-empty><div class=pm-ei>${svgi(ICX.search)}</div><b>Foto belum ditemukan</b><p>Tidak ada produk yang cukup mirip. Coba foto dengan latar polos dan cahaya cukup.</p></div>`;
+  $('#vr').innerHTML=`<img src="${URL.createObjectURL(blob)}" style="height:90px;border-radius:12px"><br>Produk paling mirip<br><small>Mode dasar (AI belum disiapkan admin / belum tersedia)</small>`;$('#g').innerHTML=r.length?(main.length?`<div class=hd>Hasil utama (${main.length})</div><div class=grid>${main.map(card).join('')}</div>`:'')+(alt.length?`<div class=hd>Alternatif (${alt.length})</div><div class=grid>${alt.map(card).join('')}</div>`:''):`<div class=pm-empty><div class=pm-ei>${svgi(ICX.search)}</div><b>Foto belum ditemukan</b><p>Tidak ada produk yang cukup mirip. Coba foto dengan latar polos dan cahaya cukup.</p></div>`;
  }catch(err){
   if(alive()){vr.innerHTML='<b style="color:var(--tx)">Foto tidak bisa diproses</b><br>Coba foto lain atau ulangi.';g.innerHTML=''}
  }finally{bt.forEach(b=>b.disabled=false);URL.revokeObjectURL(u0)}
@@ -1638,9 +1682,39 @@ async function setRole(id,mk){
 }
 
 /* ----- Pengaturan ----- */
+
+async function vsStat(){const n=$('#vsN'),r=$('#vsR');if(!n)return;n.textContent=P.filter(p=>p.url).length;try{const v=await vsLoadVec(true);r.textContent=P.filter(p=>p.url&&v.get(p.id)&&v.get(p.id).src===p.url).length;r.className=''}catch(e){r.textContent='Belum aktif';r.className='red'}}
+function vsBusy(b){['#vsGo','#vsTs'].forEach(k=>{const e=$(k);if(e)e.disabled=b})}
+async function vsImg(p){const r=await fetch(p.url);if(!r.ok)throw new Error('foto tidak bisa diunduh ('+r.status+')');return createImageBitmap(await r.blob())}
+async function vsIndex(){
+ const st=$('#vsSt'),say=t=>{const e=$('#vsSt');if(e)e.textContent=t};vsBusy(true);
+ try{
+  let vec;try{vec=await vsLoadVec(true)}catch(e){throw new Error('Tabel product_vectors belum ada. Jalankan migration_visual.sql di Supabase.')}
+  say('Memuat model AI...');let last=0;await vsModel(e=>{if(e&&e.status==='progress'&&e.total>5e6&&Math.round(e.progress)!==last){last=Math.round(e.progress);say('Mengunduh model AI '+last+'%')}});
+  const todo=P.filter(p=>p.url&&!(vec.get(p.id)&&vec.get(p.id).src===p.url));let ok=0,fail=0,err='';
+  for(let i=0;i<todo.length;i++){const p=todo[i];say('Memproses '+(i+1)+' / '+todo.length+' ... (jangan tutup halaman ini)');
+   try{const e=await vsEmbed(await vsLetter(await vsImg(p)));const u=await sb.from('product_vectors').upsert({product_id:p.id,model:VS_TAG,src:p.url,v:vsEnc(e),updated_at:new Date().toISOString()});if(u.error)throw u.error;vec.set(p.id,{src:p.url,v:vsDec(vsEnc(e))});ok++}catch(e){fail++;err=e.message||String(e)}
+   await new Promise(r=>setTimeout(r,0))}
+  say(todo.length?'Selesai: '+ok+' berhasil'+(fail?', '+fail+' gagal ('+err+')':''):'Semua foto produk sudah disiapkan.');
+ }catch(e){say('Gagal: '+(e.message||e))}
+ vsBusy(false);vsStat()}
+async function vsTest(){
+ const say=t=>{const e=$('#vsSt');if(e)e.textContent=t};vsBusy(true);
+ try{
+  let vec;try{vec=await vsLoadVec(true)}catch(e){throw new Error('Jalankan migration_visual.sql lalu "Siapkan / Perbarui AI" dulu.')}
+  const ids=P.filter(p=>p.url&&vec.get(p.id)&&vec.get(p.id).src===p.url);if(ids.length<5)throw new Error('Minimal 5 produk harus sudah disiapkan AI.');
+  await vsModel();const pick=ids.slice().sort(()=>Math.random()-.5).slice(0,Math.min(40,ids.length));let t1=0,t5=0,sum=0,n=0;
+  for(let i=0;i<pick.length;i++){const p=pick[i];say('Menguji '+(i+1)+' / '+pick.length+' ...');
+   try{const bm=await vsImg(p),qs=[await vsEmbed(await vsLetter(bm,.8,true)),await vsEmbed(await vsLetter(bm,.6,true))],sc=vsRank(qs,ids,vec),k=sc.findIndex(x=>x.p.id===p.id);n++;if(k===0)t1++;if(k>=0&&k<5)t5++;sum+=sc.find(x=>x.p.id===p.id).s}catch(e){}
+   await new Promise(r=>setTimeout(r,0))}
+  say(n?'Hasil uji ('+n+' foto, dipotong + dirotasi + diubah cahayanya): Top-1 '+Math.round(t1/n*100)+'% | Top-5 '+Math.round(t5/n*100)+'% | rata-rata skor kemiripan benar '+(sum/n).toFixed(2)+'. Ini uji pendekatan dari foto katalog sendiri, bukan jaminan untuk foto nyata di toko.':'Uji gagal.');
+ }catch(e){say('Gagal: '+(e.message||e))}
+ vsBusy(false)}
 async function admSet(el){
  const st=(l,v,good)=>`<div class=kv><span>${l}</span><b class="${good?'':'red'}">${v}</b></div>`;
  el.innerHTML=`${dataCheck()}<div style="margin-top:16px"></div>${apn('Status fitur database','Fitur baru membutuhkan <b>migration_v2.sql</b> dan <b>migration_promo.sql</b> (sekali saja).',`<div id=migB>${st('Aktivitas &amp; Produk Populer','Memeriksa...',true)}${st('Kolom barcode produk',HAS_BC?'Aktif':'Belum aktif',HAS_BC)}${st('Urutan &amp; prioritas kategori',HAS_CATX?'Aktif':'Belum aktif',HAS_CATX)}${st('Jadwal &amp; subkategori promo',HAS_PX?'Aktif':'Belum aktif',HAS_PX)}</div>`)}<div style="margin-top:16px"></div>${apn('Impor dan ekspor data','Kelola data katalog menggunakan file Excel.',`<button type=button class="btn w" onclick="$('#xi').click()">${ic('up')}Import Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)"><button type=button class="btn o w" onclick="expX()">${ic('down')}Export Excel</button><button type=button class="btn o w" onclick="$('#xp').click()">${ic('img')}Upload Foto Massal</button><input id=xp type=file accept="image/jpeg,image/png,image/webp,application/octet-stream" multiple hidden onchange="bulkPhotos(event)"><p style="margin-top:14px">Kolom Excel: SKU | Nama Barang | Kategori | Harga Normal | Harga Promo | Status (PROMO/NORMAL) | Subkategori Promo | Mulai Promo | Berakhir Promo (3 kolom terakhir opsional, tanggal format YYYY-MM-DD). SKU yang sudah ada diperbarui (foto tetap). Foto massal: nama file = SKU, contoh 12345.jpg.</p>`)}<div style="margin-top:16px"></div>${apn('Keamanan akun','Sesi login dikelola oleh Supabase. Password tidak pernah disimpan di aplikasi.',`<button type=button class="btn o w" onclick="chpw()">Ganti password admin</button><button type=button class="btn o w" onclick="logout()">${svgi(AIC.out)}Keluar dari akun</button>`)}<div style="margin-top:16px"></div>${apn('Tentang',null,`<div class=kv><span>Versi aplikasi</span>${APP_VER}</div><div class=kv><span>Tema</span>${curTheme()==='dark'?'Gelap':'Terang'}</div><div class=dr-tr style="margin-top:12px">${[['light','sun','Terang'],['dark','moon','Gelap']].map(x=>`<button type=button class="dr-tb ${curTheme()===x[0]?'on':''}" onclick="applyTheme('${x[0]}');setTimeout(admSet.bind(null,$('#admBody')),340)">${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</div>`)}`;
+ el.insertAdjacentHTML('beforeend','<div style="margin-top:16px"></div>'+apn('Visual Search AI','Model AI membaca foto produk di perangkat dan menyimpan "sidik jari" visualnya. Perlu <b>migration_visual.sql</b>, internet, dan dijalankan sekali (ulangi setelah ada foto baru).',`<div class=kv><span>Produk berfoto</span><b id=vsN>-</b></div><div class=kv><span>Sudah disiapkan AI</span><b id=vsR>-</b></div><div id=vsSt style="color:var(--mut);font-size:13px;margin:8px 0;line-height:1.5"></div><div class=row><button type=button class=btn id=vsGo onclick="vsIndex()">Siapkan / Perbarui AI</button><button type=button class="btn o" id=vsTs onclick="vsTest()">Uji akurasi</button></div>`));
+ vsStat();
  const p=await fetchPop(0,true);
  const b=$('#migB');if(b&&S.adm==='set'){const row=b.querySelector('.kv');if(row)row.outerHTML=st('Aktivitas &amp; Produk Populer',p?'Aktif':'Belum aktif',!!p)}
 }
