@@ -756,6 +756,20 @@ input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-
 .pf.pf2{padding:18px 16px;border-radius:20px}
 }
 @media(prefers-reduced-motion:reduce){.admin-kpi,.cat-bar-fill{transition:none}.admin-kpi:hover{transform:none}}
+
+/* ===== Kartu produk: foto inset, radius bersarang (radius luar = radius foto + padding) ===== */
+.card{padding:8px;border-radius:20px}
+.card .im{border-radius:12px;overflow:hidden}
+.card .im img,.cs .cs-im img{padding:0;object-fit:contain;border-radius:inherit}
+.card .bd{padding:12px 6px 6px}
+.card .badge{left:8px;top:8px}
+.cs{padding:5px;border-radius:15px}
+.cs .cs-im{border-radius:10px;overflow:hidden}
+.cs .cs-bd{padding:8px 4px 5px}
+.cs .cs-bg{left:5px;top:5px}
+.vs-sk{padding:8px 8px 14px;border-radius:20px}.vs-sk i{border-radius:12px}.vs-sk b{margin-left:6px;margin-right:6px}
+.kc{border-radius:22px}.kc-im{border-radius:12px}
+@media(max-width:640px){.card{padding:7px;border-radius:19px}.card .im{border-radius:12px}.card .bd{padding:10px 5px 5px}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
