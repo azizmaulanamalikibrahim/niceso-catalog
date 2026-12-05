@@ -1178,6 +1178,17 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 .ep-rq li.ok{color:var(--tx)}.ep-rq li.ok i{background:var(--ok);border-color:var(--ok)}.ep-rq li.ok i svg{opacity:1}
 .ep-view{display:grid;place-items:center;padding-top:22px}.ep-view img{width:min(100%,420px);aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:var(--sh2);background:var(--soft)}
 .ep-mini{display:flex;align-items:center;gap:14px}.ep-mini .ep-av{--s:48px}.ep-mini>div:nth-child(2){flex:1;min-width:0}.ep-mini b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep-mini small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep-mini .btn{flex:none;padding:10px 16px;font-size:13px}
+
+.tm-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 18px 22px;border-radius:22px;border:1px solid var(--bd);background:radial-gradient(110% 80% at 50% 0,var(--rs2) 0,transparent 68%),var(--card);box-shadow:var(--sh2)}
+.tm-hero>i{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--r);color:#fff;box-shadow:0 10px 22px -8px rgba(215,25,32,.55)}
+.tm-hero>i svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tm-hero h3{margin:16px 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.tm-hero p{margin:0;max-width:280px;font-size:13px;line-height:1.55;color:var(--mut)}
+.tm-ct{margin-top:14px;padding:4px 12px;border-radius:999px;background:var(--rs);color:var(--r);font-size:12px;font-weight:700}
+.tm-list{display:grid;gap:10px;margin-top:16px}
+.tm-c{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;border:1px solid var(--bd);background:var(--card);box-shadow:var(--sh2)}
+.tm-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#e5232b,#b3121a);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 0 0 3px var(--rs2)}
+.tm-n{min-width:0}.tm-n b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}.tm-n small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1336,9 +1347,16 @@ function drawerGo(k){
 function fpBar(back,title,sub,right,extra){return `<div class=fp-bar><div class=fp-row><button type=button class="ib fp-bk" onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 18l-6-6 6-6"/>')}</button><div class=fp-ti><b>${title}</b>${sub||''}</div>${right||''}</div>${extra||''}</div>`}
 const fullSheet=h=>sheet(h,false,true);
 function nfBar(back,title,sub,right,extra){return `<div class="dt-bar nf-bar"><div class=dt-row><button type=button class=ib onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button><div class=nf-ti><b>${title}</b>${sub||''}</div>${right||'<span></span>'}</div>${extra||''}</div>`}
+const TEAM=['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani'];
+const TEAM_IC='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/>';
+function teamSheet(){
+ M_BACK=()=>infoSheet('about');
+ const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+ fullSheet(fpBar("infoSheet('about')",'App Development Team')+`<div class="fp-bd tm"><div class=tm-hero><i>${svgi(TEAM_IC)}</i><h3>Di balik NICESO CATALOG</h3><p>Tim yang merancang dan membangun aplikasi katalog ini.</p><span class=tm-ct>${TEAM.length} anggota</span></div><div class=tm-list>${TEAM.map((n,i)=>`<div class="tm-c rise" style="--i:${i}"><span class=tm-av>${ini(n)}</span><div class=tm-n><b>${n}</b><small>Anggota tim</small></div></div>`).join('')}</div><div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);
+}
 function infoSheet(k){
-if(k==='about'){const T=['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani'],ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
- fullSheet(fpBar('closeM()','Tentang Aplikasi')+`<div class=fp-bd><div class=ab-hero><img src="assets/icon-logo.png" alt="NICESO"><h2>NICESO CATALOG</h2><span class=ab-ver>Versi ${APP_VER}</span></div><p class=ab-desc>Katalog produk NICESO untuk melihat harga, promo, dan kode barang dengan cepat.</p><div class=ab-st><div><b>${nfmt(P.length)}</b><span>Produk</span></div><div><b>${nfmt(CATS.length)}</b><span>Kategori</span></div><div><b>${nfmt(promoList().length)}</b><span>Promo aktif</span></div></div><div class=ab-sec>App Development Team</div><div class=ab-team>${T.map(n=>`<div class=ab-m><span class=ab-av>${ini(n)}</span><b>${n}</b></div>`).join('')}</div><div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);return}
+if(k==='about'){M_BACK=null;
+ fullSheet(fpBar('closeM()','Tentang Aplikasi')+`<div class=fp-bd><div class=ab-hero><img src="assets/icon-logo.png" alt="NICESO"><h2>NICESO CATALOG</h2><span class=ab-ver>Versi ${APP_VER}</span></div><p class=ab-desc>Katalog produk NICESO untuk melihat harga, promo, dan kode barang dengan cepat.</p><div class=ab-st><div><b>${nfmt(P.length)}</b><span>Produk</span></div><div><b>${nfmt(CATS.length)}</b><span>Kategori</span></div><div><b>${nfmt(promoList().length)}</b><span>Promo aktif</span></div></div><div class=ab-sec>Pengembang</div><div class="mn mn2"><button type=button onclick="teamSheet()"><i class=mi>${svgi(TEAM_IC)}</i><span>App Development Team<small class=ep-sub>${TEAM.length} anggota</small></span>${svgi(PM_IC.arrow)}</button></div><div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);return}
 if(k==='notif'){fullSheet(nfBar('closeM()','Notifikasi','<small id=nfSub class=nf-sub></small>',`<button type=button class="ib nf-mk" id=nfMk onclick="markAllAnnouncementsRead()" aria-label="Tandai semua dibaca" title="Tandai semua dibaca">${svgi('<path d="M2.5 12.5l4.5 4.5 7-8.5M11 15.5l1.5 1.5 9-10.5"/>')}</button>`,`<div class=nf-seg id=nfChips>${[['all','Semua'],['promo','Promo'],['info','Info']].map(c=>`<button type=button class="chip${ANN_FILTER===c[0]?' on':''}" data-f="${c[0]}" onclick="annFilter('${c[0]}')">${c[1]}</button>`).join('')}</div>`)+`<div class=dt-bd><div id=announcementList class=nf-list><div class=empty>Memuat pengumuman...</div></div></div>`);if(ANN_ACTIVE.length)renderAnnouncementList();loadAnnouncementPanel();return}
 }
 const ANN_READ_KEY='niceso_catalog_announcements_read_v1';
