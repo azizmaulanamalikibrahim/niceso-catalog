@@ -1079,6 +1079,41 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 .sf-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border:1px solid var(--ln);border-radius:11px;background:var(--card);color:var(--r);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s}
 .sf-out:hover{background:var(--rs);border-color:var(--rs2)}
 .sf-out svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Profil admin & progres Visual Search ===== */
+.vs-bar{display:none}
+.vp{border-radius:12px;background:var(--rs);overflow:hidden;margin:0 0 14px}.vp[hidden]{display:none}
+.vs-act .btn:disabled{opacity:.5;cursor:not-allowed}
+.vp-r{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-size:13px}
+.vp-n{color:var(--r);font-weight:800;min-width:40px}
+.vp-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.vp-e{color:var(--mut);white-space:nowrap;font-size:12px}
+.vp-bar{height:5px;background:var(--rs2)}
+.vp-bar i{display:block;height:100%;width:0;background:var(--r);border-radius:0 3px 3px 0;transition:width .3s var(--ease)}
+.vp-note{padding:8px 14px 10px;font-size:11.5px;color:var(--mut)}
+.pf-grid{align-items:start}
+.pfc-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.pfc-av{position:relative;flex:none}
+.pfc-ph{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--r);color:#fff;font-weight:800;font-size:32px;overflow:hidden;border:3px solid var(--card);box-shadow:0 0 0 1px var(--ln)}
+.pfc-ph img,.sf-av img,.av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.sf-av,.av{overflow:hidden}
+.pfc-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;border:2px solid var(--card);background:var(--tx);color:var(--bg);display:grid;place-items:center;cursor:pointer;padding:0}
+.pfc-cam svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pfc-who{min-width:0}.pfc-who b{display:block;font-size:16px;font-weight:750;overflow:hidden;text-overflow:ellipsis}.pfc-who small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;margin:2px 0 8px}
+.pfc-ph-a{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.pfc-ph-a .btn{height:38px;font-size:13px;padding:0 14px}
+.pfc-ph-a .btn.danger{color:var(--r)}
+.pf-f{margin-bottom:14px}.pf-f label{display:block;font-size:12.5px;font-weight:650;margin-bottom:6px}
+.pf-f input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:var(--soft);font:inherit;font-size:14px;color:var(--tx);box-sizing:border-box}
+.pf-f input:focus{outline:0;border-color:var(--r);background:var(--card);box-shadow:0 0 0 4px var(--rs)}
+.pf-f input:disabled{opacity:.65;cursor:not-allowed}
+.pf-note{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+.pf-pw{position:relative}.pf-pw input{padding-right:48px}
+.pf-eye{position:absolute;right:4px;top:3px;width:40px;height:40px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;border-radius:10px}
+.pf-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-hint{min-height:18px;font-size:12.5px;margin:-4px 0 12px;color:var(--mut)}.pf-hint.ok{color:var(--okc)}.pf-hint.bad{color:var(--wnc)}
+#pfSv,#pwGo{width:100%}
+#pfSv:disabled,#pwGo:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.pfc-ph{width:72px;height:72px;font-size:28px}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1903,7 +1938,8 @@ Object.assign(AIC,{
  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
 });
 const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-const adminName=()=>{const e=S.adminEmail||'';return e?e.split('@')[0]:'Admin'};
+const adminName=()=>{const m=S.adminMeta||{};if(m.full_name&&String(m.full_name).trim())return String(m.full_name).trim();const e=S.adminEmail||'';return e?e.split('@')[0]:'Admin'};
+const avIn=()=>{const u=(S.adminMeta||{}).avatar_url;return u?`<img src="${u}" alt="">`:esc((adminName()||'A').charAt(0).toUpperCase())};
 const nfmt=x=>Number(x||0).toLocaleString('id-ID');
 const fdate=s=>s?new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
 const MIGTXT='Data aktivitas belum aktif di database. Jalankan file <b>migration_v2.sql</b> di Supabase (SQL Editor), lalu muat ulang aplikasi. Status tiap fitur bisa dicek di halaman Overview.';
@@ -1954,7 +1990,7 @@ function lgOther(){LG_OTHER=true;me();setTimeout(()=>$('#em')?.focus(),60)}
 function me(){
  const adm=S.admin;
  const head=adm
-  ?`<div class="pf pf2"><div class=av>${esc((adminName()||'A').charAt(0).toUpperCase())}</div><div class=pf-t><b>${esc(adminName())}</b><small>${esc(S.adminEmail||'')}</small><span class=rl>Admin</span></div></div>`
+  ?`<div class="pf pf2"><div class=av>${avIn()}</div><div class=pf-t><b>${esc(adminName())}</b><small>${esc(S.adminEmail||'')}</small><span class=rl>Admin</span></div></div>`
   :`<div class="pf pf2"><div class=av>${ic('user')}</div><div class=pf-t><b>Pengunjung</b><small>Belum login</small><span class=rl>Guest</span></div></div>`;
  const it=(i,t,f)=>`<button type=button onclick="${f}"><i class=mi>${svgi(i)}</i><span>${t}</span>${svgi(PM_IC.arrow)}</button>`;
  const sa=adm?null:acctLoad(),quick=!!(sa&&sa.d&&sa.iv&&!LG_OTHER),nm=sa?String(sa.e||'').split('@')[0]:'';
@@ -1975,10 +2011,10 @@ function togglePw(b){const i=b.parentNode.querySelector('input');if(!i)return;co
 /* ----- Sesi ----- */
 async function chkAdmin(){
  const{data:{session}}=await sb.auth.getSession();
- if(!session){S.adminEmail='';S.adminId='';return false}
+ if(!session){S.adminMeta={};S.adminEmail='';S.adminId='';return false}
  const{data}=await sb.from('admins').select('user_id').eq('user_id',session.user.id);
  const okA=!!(data&&data.length);
- if(okA){S.adminEmail=session.user.email||'';S.adminId=session.user.id}
+ if(okA){S.adminEmail=session.user.email||'';S.adminId=session.user.id;S.adminMeta=session.user.user_metadata||{}}
  return okA;
 }
 async function doSignOut(){
@@ -2056,7 +2092,7 @@ function adminPage(){
  const act=ADM_MENU.find(x=>x[0]===S.adm)[1],off=OFF||!navigator.onLine,enter=ADM_ENTER;ADM_ENTER=false;
  const date=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const nav=ADM_MENU.map(x=>`<button type=button class="${S.adm===x[0]?'on':''}" onclick="admGo('${x[0]}')"><span>${svgi(AIC[x[2]])}</span>${x[1]}</button>`).join('');
- $('#v').innerHTML=`<div class="admin-shell${enter?' adm-in':''}"><div class=adm-ov id=admOv onclick="admSide(false)"></div><aside class=admin-side id=admSide><div class=admin-brand><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div><b>NICESO</b><small>ADMIN DASHBOARD</small></div></div><div class=admin-nav>${nav}</div><div class=admin-side-foot><div class=sf-u><span class=sf-av>${esc((adminName()||'A').charAt(0).toUpperCase())}</span><div class=sf-i><small>Masuk sebagai</small><b>${esc(adminName())}</b><small class=sf-em>${esc(S.adminEmail||'')}</small></div></div><button type=button class=sf-out onclick="logout()">${svgi(AIC.out)}Keluar</button></div></aside><main class=admin-main><header class=adm-top><button type=button class="ib adm-menu" onclick="admSide(true)" aria-label="Buka menu">${svgi(HDR_IC.menu)}</button><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div class=adm-t><b>Dashboard Admin</b><small>${esc(adminName())} · ${date}</small></div><span class="adm-st${off?' off':''}"><i></i>${off?'Offline':'Online'}</span><button type=button class="ib" onclick="applyTheme(curTheme()==='dark'?'light':'dark');adminPage()" aria-label="Ganti tema">${ic(curTheme()==='dark'?'sun':'moon')}</button></header><div class=admin-head><div><h2>${act}</h2></div></div><section id=admBody class=admin-content></section></main></div>`;
+ $('#v').innerHTML=`<div class="admin-shell${enter?' adm-in':''}"><div class=adm-ov id=admOv onclick="admSide(false)"></div><aside class=admin-side id=admSide><div class=admin-brand><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div><b>NICESO</b><small>ADMIN DASHBOARD</small></div></div><div class=admin-nav>${nav}</div><div class=admin-side-foot><div class=sf-u><span class=sf-av>${avIn()}</span><div class=sf-i><small>Masuk sebagai</small><b>${esc(adminName())}</b><small class=sf-em>${esc(S.adminEmail||'')}</small></div></div><button type=button class=sf-out onclick="logout()">${svgi(AIC.out)}Keluar</button></div></aside><main class=admin-main><header class=adm-top><button type=button class="ib adm-menu" onclick="admSide(true)" aria-label="Buka menu">${svgi(HDR_IC.menu)}</button><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div class=adm-t><b>Dashboard Admin</b><small>${esc(adminName())} · ${date}</small></div><span class="adm-st${off?' off':''}"><i></i>${off?'Offline':'Online'}</span><button type=button class="ib" onclick="applyTheme(curTheme()==='dark'?'light':'dark');adminPage()" aria-label="Ganti tema">${ic(curTheme()==='dark'?'sun':'moon')}</button></header><div class=admin-head><div><h2>${act}</h2></div></div><section id=admBody class=admin-content></section></main></div>`;
  admBody();
 }
 function admBody(){const el=$('#admBody');if(!el)return;({ov:admOv,prod:admProd,kat:admKat,ana:admAna,ann:admAnn,usr:admUsr,set:admSet})[S.adm](el)}
@@ -2128,7 +2164,7 @@ function admIO(el){
  el.innerHTML=`<div class=io-grid>${card('up','Impor dari Excel','Tambah atau perbarui banyak produk sekaligus. SKU yang sudah ada diperbarui, fotonya tidak berubah.',`<button type=button class=btn onclick="$('#xi').click()">Pilih file Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)">`)}${card('down','Ekspor ke Excel','Unduh seluruh data produk sebagai cadangan atau untuk diedit di Excel.',`<button type=button class="btn o" onclick="expX()">Unduh Excel</button>`)}${card('img','Upload foto massal','Unggah banyak foto sekaligus. Nama file harus sama dengan SKU, contoh 12345.jpg.',`<button type=button class="btn o" onclick="$('#xp').click()">Pilih foto</button><input id=xp type=file accept="image/jpeg,image/png,image/webp,application/octet-stream" multiple hidden onchange="bulkPhotos(event)">`)}</div>${apn('Urutan kolom file Excel','Gunakan urutan ini agar impor terbaca dengan benar.',`<ol class=col-list>${cols.map(c=>`<li>${c}</li>`).join('')}${opt.map(c=>`<li class=opt>${c}</li>`).join('')}</ol><div class=col-note>Tiga kolom terakhir (garis putus-putus) bersifat opsional. Format tanggal: YYYY-MM-DD.</div>`)}`;
 }
 function admVS(el){
- el.innerHTML=apn('Pencarian visual (AI)','Model AI membaca foto produk di perangkat ini dan menyimpan ciri visualnya, sehingga pelanggan bisa mencari produk lewat foto. Perlu <b>migration_visual.sql</b> dan koneksi internet. Jalankan sekali, ulangi setelah ada foto baru.',`<div class=vs-stats><div class=vs-s><span>Produk berfoto</span><b id=vsN>-</b></div><div class=vs-s><span>Sudah disiapkan AI</span><b id=vsR>-</b></div></div><div class=vs-bar><i id=vsBar></i></div><div class=vs-hint id=vsHint></div><div id=vsSt class=vs-st role=status aria-live=polite></div><div class=vs-act><button type=button class=btn id=vsGo onclick="vsIndex()">Siapkan / Perbarui AI</button><button type=button class="btn o" id=vsTs onclick="vsTest()">Uji akurasi</button></div>`);
+ el.innerHTML=apn('Pencarian visual (AI)','Model AI membaca foto produk di perangkat ini dan menyimpan ciri visualnya, sehingga pelanggan bisa mencari produk lewat foto. Perlu <b>migration_visual.sql</b> dan koneksi internet. Jalankan sekali, ulangi setelah ada foto baru.',`<div class=vs-stats><div class=vs-s><span>Produk berfoto</span><b id=vsN>-</b></div><div class=vs-s><span>Sudah disiapkan AI</span><b id=vsR>-</b></div></div><div class=vs-hint id=vsHint></div><div id=vsProg class=vp hidden role=status aria-live=polite><div class=vp-r><b class=vp-n>0 %</b><span class=vp-l>Memulai...</span><small class=vp-e></small></div><div class=vp-bar><i></i></div><div class=vp-note>Jangan tutup halaman ini sampai proses selesai.</div></div><div id=vsSt class=vs-st role=status aria-live=polite></div><div class=vs-act><button type=button class=btn id=vsGo onclick="vsIndex()">Siapkan / Perbarui AI</button><button type=button class="btn o" id=vsTs onclick="vsTest()">Uji akurasi</button></div>`);
  vsStat();
 }
 function admFReset(){ADMF={q:'',c:'',s:''};ADM_PN=80;const a=$('#adminProductSearch'),b=$('#adminCatFilter'),c=$('#adminStFilter');if(a)a.value='';if(b)b.value='';if(c)c.value='';admProdF(true)}
@@ -2295,14 +2331,63 @@ async function annDelete(id){
 }
 
 /* ----- Pengguna ----- */
+function pfDirty(){const v=($('#pfName')?.value||'').trim(),b=$('#pfSv');if(b)b.disabled=!v||v===adminName()}
+async function pfSaveName(){
+ const v=($('#pfName').value||'').trim();if(!v)return toast('Nama tidak boleh kosong');
+ const b=$('#pfSv');b.disabled=true;
+ const r=await sb.auth.updateUser({data:{full_name:v}});
+ if(r.error){b.disabled=false;return toast('Gagal: '+r.error.message)}
+ S.adminMeta=(r.data&&r.data.user&&r.data.user.user_metadata)||Object.assign({},S.adminMeta,{full_name:v});
+ toast('Nama diperbarui');admRefresh();
+}
+async function pfCrop(file){
+ const bm=await createImageBitmap(file),n=Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=256;
+ c.getContext('2d').drawImage(bm,(bm.width-n)/2,(bm.height-n)/2,n,n,0,0,256,256);return c.toDataURL('image/jpeg',.85);
+}
+async function pfPhoto(ev){
+ const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+ if(!/^image\//.test(f.type))return toast('File harus berupa gambar');
+ if(f.size>8*1024*1024)return toast('Ukuran foto maksimal 8 MB');
+ let url;try{url=await pfCrop(f)}catch(e){return toast('Foto tidak bisa dibaca')}
+ const r=await sb.auth.updateUser({data:{avatar_url:url}});
+ if(r.error)return toast('Gagal: '+r.error.message);
+ S.adminMeta=(r.data&&r.data.user&&r.data.user.user_metadata)||Object.assign({},S.adminMeta,{avatar_url:url});
+ toast('Foto profil diperbarui');admRefresh();
+}
+async function pfDelPhoto(){
+ if(!confirm('Hapus foto profil?'))return;
+ const r=await sb.auth.updateUser({data:{avatar_url:null}});
+ if(r.error)return toast('Gagal: '+r.error.message);
+ S.adminMeta=(r.data&&r.data.user&&r.data.user.user_metadata)||Object.assign({},S.adminMeta,{avatar_url:null});
+ toast('Foto profil dihapus');admRefresh();
+}
+function pfEye(b){const a=$('#pwNew'),c=$('#pwCf');if(!a)return;const sh=a.type==='password';a.type=c.type=sh?'text':'password';b.innerHTML=svgi(sh?AIC.eyeoff:AIC.eye);b.setAttribute('aria-label',sh?'Sembunyikan password':'Tampilkan password')}
+function pfPwChk(){
+ const a=$('#pwNew').value,c=$('#pwCf').value,h=$('#pwHint'),b=$('#pwGo');let m='',good=false;
+ if(a&&a.length<6)m='Minimal 6 karakter.';else if(c&&a!==c)m='Konfirmasi password belum sama.';else if(a&&c&&a===c){m='Password cocok.';good=true}
+ h.textContent=m;h.className='pf-hint'+(good?' ok':m?' bad':'');b.disabled=!good;
+}
+async function pfPw(){
+ const a=$('#pwNew').value;if(a.length<6||a!==$('#pwCf').value)return pfPwChk();
+ const b=$('#pwGo');b.disabled=true;
+ const r=await sb.auth.updateUser({password:a});
+ if(r.error){b.disabled=false;return toast('Gagal: '+r.error.message)}
+ $('#pwNew').value=$('#pwCf').value='';pfPwChk();toast('Password berhasil diganti');
+}
+function pfCard(){
+ const has=!!(S.adminMeta||{}).avatar_url,nm=adminName();
+ const info=apn('Info pribadi','Nama dan foto ini tampil di dashboard dan halaman profil.',`<div class=pfc-top><div class=pfc-av><span class=pfc-ph>${avIn()}</span><button type=button class=pfc-cam aria-label="Ganti foto profil" title="Ganti foto" onclick="$('#pfFile').click()">${ic('cam')}</button></div><div class=pfc-who><b>${esc(nm)}</b><small>${esc(S.adminEmail||'')}</small><span class=rl>Admin</span></div></div><input id=pfFile type=file accept="image/*" hidden onchange="pfPhoto(event)"><div class=pfc-ph-a><button type=button class="btn o" onclick="$('#pfFile').click()">${has?'Ganti foto':'Unggah foto'}</button>${has?'<button type=button class="btn o danger" onclick="pfDelPhoto()">Hapus foto</button>':''}</div><div class=pf-f><label for=pfName>Nama tampilan</label><input id=pfName type=text maxlength=40 value="${esc(nm)}" autocomplete=name oninput="pfDirty()"></div><div class=pf-f><label for=pfEm>Email</label><input id=pfEm type=text value="${esc(S.adminEmail||'')}" disabled><div class=pf-note>Email dipakai untuk masuk dan tidak bisa diubah dari sini.</div></div><button type=button id=pfSv class=btn disabled onclick="pfSaveName()">Simpan perubahan</button>`);
+ const sec=apn('Keamanan','Gunakan password yang unik dan belum dipakai di tempat lain.',`<div class=pf-f><label for=pwNew>Password baru</label><div class=pf-pw><input id=pwNew type=password autocomplete=new-password oninput="pfPwChk()"><button type=button class=pf-eye aria-label="Tampilkan password" onclick="pfEye(this)">${svgi(AIC.eye)}</button></div></div><div class=pf-f><label for=pwCf>Konfirmasi password</label><input id=pwCf type=password autocomplete=new-password oninput="pfPwChk()"></div><div id=pwHint class=pf-hint role=status></div><button type=button id=pwGo class=btn disabled onclick="pfPw()">Ubah password</button>`);
+ return `<div class="admin-panels pf-grid">${info}${sec}</div>`;
+}
 async function admUsr(el){
  el.innerHTML='<div class=empty>Memuat...</div>';
  const r=await rpcA('admin_list_users');
  if(S.adm!=='usr')return;
- const acct=apn('Akun saya','Sesi login dikelola Supabase. Password tidak pernah disimpan di aplikasi. Tombol Keluar ada di bagian bawah menu samping.',`<div class=acct><span class=acct-av>${esc((adminName()||'A').charAt(0).toUpperCase())}</span><div class=acct-i><b>${esc(adminName())}</b><small>${esc(S.adminEmail||'')}</small></div><span class=rl>Admin</span></div><div class=acct-a><button type=button class="btn o" onclick="chpw()">${svgi(LOCK_IC)}Ganti password</button></div>`);
+ const acct=pfCard();
  if(r.e){el.innerHTML=acct+'<div style="margin-top:16px"></div>'+apn('Manajemen pengguna','Fitur ini membutuhkan migrasi database.',`<div class=adm-warn>${MIGTXT}<br><small>${esc(r.e)}</small></div>`);return}
  const l=r.d||[];
- el.innerHTML=acct+'<div style="margin-top:16px"></div>'+apn(`Pengguna (${l.length})`,'Akun di Supabase Authentication. Pengunjung katalog tidak membutuhkan akun. Hak akses hanya bisa diubah admin melalui fungsi database yang aman.',`<div class=admin-list style="border:0;padding:0">${l.map(u=>{const me2=u.id===S.adminId;return `<div class=li><span class="av" style="width:40px;height:40px;font-size:15px;color:#fff;font-weight:700">${esc((u.email||'?').charAt(0).toUpperCase())}</span><div><b>${esc(u.email||'(tanpa email)')}</b>${me2?' <small>(Anda)</small>':''}<br><small>Bergabung ${fdate(u.created_at)} · Terakhir masuk ${fdate(u.last_sign_in_at)}</small></div><span class=rl style="flex:none;margin:0">${u.is_admin?'Admin':'User'}</span>${me2?'':`<button type=button class="btn o" style="flex:none;padding:8px 10px;font-size:12px" onclick="setRole('${u.id}',${u.is_admin?'false':'true'})">${u.is_admin?'Cabut admin':'Jadikan admin'}</button>`}</div>`}).join('')||'<div class=empty>Belum ada pengguna</div>'}</div>`);
+ el.innerHTML=acct+'<div style="margin-top:16px"></div>'+apn(`Pengguna (${l.length})`,'Akun di Supabase Authentication. Pengunjung katalog tidak membutuhkan akun. Hak akses hanya bisa diubah admin melalui fungsi database yang aman.',`<div class=admin-list style="border:0;padding:0">${l.map(u=>{const me2=u.id===S.adminId;return `<div class=li><span class="av" style="width:40px;height:40px;font-size:15px;color:#fff;font-weight:700">${me2?avIn():esc((u.email||'?').charAt(0).toUpperCase())}</span><div><b>${esc(u.email||'(tanpa email)')}</b>${me2?' <small>(Anda)</small>':''}<br><small>Bergabung ${fdate(u.created_at)} · Terakhir masuk ${fdate(u.last_sign_in_at)}</small></div><span class=rl style="flex:none;margin:0">${u.is_admin?'Admin':'User'}</span>${me2?'':`<button type=button class="btn o" style="flex:none;padding:8px 10px;font-size:12px" onclick="setRole('${u.id}',${u.is_admin?'false':'true'})">${u.is_admin?'Cabut admin':'Jadikan admin'}</button>`}</div>`}).join('')||'<div class=empty>Belum ada pengguna</div>'}</div>`);
 }
 async function setRole(id,mk){
  if(!confirm(mk?'Jadikan akun ini Admin? Akun tersebut bisa mengubah seluruh katalog.':'Cabut hak admin akun ini?'))return;
@@ -2315,17 +2400,22 @@ async function setRole(id,mk){
 
 async function vsStat(){const n=$('#vsN'),r=$('#vsR');if(!n)return;const tot=P.filter(p=>p.url).length;n.textContent=tot;
  try{const v=await vsLoadVec(true),k=P.filter(p=>p.url&&v.get(p.id)&&v.get(p.id).src===p.url).length,r2=$('#vsR');if(!r2)return;r2.textContent=k;r2.className='';
-  const bar=$('#vsBar'),h=$('#vsHint');if(bar)bar.style.width=(tot?Math.round(k/tot*100):0)+'%';if(h)h.textContent=tot===k?(tot?'Semua foto produk sudah disiapkan.':'Belum ada produk berfoto.'):nfmt(tot-k)+' foto belum disiapkan.'}
+  const h=$('#vsHint');if(h)h.textContent=tot===k?(tot?'Semua foto produk sudah disiapkan.':'Belum ada produk berfoto.'):nfmt(tot-k)+' foto belum disiapkan.'}
  catch(e){const r2=$('#vsR');if(r2){r2.textContent='Belum aktif';r2.className='red'}const h=$('#vsHint');if(h)h.textContent='Jalankan migration_visual.sql di Supabase terlebih dulu.'}}
-function vsBusy(b){['#vsGo','#vsTs'].forEach(k=>{const e=$(k);if(e)e.disabled=b})}
+function vsBusy(b){['#vsGo','#vsTs'].forEach(k=>{const e=$(k);if(e)e.disabled=b});if(b){VS_T0=Date.now();vsP(0,'Memulai...')}else vsP(null)}
+let VS_T0=0;
+function vsP(pct,label,done,total){const e=$('#vsProg');if(!e)return;if(pct==null){e.hidden=true;return}e.hidden=false;
+ e.querySelector('.vp-n').textContent=Math.round(pct)+' %';e.querySelector('.vp-l').textContent=label||'';
+ e.querySelector('.vp-bar i').style.width=Math.max(0,Math.min(100,pct))+'%';
+ let t='';if(done>0&&total>done){const s=Math.ceil((Date.now()-VS_T0)/done*(total-done)/1000);t=s>=60?'± '+Math.ceil(s/60)+' mnt lagi':s+' dtk lagi'}e.querySelector('.vp-e').textContent=t}
 async function vsImg(p){const r=await fetch(p.url);if(!r.ok)throw new Error('foto tidak bisa diunduh ('+r.status+')');return createImageBitmap(await r.blob())}
 async function vsIndex(){
  const st=$('#vsSt'),say=t=>{const e=$('#vsSt');if(e)e.textContent=t};vsBusy(true);
  try{
   let vec;try{vec=await vsLoadVec(true)}catch(e){throw new Error('Tabel product_vectors belum ada. Jalankan migration_visual.sql di Supabase.')}
-  say('Memuat model AI...');let last=0;await vsModel(e=>{if(e&&e.status==='progress'&&e.total>5e6&&Math.round(e.progress)!==last){last=Math.round(e.progress);say('Mengunduh model AI '+last+'%')}});
+  vsP(0,'Memuat model AI...');let last=0;await vsModel(e=>{if(e&&e.status==='progress'&&e.total>5e6&&Math.round(e.progress)!==last){last=Math.round(e.progress);vsP(last,'Mengunduh model AI')}});VS_T0=Date.now();
   const todo=P.filter(p=>p.url&&!(vec.get(p.id)&&vec.get(p.id).src===p.url));let ok=0,fail=0,err='';
-  for(let i=0;i<todo.length;i++){const p=todo[i];say('Memproses '+(i+1)+' / '+todo.length+' ... (jangan tutup halaman ini)');
+  for(let i=0;i<todo.length;i++){const p=todo[i];vsP(i/todo.length*100,'Memproses '+(i+1)+' / '+todo.length,i,todo.length);
    try{const e=await vsEmbed(await vsLetter(await vsImg(p)));const u=await sb.from('product_vectors').upsert({product_id:p.id,model:VS_TAG,src:p.url,v:vsEnc(e),updated_at:new Date().toISOString()});if(u.error)throw u.error;vec.set(p.id,{src:p.url,v:vsDec(vsEnc(e))});ok++}catch(e){fail++;err=e.message||String(e)}
    await new Promise(r=>setTimeout(r,0))}
   say(todo.length?'Selesai: '+ok+' berhasil'+(fail?', '+fail+' gagal ('+err+')':''):'Semua foto produk sudah disiapkan.');
@@ -2336,8 +2426,8 @@ async function vsTest(){
  try{
   let vec;try{vec=await vsLoadVec(true)}catch(e){throw new Error('Jalankan migration_visual.sql lalu "Siapkan / Perbarui AI" dulu.')}
   const ids=P.filter(p=>p.url&&vec.get(p.id)&&vec.get(p.id).src===p.url);if(ids.length<5)throw new Error('Minimal 5 produk harus sudah disiapkan AI.');
-  await vsModel();const pick=ids.slice().sort(()=>Math.random()-.5).slice(0,Math.min(40,ids.length));let t1=0,t5=0,sum=0,n=0;
-  for(let i=0;i<pick.length;i++){const p=pick[i];say('Menguji '+(i+1)+' / '+pick.length+' ...');
+  vsP(0,'Memuat model AI...');await vsModel();VS_T0=Date.now();const pick=ids.slice().sort(()=>Math.random()-.5).slice(0,Math.min(40,ids.length));let t1=0,t5=0,sum=0,n=0;
+  for(let i=0;i<pick.length;i++){const p=pick[i];vsP(i/pick.length*100,'Menguji '+(i+1)+' / '+pick.length,i,pick.length);
    try{const bm=await vsImg(p),qs=[await vsEmbed(await vsLetter(bm,.8,true)),await vsEmbed(await vsLetter(bm,.6,true))],sc=vsRank(qs,ids,vec),k=sc.findIndex(x=>x.p.id===p.id);n++;if(k===0)t1++;if(k>=0&&k<5)t5++;sum+=sc.find(x=>x.p.id===p.id).s}catch(e){}
    await new Promise(r=>setTimeout(r,0))}
   say(n?'Hasil uji ('+n+' foto, dipotong + dirotasi + diubah cahayanya): Top-1 '+Math.round(t1/n*100)+'% | Top-5 '+Math.round(t5/n*100)+'% | rata-rata skor kemiripan benar '+(sum/n).toFixed(2)+'. Ini uji pendekatan dari foto katalog sendiri, bukan jaminan untuk foto nyata di toko.':'Uji gagal.');
