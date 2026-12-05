@@ -1910,6 +1910,35 @@ async function bulkPhotos(e){
   if(dup.length)msg+='\nDilewati (SKU ganda): '+dup.length+'\n'+dup.slice(0,10).join(', ');
   await uiAlert('Hasil unggah foto',msg);
 }
+/* ===== Thumbnail foto lama (admin): sekali jalan, aman diulang ===== */
+const needThumb=p=>!!p.url&&!/[?&]t=1(&|$)/.test(p.url)&&/\/products\/[^\/?]+\.jpg(\?|$)/.test(p.url);
+async function mkThumbs(){
+ const todo=P.filter(needThumb),say=t=>{const e=$('#thS');if(e)e.textContent=t};
+ if(!todo.length)return uiAlert('Thumbnail','Semua foto produk sudah punya thumbnail.');
+ if(!await uiConfirm('Buat thumbnail?',todo.length+' foto produk akan dibuatkan thumbnail.\nFoto asli tidak diubah. Proses bisa beberapa menit; jangan tutup aplikasi sampai selesai. Jika terhenti, jalankan lagi: yang sudah selesai dilewati.','Mulai',false,'Batal','info'))return;
+ const gb=$('#thGo');if(gb)gb.disabled=true;
+ /* Indeks Visual Search mencocokkan foto lewat URL; jika tabelnya ada, URL baru ikut dicatat agar indeks tidak perlu dibuat ulang */
+ let hasVec=true;try{const t=await sb.from('product_vectors').select('product_id').limit(1);if(t.error)hasVec=false}catch(e){hasVec=false}
+ let ok=0,fail=0,vfail=0,err='',i=0,done=0;
+ const one=async p=>{
+  const name=(p.url.match(/\/products\/([^\/?]+)/)||[])[1];if(!name)throw new Error('alamat foto tidak dikenali');
+  const r=await fetch(p.url);if(!r.ok)throw new Error('foto tidak bisa diunduh ('+r.status+')');
+  const bm=await createImageBitmap(await r.blob());
+  const ts=Math.min(1,320/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*ts));c.height=Math.max(1,Math.round(bm.height*ts));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.75));if(!blob)throw new Error('gagal membuat thumbnail');
+  const up=await sb.storage.from('products').upload('t/'+name,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'31536000'});if(up.error)throw up.error;
+  const nu=p.url+(p.url.indexOf('?')>=0?'&':'?')+'t=1';
+  const u=await sb.from('products').update({photo_url:nu}).eq('id',p.id);if(u.error)throw u.error;
+  if(hasVec){const v=await sb.from('product_vectors').update({src:nu}).eq('product_id',p.id).eq('src',p.url);if(v.error)vfail++}
+ };
+ const worker=async()=>{while(i<todo.length){const p=todo[i++];try{await one(p);ok++}catch(e){fail++;if(!err)err=e.message||String(e)}done++;say('Memproses '+done+' / '+todo.length+'...')}};
+ await Promise.all([worker(),worker(),worker()]);
+ VS_VEC=null;
+ await load();admRefresh();
+ let msg='Berhasil: '+ok+' foto';if(fail)msg+='\nGagal: '+fail+' ('+err+')\nJalankan lagi untuk mencoba ulang yang gagal.';
+ if(vfail)msg+='\nCatatan: '+vfail+' produk perlu "Siapkan" ulang di menu Visual Search.';
+ await uiAlert('Hasil pembuatan thumbnail',msg);
+}
 /* ===== Excel & Backup ===== */
 async function saveFile(name,b64,mime){const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const{Filesystem,Share}=C.Plugins;const r=await Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});await Share.share({title:name,url:r.uri})}else{const a=document.createElement('a');a.href=`data:${mime};base64,${b64}`;a.download=name;a.click()}}
 async function expX(){if(typeof XLSX==='undefined')return toast('Library Excel belum termuat');const rows=[['SKU','Nama Barang','Kategori','Harga Normal','Harga Promo','Status (PROMO/NORMAL)',...(HAS_PX?['Subkategori Promo','Mulai Promo','Berakhir Promo']:[])],...P.map(p=>[p.sku,p.name,p.cat,p.normal,p.promo??'',(p.on&&p.promo>0)?'PROMO':'NORMAL',...(HAS_PX?[p.ps,p.pf,p.pt]:[])])];
@@ -2392,7 +2421,7 @@ function admProd(el){
 function admIO(el){
  const cols=['SKU','Nama Barang','Kategori','Harga Normal','Harga Promo','Status (PROMO / NORMAL)'],opt=['Subkategori Promo','Mulai Promo','Berakhir Promo'];
  const card=(i,t,d,b)=>`<div class="admin-panel io-c"><span class=io-ic>${ic(i)}</span><h3>${t}</h3><p>${d}</p>${b}</div>`;
- el.innerHTML=`<div class=io-grid>${card('up','Impor dari Excel','Tambah atau perbarui banyak produk sekaligus. SKU yang sudah ada diperbarui, fotonya tidak berubah.',`<button type=button class=btn onclick="$('#xi').click()">Pilih file Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)">`)}${card('down','Ekspor ke Excel','Unduh seluruh data produk sebagai cadangan atau untuk diedit di Excel.',`<button type=button class="btn o" onclick="expX()">Unduh Excel</button>`)}${card('img','Upload foto massal','Unggah banyak foto sekaligus. Nama file harus sama dengan SKU, contoh 12345.jpg.',`<button type=button class="btn o" onclick="$('#xp').click()">Pilih foto</button><input id=xp type=file accept="image/jpeg,image/png,image/webp,application/octet-stream" multiple hidden onchange="bulkPhotos(event)">`)}</div>${apn('Urutan kolom file Excel','Gunakan urutan ini agar impor terbaca dengan benar.',`<ol class=col-list>${cols.map(c=>`<li>${c}</li>`).join('')}${opt.map(c=>`<li class=opt>${c}</li>`).join('')}</ol><div class=col-note>Tiga kolom terakhir (garis putus-putus) bersifat opsional. Format tanggal: YYYY-MM-DD.</div>`)}`;
+ el.innerHTML=`<div class=io-grid>${card('up','Impor dari Excel','Tambah atau perbarui banyak produk sekaligus. SKU yang sudah ada diperbarui, fotonya tidak berubah.',`<button type=button class=btn onclick="$('#xi').click()">Pilih file Excel</button><input id=xi type=file accept=".xlsx,.xls" hidden onchange="impX(event)">`)}${card('down','Ekspor ke Excel','Unduh seluruh data produk sebagai cadangan atau untuk diedit di Excel.',`<button type=button class="btn o" onclick="expX()">Unduh Excel</button>`)}${card('img','Upload foto massal','Unggah banyak foto sekaligus. Nama file harus sama dengan SKU, contoh 12345.jpg.',`<button type=button class="btn o" onclick="$('#xp').click()">Pilih foto</button><input id=xp type=file accept="image/jpeg,image/png,image/webp,application/octet-stream" multiple hidden onchange="bulkPhotos(event)">`)}${(()=>{const nt=P.filter(needThumb).length;return card('img','Thumbnail foto lama','Membuat versi kecil dari foto produk yang sudah ada agar Beranda lebih ringan. Foto asli tidak diubah dan aman dijalankan ulang.',`<button type=button id=thGo class="btn o" onclick="mkThumbs()">Buat thumbnail</button><small id=thS style="display:block;margin-top:8px;color:var(--mut);font-size:12px">${nt?nt+' foto belum punya thumbnail.':'Semua foto sudah punya thumbnail.'}</small>`)})()}</div>${apn('Urutan kolom file Excel','Gunakan urutan ini agar impor terbaca dengan benar.',`<ol class=col-list>${cols.map(c=>`<li>${c}</li>`).join('')}${opt.map(c=>`<li class=opt>${c}</li>`).join('')}</ol><div class=col-note>Tiga kolom terakhir (garis putus-putus) bersifat opsional. Format tanggal: YYYY-MM-DD.</div>`)}`;
 }
 function admVS(el){
  el.innerHTML=apn('Pencarian visual (AI)','Model AI membaca foto produk di perangkat ini dan menyimpan ciri visualnya, sehingga pelanggan bisa mencari produk lewat foto. Perlu <b>migration_visual.sql</b> dan koneksi internet. Jalankan sekali, ulangi setelah ada foto baru.',`<div class=vs-stats><div class=vs-s><span>Produk berfoto</span><b id=vsN>-</b></div><div class=vs-s><span>Sudah disiapkan AI</span><b id=vsR>-</b></div></div><div class=vs-hint id=vsHint></div><div id=vsProg class=vp hidden role=status aria-live=polite><div class=vp-r><b class=vp-n>0 %</b><span class=vp-l>Memulai...</span><small class=vp-e></small></div><div class=vp-bar><i></i></div><div class=vp-note>Jangan tutup halaman ini sampai proses selesai.</div></div><div id=vsSt class=vs-st role=status aria-live=polite></div><div class=vs-act><button type=button class=btn id=vsGo onclick="vsIndex()">Siapkan / Perbarui AI</button><button type=button class="btn o" id=vsTs onclick="vsTest()">Uji akurasi</button></div>`);
