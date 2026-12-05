@@ -839,6 +839,41 @@ button,input,select,textarea{font-family:inherit}
 .dt-info{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 14px;border-radius:16px;background:var(--pki);color:var(--pkt);font-size:12.5px;font-weight:500;line-height:1.4}
 .dt-info svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--pkp);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cc-l{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;min-height:2.4em;letter-spacing:0}
+
+/* ===== Tab Kategori v1: modern minimalis (kartu kolase, radius bersarang) ===== */
+.ct-wrap{padding:4px 16px 8px;max-width:1100px;margin:0 auto}
+.ct-sr{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd);color:var(--mut)}
+.ct-sr:focus-within{border-color:var(--r);box-shadow:0 0 0 3px rgba(215,25,32,.12)}
+.ct-si svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ct-sr input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;box-shadow:none;margin:0;padding:0;font-size:14px;color:var(--tx)}
+.ct-sr input::-webkit-search-cancel-button{display:none}
+.ct-all{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#d71920,#9d1117);color:#fff;cursor:pointer;box-shadow:0 14px 28px -18px rgba(215,25,32,.7);transition:transform .2s var(--ease)}
+.ct-all:active{transform:scale(.98)}
+.ct-at b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ct-at small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;opacity:.85}
+.ct-aa{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.ct-aa svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ct-hd{margin:20px 4px 10px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ct-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:641px){.ct-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
+.ct-c{--pad:6px;--ri:20px;display:flex;flex-direction:column;min-width:0;padding:var(--pad);border-radius:calc(var(--ri) + var(--pad));background:var(--pk);border:1px solid var(--pkb);box-shadow:0 8px 18px -14px rgba(20,20,30,.4);cursor:pointer;transition:transform .22s var(--ease)}
+.ct-c:active{transform:scale(.97)}
+.ct-c[hidden],.ct-all[hidden],.ct-hd[hidden]{display:none}
+.ct-im{position:relative;aspect-ratio:1/1;border-radius:var(--ri);background:#fff;box-shadow:0 0 0 1px rgba(20,20,30,.05);overflow:hidden;padding:7px}
+.ct-g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;width:100%;height:100%}
+.ct-g.one{grid-template-columns:1fr;grid-template-rows:1fr}
+.ct-ph{display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid rgba(20,20,30,.07);overflow:hidden;min-width:0;min-height:0}
+.ct-ph:empty{background:#f4f4f6;border-color:transparent}
+.ct-g.one .ct-ph{border-radius:14px}
+.ct-ph img{width:100%;height:100%;object-fit:contain;padding:4px}
+.ct-ph>svg{width:26px;height:26px;fill:none;stroke:#c3c3ca;stroke-width:1.6}
+.ct-pm{position:absolute;left:10px;top:10px;padding:2px 9px;border-radius:999px;background:var(--r);color:#fff;font-size:9.5px;font-weight:700;line-height:1.55;box-shadow:0 4px 10px -4px rgba(215,25,32,.6)}
+.ct-bd{display:flex;align-items:center;gap:8px;padding:10px 6px 5px}
+.ct-tx{flex:1;min-width:0}
+.ct-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;line-height:1.3;color:var(--pkt);word-break:break-word}
+.ct-tx small{display:block;margin-top:2px;font-size:11px;color:var(--pkm)}
+.ct-ar{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pki,#fff);color:var(--pkt);display:grid;place-items:center}
+.ct-ar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1152,8 +1187,13 @@ function grid(){const k=S.q.trim().toLowerCase(),flt=!!(k||S.cat||S.promo),hs=$(
  cn.innerHTML=nfmt(l.length)+' produk'+(S.cat?' dari kategori <b style="color:var(--r)">'+esc(S.cat)+'</b>':'');g.innerHTML=l.length?l.slice(0,FILTN).map(cardS).join(''):`<div class=empty>${svgi(ICX.search)}<br>Produk tidak ditemukan</div>`;
  gm.innerHTML=l.length>FILTN?`<div class=mr>${moreBtn(l.length,FILTN,'filtMore()')}</div>`:''}
 function filtMore(){FILTN+=PAGE;grid()}
-function cats(){const inf={};for(const p of P)inf[p.cat]=(inf[p.cat]||0)+1;
- $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(IC.cat)}</span><div class=hdr-tx><b>Kategori</b><span>Temukan produk berdasarkan kategori</span></div></div></div>${CATS.length?`<div class=kg>${CATS.map((c,i)=>{const b=P.find(p=>p.cat===c&&p.url);return `<div class="kc rise" style="--i:${i%8}" onclick="S.cat=this.dataset.c;S.promo=false;S.q='';go('home')" data-c="${esc(c)}"><div class=kc-im>${b?`<img loading=lazy src="${b.url}" alt="">`:svgi(ICX.img)}</div><b>${esc(c)}</b><small>${inf[c]||0} produk</small><span class=kc-ar>${svgi(PM_IC.arrow)}</span></div>`}).join('')}</div>`:'<div class=empty>Belum ada kategori</div>'}`}
+function cats(){
+ const inf={},pm={},im={};
+ for(const p of P){inf[p.cat]=(inf[p.cat]||0)+1;if(prom(p))pm[p.cat]=(pm[p.cat]||0)+1;if(p.url){const a=im[p.cat]||(im[p.cat]=[]);if(a.length<4)a.push(p.url)}}
+ const go1="S.cat=this.dataset.c;S.promo=false;S.q='';go('home')";
+ const col=a=>{const n=a.length;if(!n)return `<div class="ct-g one"><span class=ct-ph>${svgi(ICX.img)}</span></div>`;if(n===1)return `<div class="ct-g one"><span class=ct-ph><img loading=lazy src="${a[0]}" alt=""></span></div>`;const c=[...a];while(c.length<4)c.push('');return `<div class=ct-g>${c.map(u=>`<span class=ct-ph>${u?`<img loading=lazy src="${u}" alt="">`:''}</span>`).join('')}</div>`};
+ $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(IC.cat)}</span><div class=hdr-tx><b>Kategori</b><span>Temukan produk berdasarkan kategori</span></div></div></div>${CATS.length?`<div class=ct-wrap><label class=ct-sr><span class=ct-si>${svgi(ICX.search)}</span><input id=ctQ type=search inputmode=search placeholder="Cari kategori" autocomplete=off oninput="catFilter(this.value)"></label><div class=ct-all rise onclick="S.cat='';S.promo=false;S.q='';go('home')"><div class=ct-at><b>Semua Produk</b><small>${nfmt(P.length)} produk dari ${nfmt(CATS.length)} kategori</small></div><span class=ct-aa>${svgi(PM_IC.arrow)}</span></div><div class=ct-hd>Pilih kategori</div><div class=ct-grid id=ctGrid>${CATS.map((c,i)=>`<div class="ct-c rise" style="--i:${i%8}" data-c="${esc(c)}" data-k="${esc(c.toLowerCase())}" onclick="${go1}"><div class=ct-im>${col(im[c]||[])}${pm[c]?`<b class=ct-pm>${pm[c]} promo</b>`:''}</div><div class=ct-bd><div class=ct-tx><b>${esc(c)}</b><small>${nfmt(inf[c]||0)} produk</small></div><span class=ct-ar>${svgi(PM_IC.arrow)}</span></div></div>`).join('')}</div><div class=empty id=ctEmpty hidden>${svgi(ICX.search)}<br>Kategori tidak ditemukan</div></div>`:'<div class=empty>Belum ada kategori</div>'}`}
+function catFilter(v){const q=(v||'').trim().toLowerCase();let n=0;document.querySelectorAll('#ctGrid .ct-c').forEach(e=>{const ok=!q||e.dataset.k.includes(q);e.hidden=!ok;if(ok)n++});const em=$('#ctEmpty');if(em)em.hidden=n>0;const a=document.querySelector('.ct-all'),h=document.querySelector('.ct-hd');if(a)a.hidden=!!q;if(h)h.hidden=!!q}
 function favs(){const l=P.filter(p=>S.fav.has(p.id));$('#v').innerHTML=`<div class="pad rise"><h2>Favorit</h2></div><div class=grid>${l.length?l.map((p,i)=>card(p).replace('<div class=cs ','<div class="cs rise" style="--i:'+(i%8)+'" ')).join(''):`<div class="pm-empty rise" style="grid-column:1/-1"><div class=pm-ei>${svgi(IC.fav)}</div><b>Belum ada favorit</b><p>Ketuk ikon hati pada produk untuk menyimpannya di sini.</p><button type=button class=btn onclick="drawerGo('home')">Cari produk</button></div>`}</div>`}
 /* ===== Detail ===== */
 /* Bottom sheet: slide-up, handle, tarik naik/turun, backdrop, kunci scroll latar */
