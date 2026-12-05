@@ -919,6 +919,90 @@ button,input,select,textarea{font-family:inherit}
 :root[data-theme=dark] .nf-seg .chip.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 :root[data-theme=dark] .nf-tag.info{color:#8fb2ff}:root[data-theme=dark] .nf-ic.info{color:#8fb2ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nf-seg .chip.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}:root:not([data-theme=light]) .nf-tag.info,:root:not([data-theme=light]) .nf-ic.info{color:#8fb2ff}}
+
+/* ===== Redesain: admin produk, form produk, login profil ===== */
+:root{--okc:#15803d;--okb:rgba(22,163,74,.12);--wnc:#b45309;--wnb:rgba(217,119,6,.14)}
+:root[data-theme=dark]{--okc:#4ade80;--okb:rgba(74,222,128,.14);--wnc:#fbbf24;--wnb:rgba(251,191,36,.14)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--okc:#4ade80;--okb:rgba(74,222,128,.14);--wnc:#fbbf24;--wnb:rgba(251,191,36,.14)}}
+.apx-bar{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.apx-bar .sr{margin:0;max-width:none;width:100%;gap:10px}
+.apx-bar .sr input{height:50px;min-height:50px;padding:0 14px 0 46px;font-size:15px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:none;margin:0}
+.apx-bar .sr input:focus{border-color:var(--r);box-shadow:0 0 0 4px var(--rs)}
+.apx-bar .sr .scan-btn{width:50px;height:50px;min-height:50px;border-radius:14px;box-shadow:none}
+.apx-flt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.apx-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.apx-f>span{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.02em;padding-left:2px}
+.apx-f select,select.fsel,#fsub{-webkit-appearance:none;appearance:none;height:50px;min-height:50px;margin:0;padding:0 44px 0 14px;font-size:15px;font-weight:600;border:1.5px solid var(--bd);border-radius:14px;background-color:var(--card);color:var(--tx);text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377777e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+select.fsel,#fsub{width:100%;margin:4px 0}
+.apx-f select:focus,select.fsel:focus,#fsub:focus{outline:0;border-color:var(--r);box-shadow:0 0 0 4px var(--rs)}
+.apx-f select.on{border-color:var(--r);background-color:var(--rs)}
+.apx-add{height:50px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border-radius:14px;font-size:14.5px}
+.apx-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;min-height:30px}
+#admCnt{font-size:13px;color:var(--mut);font-weight:600}
+.apx-rst{border:1px solid var(--bd);background:var(--card);color:var(--r);font-weight:700;font-size:12.5px;border-radius:999px;padding:7px 14px;cursor:pointer}
+.apx-rst[hidden]{display:none}
+.apr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--bd)}
+.apr:last-child{border-bottom:0}
+.apr-ph{width:62px;height:62px;border-radius:13px;background:var(--soft);border:1px solid var(--bd);overflow:hidden;display:grid;place-items:center;color:var(--mut)}
+.apr-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.apr-ph svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.apr-b{min-width:0}
+.apr-n{font-size:14.5px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.apr-m{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;align-items:center}
+.apr-sku{font-size:11.5px;color:var(--mut);font-weight:600}
+.apr-cat{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--bd);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apr-pr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px}
+.apr-pr b{font-size:14.5px;font-weight:800}.apr-pr b.red{color:var(--r)}
+.apr-pr s{font-size:12px;color:var(--mut)}
+.apr-bd{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:.02em}
+.apr-bd.now{background:var(--okb);color:var(--okc)}.apr-bd.soon{background:var(--wnb);color:var(--wnc)}.apr-bd.end{background:var(--soft);color:var(--mut)}
+.apr-a{display:flex;gap:8px}
+.apr-b2{width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--tx);padding:0}
+.apr-b2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin:0}
+.apr-b2.del{color:var(--r)}.apr-b2:active{background:var(--soft)}
+@media(max-width:720px){.apx-flt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.apx-add{grid-column:1/-1;width:100%}}
+@media(max-width:520px){.apr{grid-template-columns:56px minmax(0,1fr) 42px;gap:12px}.apr-ph{width:56px;height:56px}.apr-a{flex-direction:column;gap:6px}.apr-b2{width:42px;height:42px}.apx-flt{grid-template-columns:1fr}}
+/* form tambah / edit produk */
+.fl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 2px 2px;letter-spacing:.02em}.fl i{font-style:normal;font-weight:500;opacity:.85}
+#fs,#fb,#fn,#fk,#fh,#fp,#fps,#fpe,#fsubx{min-height:48px;font-size:15px;margin:4px 0}
+#fk{border-color:var(--r)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2>div{min-width:0}
+.fsw{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--soft);margin:14px 0;cursor:pointer;font-weight:600;font-size:14px}
+.fsw input{width:20px;height:20px;margin:0;accent-color:var(--r);flex:none}
+#m .sh-c .row .btn{min-height:48px}
+/* login profil */
+.lg2{position:relative;margin:4px 0 6px;padding:26px 20px 18px;background:var(--card);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh2);overflow:hidden}
+.lg2:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#e32027,#b3121a)}
+.lg2-h{display:flex;align-items:center;gap:12px}
+.lg2-logo{width:48px;height:48px;border-radius:13px;border:1px solid var(--bd);background:#fff;object-fit:contain;padding:3px;flex:none}
+.lg2-h b{display:block;font-size:15px;font-weight:800;letter-spacing:.04em}
+.lg2-h small{display:block;color:var(--mut);font-size:10px;letter-spacing:.14em;font-weight:600;margin-top:3px}
+.lg2-t{margin:20px 0 4px;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.lg2-s{margin:0 0 18px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.lg2-l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 2px 0;letter-spacing:.02em}
+.lg2-in{position:relative;margin:6px 0 4px}
+.lg2-in>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--mut);pointer-events:none;display:grid;place-items:center}
+.lg2-in>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lg2-in input{width:100%;height:52px;padding:0 14px 0 46px;font-size:16px;border:1.5px solid var(--bd);border-radius:14px;background:var(--soft);margin:0;outline:0;transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+.lg2-in input:focus{border-color:var(--r);background:var(--card);box-shadow:0 0 0 4px var(--rs)}
+.lg2-in.bad input{border-color:var(--r);background:var(--rs)}
+.lg2-in.pwf input{padding-right:52px}
+.lg2-err{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--rs);border:1px solid var(--rs2);color:var(--r);font-size:13.5px;font-weight:600;line-height:1.45}
+.lg2-err[hidden]{display:none}
+.lg2-err svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg2.shake{animation:lgShake .42s}
+@keyframes lgShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.lg2-opts{margin:12px 0 4px;display:grid;gap:2px}.lg2-opts .rm{margin:5px 2px;font-size:14px}
+.lg2-note{display:block;color:var(--mut);font-size:11.5px;line-height:1.5;margin:2px 2px 14px}
+.lg2-go{height:52px;font-size:15.5px;border-radius:14px;margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg2-lk{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13.5px;cursor:pointer}
+.lg2-ft{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd);color:var(--mut);font-size:12px;line-height:1.5;text-align:center}
+.lq{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--soft);margin-bottom:12px}
+.lq-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#e32027,#b3121a);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.lq-t{min-width:0;flex:1}.lq-t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lq-t small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lq-x{width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.lq-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.lg2.shake{animation:none}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -948,7 +1032,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>(
 const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); /* dibulatkan ke rupiah terdekat (2999.997 -> Rp 3.000) */
 const toast=m=>{const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2500)};
 /* ===== Database online (Supabase) ===== */
-/* Sesi login: "Ingat Saya" aktif -> localStorage (tetap login); nonaktif -> sessionStorage (berakhir saat aplikasi ditutup). Password tidak pernah disimpan. */
+/* Sesi login: "Ingat Saya" aktif -> localStorage (tetap login); nonaktif -> sessionStorage (berakhir saat aplikasi ditutup). Login cepat (opsional, hanya jika dicentang): password disimpan terenkripsi AES-GCM di perangkat ini. */
 const REM_KEY='niceso_remember';
 const remember=()=>{try{return localStorage.getItem(REM_KEY)!=='0'}catch(e){return true}};
 const authStore={
@@ -1004,7 +1088,7 @@ const TAB_HISTORY=[];
 const SCR={};
 const setScroll=y=>{const d=document.documentElement,b=d.style.scrollBehavior;d.style.scrollBehavior='auto';window.scrollTo(0,y||0);d.style.scrollBehavior=b};
 const toTop=()=>setScroll(0);
-const go=t=>{if(!t||t===S.tab)return;if(barcodeReader)stopBarcodeScan();SCR[S.tab]=window.scrollY;TAB_HISTORY.push(S.tab);S.tab=t;render();toTop()};
+const go=t=>{if(!t||t===S.tab)return;if(t==='admin'){S.adm='ov';ADM_ENTER=true}if(barcodeReader)stopBarcodeScan();SCR[S.tab]=window.scrollY;TAB_HISTORY.push(S.tab);S.tab=t;render();toTop()};
 /* Tombol tab bawah: Beranda selalu kembali ke tampilan awal (reset pencarian/filter, scroll ke atas) */
 function navTap(t){
  if(t==='fav'){ /* Favorit: selalu tampil ulang dengan animasi dan kembali ke atas (juga saat sudah di tab Favorit) */
@@ -1415,11 +1499,12 @@ function setTheme(t){if(t==='auto')document.documentElement.removeAttribute('dat
 async function rm(id){const p=P.find(x=>x.id===id);if(!confirm('Hapus produk "'+(p?p.name:'ini')+'"?\nTindakan ini tidak bisa dibatalkan.'))return;if(!ok(await sb.from('products').delete().eq('id',id)))return;await sb.storage.from('products').remove([id+'.jpg']);await load();admRefresh();toast('Produk dihapus')}
 async function chpw(){const n=prompt('Password baru (min. 6 karakter)');if(!n)return;if(n.length<6)return toast('Terlalu pendek');if(ok(await sb.auth.updateUser({password:n})))toast('Password diganti')}
 let F={};
+function catPick(){const s=$('#fks'),i=$('#fk');if(!s||!i)return;if(s.value==='__new__'){i.style.display='block';i.value='';setTimeout(()=>i.focus(),60)}else{i.style.display='none';i.value=s.value}}
 function subPick(){const v=$('#fsub')?.value,w=$('#fsubw');if(!w)return;w.style.display=v===OTHER?'block':'none';if(v===OTHER)setTimeout(()=>$('#fsubx')?.focus(),60)}
-function formP(id,draft){const p=Object.assign({},P.find(x=>x.id===id)||{},draft?draft.v:{});F=draft?draft.F:{id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
+function formP(id,draft){const p=Object.assign({},P.find(x=>x.id===id)||{},draft?draft.v:{});if(!id&&!draft&&!p.cat&&ADMF.c)p.cat=ADMF.c;const catNew=!!p.cat&&!CATS.includes(p.cat);F=draft?draft.F:{id:p.id,blob:null,hash:p.hash||'',url:p.url||''};
  sheet(`<h2>${id?'Edit':'Tambah'} Produk</h2><img id=pv class=big style="aspect-ratio:1.6" ${p.url?`src="${p.url}"`:''}><div class=row><button class="btn o" onclick="$('#pc').click()">${ic('cam')}Kamera</button><button class="btn o" onclick="$('#pg').click()">${ic('img')}Galeri</button></div><input id=pc type=file accept="image/*" capture=environment hidden><input id=pg type=file accept="image/*" hidden>
- <div class=fsk><input id=fs type=text placeholder="SKU / Kode Barang" value="${esc(p.sku)}"><button type=button class=scan-btn onclick="formScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div>${HAS_BC?`<input id=fb type=text inputmode=numeric placeholder="Barcode tambahan (opsional, jika beda dari SKU)" value="${esc(p.bc)}">`:''}<input id=fn type=text placeholder="Nama Barang" value="${esc(p.name)}"><input id=fk type=text list=dl placeholder="Kategori (pilih / ketik baru)" value="${esc(p.cat)}"><datalist id=dl>${CATS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
- <input id=fh type=number inputmode=numeric placeholder="Harga Normal" value="${p.normal??''}"><input id=fp type=number inputmode=numeric placeholder="Harga Promo (opsional)" value="${p.promo??''}"><label class=row style="margin:8px 0"><span style="flex:none"><input id=fo type=checkbox ${p.on?'checked':''}></span><span>Aktifkan harga promo</span></label>${HAS_PX?(()=>{const lst=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER],cus=!!p.ps&&!lst.includes(p.ps),sel=cus?OTHER:(p.ps||'');return `<select id=fsub onchange="subPick()"><option value="">Subkategori promo (opsional)</option>${lst.map(x=>`<option value="${esc(x)}"${sel===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div id=fsubw class=sub-other style="display:${sel===OTHER?'block':'none'}"><small>Nama promo (diketik manual)</small><input id=fsubx type=text maxlength=30 placeholder="Contoh: Promo Ramadan" value="${cus?esc(p.ps):''}"><small>Tampil sebagai label promo. Kosongkan untuk memakai "${OTHER}".</small></div>`})()+`<div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
+ <label class=fl for=fs>SKU / Kode Barang</label><div class=fsk><input id=fs type=text placeholder="Ketik atau scan SKU" value="${esc(p.sku)}"><button type=button class=scan-btn onclick="formScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div>${HAS_BC?`<label class=fl for=fb>Barcode tambahan <i>(opsional, jika beda dari SKU)</i></label><input id=fb type=text inputmode=numeric placeholder="Ketik atau scan barcode" value="${esc(p.bc)}">`:''}<label class=fl for=fn>Nama Barang</label><input id=fn type=text placeholder="Nama produk" value="${esc(p.name)}"><label class=fl for=fks>Kategori</label><select id=fks class=fsel onchange="catPick()"><option value="">Pilih kategori</option>${CATS.map(c=>`<option value="${esc(c)}"${p.cat===c?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new__"${catNew?' selected':''}>+ Kategori baru...</option></select><input id=fk type=text placeholder="Nama kategori baru" value="${esc(p.cat)}" style="display:${catNew?'block':'none'}">
+ <div class=row2><div><label class=fl for=fh>Harga Normal</label><input id=fh type=number inputmode=numeric placeholder="0" value="${p.normal??''}"></div><div><label class=fl for=fp>Harga Promo <i>(opsional)</i></label><input id=fp type=number inputmode=numeric placeholder="0" value="${p.promo??''}"></div></div><label class=fsw><input id=fo type=checkbox ${p.on?'checked':''}><span>Aktifkan harga promo</span></label>${HAS_PX?(()=>{const lst=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER],cus=!!p.ps&&!lst.includes(p.ps),sel=cus?OTHER:(p.ps||'');return `<label class=fl for=fsub>Subkategori promo <i>(opsional)</i></label><select id=fsub onchange="subPick()"><option value="">Subkategori promo (opsional)</option>${lst.map(x=>`<option value="${esc(x)}"${sel===x?' selected':''}>${esc(x)}</option>`).join('')}</select><div id=fsubw class=sub-other style="display:${sel===OTHER?'block':'none'}"><small>Nama promo (diketik manual)</small><input id=fsubx type=text maxlength=30 placeholder="Contoh: Promo Ramadan" value="${cus?esc(p.ps):''}"><small>Tampil sebagai label promo. Kosongkan untuk memakai "${OTHER}".</small></div>`})()+`<div class=row><div style="flex:1;min-width:0"><small style="color:var(--mut)">Mulai promo</small><input id=fps type=date value="${esc(p.pf||'')}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut)">Berakhir promo</small><input id=fpe type=date value="${esc(p.pt||'')}"></div></div><small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Zona waktu WIB. Harga promo otomatis tampil pada periode ini lalu kembali ke harga normal. Tanggal kosong = tanpa batas.</small>`:'<small style="color:var(--mut);display:block;margin-bottom:8px;line-height:1.4">Jadwal &amp; subkategori promo aktif setelah migration_promo.sql dijalankan.</small>'}
  <div class=row><button class="btn o" onclick="closeM()">Batal</button><button id=sv class=btn onclick="saveP()">Simpan</button></div>`);
  const h=async e=>{const f=e.target.files[0];if(!f)return;const r=await proc(f);F.blob=r.blob;F.hash=r.hash;F.url=URL.createObjectURL(r.blob);$('#pv').src=F.url};$('#pc').onchange=h;$('#pg').onchange=h}
 function formScan(){
@@ -1747,9 +1832,47 @@ const nfmt=x=>Number(x||0).toLocaleString('id-ID');
 const fdate=s=>s?new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
 const MIGTXT='Data aktivitas belum aktif di database. Jalankan file <b>migration_v2.sql</b> di Supabase (SQL Editor), lalu muat ulang aplikasi. Langkah lengkap ada di menu Pengaturan.';
 const MIG=`<div class=adm-warn>${MIGTXT}</div>`;
-const admRefresh=()=>{if(S.tab==='admin')adminPage();else if(S.tab==='me')me()};
+const admRefresh=()=>{const y=window.scrollY;if(S.tab==='admin')adminPage();else if(S.tab==='me')me();setScroll(y)};
 async function rpcA(name,args){try{const r=await sb.rpc(name,args||{});if(r.error)throw r.error;return{d:r.data}}catch(e){return{e:String((e&&e.message)||e)}}}
 const apn=(t,s,b,x)=>`<div class="admin-panel"${x||''}><h3>${t}</h3>${s?`<p>${s}</p>`:''}${b}</div>`;
+
+/* ----- Akun tersimpan (login cepat) ----- */
+const ACCT_KEY='niceso_acct';
+let LG_OTHER=false;
+const LGIC={mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',warn:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b.buffer||b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const acctLoad=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_KEY)||'null');return a&&a.e?a:null}catch(e){return null}};
+/* Kunci enkripsi AES-GCM disimpan di IndexedDB sebagai CryptoKey non-extractable (tidak bisa dibaca/diekspor sebagai teks) */
+async function secKey(create){
+ const d=await new Promise((res,rej)=>{const r=indexedDB.open('niceso_sec',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ try{
+  const old=await new Promise((res,rej)=>{const q=d.transaction('k').objectStore('k').get('main');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)});
+  if(old||!create)return old;
+  const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await new Promise((res,rej)=>{const tx=d.transaction('k','readwrite');tx.objectStore('k').put(k,'main');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  return k;
+ }finally{d.close()}
+}
+async function acctSave(em,pw){
+ let rec={e:em};
+ try{
+  if(window.crypto&&crypto.subtle&&window.indexedDB){
+   const k=await secKey(true),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(pw));
+   rec.iv=b64(iv);rec.d=b64(ct)
+  }
+ }catch(e){rec={e:em}}
+ try{localStorage.setItem(ACCT_KEY,JSON.stringify(rec))}catch(e){}
+}
+async function acctPw(){
+ const a=acctLoad();if(!a||!a.d||!a.iv)return null;
+ const k=await secKey(false);if(!k)return null;
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(a.iv)},k,unb64(a.d)));
+}
+function acctPwDrop(){const a=acctLoad();if(!a)return;try{localStorage.setItem(ACCT_KEY,JSON.stringify({e:a.e}))}catch(e){}}
+function acctForget(){try{localStorage.removeItem(ACCT_KEY)}catch(e){}try{indexedDB.deleteDatabase('niceso_sec')}catch(e){}}
+function acctDel(){if(!confirm('Lupakan akun yang tersimpan di perangkat ini?'))return;acctForget();LG_OTHER=false;me();toast('Akun tersimpan dihapus')}
+function lgOther(){LG_OTHER=true;me();setTimeout(()=>$('#em')?.focus(),60)}
 
 /* ----- Profil ----- */
 function me(){
@@ -1758,10 +1881,19 @@ function me(){
   ?`<div class="pf pf2"><div class=av>${esc((adminName()||'A').charAt(0).toUpperCase())}</div><div class=pf-t><b>${esc(adminName())}</b><small>${esc(S.adminEmail||'')}</small><span class=rl>Admin</span></div></div>`
   :`<div class="pf pf2"><div class=av>${ic('user')}</div><div class=pf-t><b>Pengunjung</b><small>Belum login</small><span class=rl>Guest</span></div></div>`;
  const it=(i,t,f)=>`<button type=button onclick="${f}"><i class=mi>${svgi(i)}</i><span>${t}</span>${svgi(PM_IC.arrow)}</button>`;
- const login=adm?'':`<div class=sl>Login Admin</div><div class=admin-login><div class=admin-brand><img class=lg-sq src="assets/icon-logo.png" alt="NICESO"><div><b>Admin Portal</b><small>CATALOG MANAGEMENT</small></div></div><input id=em type=text placeholder="Email admin" autocapitalize=none autocomplete=username inputmode=email><div class=pwf><input id=pw type=password placeholder="Password" autocomplete=current-password><button type=button class=pwe onclick="togglePw(this)" aria-label="Lihat password" aria-pressed="false">${svgi(AIC.eye)}</button></div><label class=rm><input id=rm type=checkbox ${remember()?'checked':''}><span>Ingat Saya</span></label><button id=lg class="btn w" onclick="login()">Masuk ke Dashboard</button><small style="color:var(--mut)">Hanya admin yang perlu login. Pengguna biasa cukup membuka katalog.</small></div>`;
- $('#v').innerHTML=`<div class=pad><h2>Profil</h2>${head}<div class=sl>Akun</div><div class="mn mn2">${adm?it(AIC.dash,'Dashboard Admin',"go('admin')"):''}${it(IC.fav,'Produk favorit ('+S.fav.size+')',"go('fav')")}${it(HDR_IC.bell,'Notifikasi',"infoSheet('notif')")}</div><div class=sl>Aplikasi</div><div class="mn mn2">${it(DRAWER_IC.info,'Tentang NICESO CATALOG',"infoSheet('about')")}</div>${adm?`<div class="mn mn2 mn-out"><button type=button onclick="logout()"><i class=mi>${svgi(AIC.out)}</i><span>Keluar</span></button></div>`:''}${login}</div>`;
- const pw=$('#pw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')login()};
+ const sa=adm?null:acctLoad(),quick=!!(sa&&sa.d&&sa.iv&&!LG_OTHER),nm=sa?String(sa.e||'').split('@')[0]:'';
+ const form=`<form id=lgf class=lg2-form onsubmit="login(event)" novalidate autocomplete=on>
+<label class=lg2-l for=em>Email</label><div class=lg2-in id=emW><i>${svgi(LGIC.mail)}</i><input id=em name=username type=email autocomplete=username autocapitalize=none autocorrect=off spellcheck=false inputmode=email placeholder="nama@email.com" value="${esc(sa?sa.e:'')}" oninput="lgClr()"></div>
+<label class=lg2-l for=pw>Password</label><div class="lg2-in pwf" id=pwW><i>${svgi(LGIC.lock)}</i><input id=pw name=password type=password autocomplete=current-password placeholder="Masukkan password" oninput="lgClr()"><button type=button class=pwe onclick="togglePw(this)" aria-label="Lihat password" aria-pressed="false">${svgi(AIC.eye)}</button></div>
+<div class=lg2-opts><label class=rm><input id=rm type=checkbox ${remember()?'checked':''}><span>Tetap masuk</span></label><label class=rm><input id=svacc type=checkbox ${sa?'checked':''}><span>Simpan akun untuk login cepat</span></label></div>
+<small class=lg2-note>Email &amp; password disimpan terenkripsi hanya di perangkat ini. Gunakan di perangkat pribadi.</small>
+<button id=lg type=submit class="btn w lg2-go">Masuk ke Dashboard</button></form>`;
+ const quickH=`<div class=lq><div class=lq-av>${esc((nm||'A').charAt(0).toUpperCase())}</div><div class=lq-t><b>${esc(nm)}</b><small>${esc(sa?sa.e:'')}</small></div><button type=button class=lq-x onclick="acctDel()" aria-label="Lupakan akun ini" title="Lupakan akun ini">${svgi(LGIC.x)}</button></div><button id=lq type=button class="btn w lg2-go" onclick="quickLogin()">Masuk sebagai ${esc(nm)}</button><button type=button class=lg2-lk onclick="lgOther()">Gunakan akun lain</button>`;
+ const login=adm?'':`<div class=sl>Login Admin</div><div class=lg2 id=lg2><div class=lg2-h><img class=lg2-logo src="assets/icon-logo.png" alt="NICESO"><div><b>Admin Portal</b><small>CATALOG MANAGEMENT</small></div></div><h3 class=lg2-t>${quick?'Selamat datang kembali':'Masuk sebagai admin'}</h3><p class=lg2-s>${quick?'Lanjutkan ke dashboard dengan satu ketukan.':'Kelola produk, kategori, dan promo katalog NICESO.'}</p><div id=lgE class=lg2-err role=alert aria-live=assertive hidden></div>${quick?quickH:form}<div class=lg2-ft>Hanya admin yang perlu login. Pengunjung cukup membuka katalog.</div></div>`;
+ $('#v').innerHTML=`<div class=pad><h2>Profil</h2>${head}<div class=sl>Akun</div><div class="mn mn2">${adm?it(AIC.dash,'Dashboard Admin',"openDash()"):''}${it(IC.fav,'Produk favorit ('+S.fav.size+')',"go('fav')")}${it(HDR_IC.bell,'Notifikasi',"infoSheet('notif')")}</div><div class=sl>Aplikasi</div><div class="mn mn2">${it(DRAWER_IC.info,'Tentang NICESO CATALOG',"infoSheet('about')")}</div>${adm?`<div class="mn mn2 mn-out"><button type=button onclick="logout()"><i class=mi>${svgi(AIC.out)}</i><span>Keluar</span></button></div>`:''}${login}</div>`;
 }
+/* Dashboard Admin selalu dibuka di Overview */
+function openDash(){S.adm='ov';ADM_ENTER=true;if(S.tab==='admin'){adminPage();window.scrollTo(0,0)}else go('admin')}
 function togglePw(b){const i=b.parentNode.querySelector('input');if(!i)return;const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=svgi(show?AIC.eyeoff:AIC.eye);b.setAttribute('aria-pressed',show?'true':'false');b.setAttribute('aria-label',show?'Sembunyikan password':'Lihat password')}
 
 /* ----- Sesi ----- */
@@ -1777,27 +1909,63 @@ async function doSignOut(){
  try{await sb.auth.signOut()}catch(e){}
  try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>st.removeItem(k)))}catch(e){}
 }
-async function login(){
- const em=($('#em')?.value||'').trim(),pw=$('#pw')?.value||'',btn=$('#lg');
- if(!em||!pw)return toast('Isi email dan password');
- if(btn&&btn.disabled)return;
- const label='Masuk ke Dashboard',reset=()=>{if(btn&&btn.isConnected){btn.disabled=false;btn.classList.remove('ld');btn.textContent=label}};
- try{localStorage.setItem(REM_KEY,$('#rm')?.checked?'1':'0')}catch(e){}
+const lgMsg=m=>{m=String(m||'');
+ if(/invalid login|invalid credentials/i.test(m))return 'Email atau password salah. Periksa kembali lalu coba lagi.';
+ if(/not confirmed/i.test(m))return 'Email belum dikonfirmasi. Cek kotak masuk email Anda.';
+ if(/rate limit|too many/i.test(m))return 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.';
+ if(/fetch|network|failed to/i.test(m))return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+ return 'Login gagal: '+m}
+function lgClr(){const e=$('#lgE');if(e)e.hidden=true;document.querySelectorAll('.lg2-in.bad').forEach(x=>x.classList.remove('bad'))}
+function lgErr(m,field){
+ const e=$('#lgE');if(e){e.innerHTML=svgi(LGIC.warn)+'<span>'+esc(m)+'</span>';e.hidden=false}
+ const c=$('#lg2');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+ document.querySelectorAll('.lg2-in.bad').forEach(x=>x.classList.remove('bad'));
+ if(field==='em'||field==='both')$('#emW')?.classList.add('bad');
+ if(field==='pw'||field==='both')$('#pwW')?.classList.add('bad');
+ if(field==='pw'||field==='both'){const p=$('#pw');if(p){p.value='';p.focus()}}else if(field==='em')$('#em')?.focus();
+}
+function login(ev){
+ if(ev&&ev.preventDefault)ev.preventDefault();
+ const em=($('#em')?.value||'').trim(),pw=$('#pw')?.value||'';
+ if(!em)return lgErr('Email belum diisi.','em');
+ if(!/^\S+@\S+\.\S+$/.test(em))return lgErr('Format email tidak valid.','em');
+ if(!pw)return lgErr('Password belum diisi.','pw');
+ return doLogin(em,pw,{save:!!$('#svacc')?.checked});
+}
+async function quickLogin(){
+ const a=acctLoad();let pw=null;try{pw=await acctPw()}catch(e){}
+ if(!a||!pw){acctPwDrop();LG_OTHER=true;me();lgErr('Password tersimpan tidak bisa dibuka. Masukkan password Anda.','pw');return}
+ return doLogin(a.e,pw,{quick:true});
+}
+async function doLogin(em,pw,o){
+ o=o||{};const btn=$(o.quick?'#lq':'#lg');if(btn&&btn.disabled)return;
+ const label=btn?btn.innerHTML:'',reset=()=>{if(btn&&btn.isConnected){btn.disabled=false;btn.classList.remove('ld');btn.innerHTML=label}};
+ lgClr();
+ if(!o.quick){try{localStorage.setItem(REM_KEY,$('#rm')?.checked?'1':'0')}catch(e){}}
  if(btn){btn.disabled=true;btn.classList.add('ld');btn.innerHTML='<span class=spin></span>Memproses...'}
  try{
   const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
-  if(error){reset();return toast('Login gagal: '+error.message)}
-  if(!await chkAdmin()){await doSignOut();reset();return toast('Akun ini bukan admin')}
-  S.admin=true;ADM_ENTER=true;S.adm='ov';go('admin');window.scrollTo(0,0);
- }catch(e){reset();toast('Login gagal: '+((e&&e.message)||e))}
+  if(error){
+   reset();const bad=/invalid login|invalid credentials/i.test(error.message||'');
+   /* Password tersimpan sudah tidak cocok (mis. diganti): buang password lama, email tetap terisi */
+   if(o.quick&&bad){acctPwDrop();LG_OTHER=true;me();lgErr('Password tersimpan sudah tidak cocok. Masukkan password terbaru Anda.','pw');return}
+   return lgErr(lgMsg(error.message),bad?'both':null);
+  }
+  if(!await chkAdmin()){await doSignOut();reset();return lgErr('Akun ini tidak memiliki akses admin.','em')}
+  /* Simpan hanya setelah login BERHASIL; password salah tidak pernah disimpan */
+  if(!o.quick){if(o.save)await acctSave(em,pw);else acctForget()}
+  LG_OTHER=false;S.admin=true;ADM_ENTER=true;S.adm='ov';go('admin');window.scrollTo(0,0);
+ }catch(e){reset();lgErr(lgMsg((e&&e.message)||e))}
 }
 /* Keluar akun: minta konfirmasi dulu (bottom sheet), baru benar-benar logout */
 function logout(){
- sheet(`<h2>Keluar dari akun?</h2><p style="color:var(--mut);margin:6px 0 18px;line-height:1.55">${S.adminEmail?'Anda masuk sebagai <b>'+esc(S.adminEmail)+'</b>. ':''}Anda perlu login lagi untuk mengelola produk. Data katalog tidak terhapus.</p><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=button id=lgo class=btn onclick="doLogout()">Ya, keluar</button></div>`);
+ const sa=acctLoad();
+ sheet(`<h2>Keluar dari akun?</h2><p style="color:var(--mut);margin:6px 0 14px;line-height:1.55">${S.adminEmail?'Anda masuk sebagai <b>'+esc(S.adminEmail)+'</b>. ':''}${sa&&sa.d?'Akun tersimpan di perangkat ini, jadi login berikutnya cukup satu ketukan.':'Anda perlu login lagi untuk mengelola produk.'} Data katalog tidak terhapus.</p>${sa?'<label class=rm style="margin:0 2px 16px"><input id=lgf2 type=checkbox><span>Lupakan akun tersimpan di perangkat ini</span></label>':''}<div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=button id=lgo class=btn onclick="doLogout()">Ya, keluar</button></div>`);
 }
 async function doLogout(){
  const b=$('#lgo');if(b){if(b.disabled)return;b.disabled=true;b.textContent='Keluar...'}
- await doSignOut();S.admin=false;S.adminEmail='';S.adminId='';closeM();
+ if($('#lgf2')?.checked)acctForget();
+ await doSignOut();S.admin=false;S.adminEmail='';S.adminId='';LG_OTHER=false;ADMF={q:'',c:'',s:''};closeM();
  if(S.tab==='admin')S.tab='me';render();toast('Anda sudah keluar');
 }
 
@@ -1855,22 +2023,31 @@ async function admOv(el){
 }
 
 /* ----- Produk ----- */
+let ADMF={q:'',c:'',s:''}; /* filter admin produk: tetap tersimpan saat edit/hapus/refresh */
 function admProd(el){
- el.innerHTML=`<div class=admin-toolbar><div class=sr><input id=adminProductSearch type=search placeholder="Cari SKU, barcode, atau nama..." oninput="admProdF()"><button type=button class=scan-btn onclick="admScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div><select id=adminCatFilter onchange="admProdF()"><option value="">Semua kategori</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><select id=adminStFilter onchange="admProdF()"><option value="">Semua status</option><option value=promo>Promo aktif</option><option value=soon>Promo dijadwalkan</option><option value=end>Promo berakhir</option><option value=normal>Harga normal</option><option value=nophoto>Tanpa foto</option></select><button type=button class=btn style="flex:none" onclick="formP()">${ic('plus')}Tambah Produk</button></div><div id=admCnt class=hd style="padding:0 2px 10px"></div><div class=admin-list id=adminProductList></div><div id=admMore></div>`;
+ if(ADMF.c&&!CATS.includes(ADMF.c))ADMF.c='';
+ const so=(v,x)=>v===x?' selected':'';
+ const STS=[['','Semua status'],['promo','Promo aktif'],['soon','Promo dijadwalkan'],['end','Promo berakhir'],['normal','Harga normal'],['nophoto','Tanpa foto']];
+ el.innerHTML=`<div class=apx-bar><div class="sr apx-sr"><input id=adminProductSearch type=search placeholder="Cari SKU, barcode, atau nama..." value="${esc(ADMF.q)}" oninput="admProdF()"><button type=button class=scan-btn onclick="admScan()" aria-label="Scan barcode" title="Scan barcode">${svgi(SCAN_ICON)}</button></div><div class=apx-flt><label class=apx-f><span>Kategori</span><select id=adminCatFilter onchange="admProdF()"><option value="">Semua kategori</option>${CATS.map(c=>`<option value="${esc(c)}"${so(ADMF.c,c)}>${esc(c)}</option>`).join('')}</select></label><label class=apx-f><span>Status</span><select id=adminStFilter onchange="admProdF()">${STS.map(s=>`<option value="${s[0]}"${so(ADMF.s,s[0])}>${s[1]}</option>`).join('')}</select></label><button type=button class="btn apx-add" onclick="formP()">${ic('plus')}Tambah Produk</button></div></div><div class=apx-meta><span id=admCnt></span><button id=apxRst type=button class=apx-rst onclick="admFReset()" hidden>Reset filter</button></div><div class=admin-list id=adminProductList></div><div id=admMore></div>`;
  admProdF(true);
 }
+function admFReset(){ADMF={q:'',c:'',s:''};ADM_PN=80;const a=$('#adminProductSearch'),b=$('#adminCatFilter'),c=$('#adminStFilter');if(a)a.value='';if(b)b.value='';if(c)c.value='';admProdF(true)}
 function admScan(){startBarcodeScan({onCode:code=>{stopBarcodeScan();const i=$('#adminProductSearch');if(i){i.value=code;admProdF()}toast('Barcode: '+code)}})}
 const promTag=p=>{const t=promSt(p);return t==='now'?' · PROMO'+(p.ps?' · '+esc(p.ps):''):t==='soon'?' · Promo mulai '+fmtD(p.pf):t==='end'?' · Promo berakhir '+fmtD(p.pt):''};
+const promBadge=p=>{const t=promSt(p);return t==='now'?`<span class="apr-bd now">PROMO${p.ps?' · '+esc(p.ps):''}</span>`:t==='soon'?`<span class="apr-bd soon">Promo mulai ${fmtD(p.pf)}</span>`:t==='end'?`<span class="apr-bd end">Promo berakhir ${fmtD(p.pt)}</span>`:''};
 function admProdRows(list){
- return list.length?list.map(p=>`<div class=li>${p.url?`<img src="${p.url}" alt="" loading=lazy>`:'<span class=ph></span>'}<div><b>${esc(p.name)}</b><br><small>${esc(p.sku)} · ${esc(p.cat)} · ${rp(cur(p))}${promTag(p)}${p.bc?' · Barcode '+esc(p.bc):''}</small></div><div class=admin-actions><button type=button class="btn o" title="Edit" aria-label="Edit" onclick="formP('${p.id}')">${ic('edit')}</button><button type=button class="btn o" title="Hapus" aria-label="Hapus" onclick="rm('${p.id}')">${ic('trash')}</button></div></div>`).join(''):'<div class=empty>Produk tidak ditemukan</div>';
+ return list.length?list.map(p=>`<div class=apr><div class=apr-ph>${p.url?`<img src="${p.url}" alt="" loading=lazy>`:svgi(ICX.img)}</div><div class=apr-b><div class=apr-n>${esc(p.name)}</div><div class=apr-m><span class=apr-sku>${esc(p.sku)}</span><span class=apr-cat>${esc(p.cat)}</span>${p.bc?`<span class=apr-sku>Barcode ${esc(p.bc)}</span>`:''}</div><div class=apr-pr><b class="${prom(p)?'red':''}">${rp(cur(p))}</b>${prom(p)?`<s>${rp(p.normal)}</s>`:''}${promBadge(p)}</div></div><div class=apr-a><button type=button class=apr-b2 title="Edit" aria-label="Edit ${esc(p.name)}" onclick="formP('${p.id}')">${ic('edit')}</button><button type=button class="apr-b2 del" title="Hapus" aria-label="Hapus ${esc(p.name)}" onclick="rm('${p.id}')">${ic('trash')}</button></div></div>`).join(''):'<div class=empty>Produk tidak ditemukan</div>';
 }
 function admProdF(keep){
  if(keep!==true)ADM_PN=80;
- const k=($('#adminProductSearch')?.value||'').trim().toLowerCase(),c=$('#adminCatFilter')?.value||'',st=$('#adminStFilter')?.value||'';
+ const q=$('#adminProductSearch')?.value||'',k=q.trim().toLowerCase(),c=$('#adminCatFilter')?.value||'',st=$('#adminStFilter')?.value||'';
+ ADMF={q,c,s:st};
+ $('#adminCatFilter')?.classList.toggle('on',!!c);$('#adminStFilter')?.classList.toggle('on',!!st);
+ const rs=$('#apxRst');if(rs)rs.hidden=!(k||c||st);
  const l=P.filter(p=>(!c||p.cat===c)&&(!st||(st==='promo'?prom(p):st==='soon'||st==='end'?promSt(p)===st:st==='normal'?!prom(p):!p.url))&&(!k||p.name.toLowerCase().includes(k)||p.sku.toLowerCase().includes(k)||p.cat.toLowerCase().includes(k)||(p.bc&&p.bc.toLowerCase().includes(k))));
  const el=$('#adminProductList');if(!el)return;
  el.innerHTML=admProdRows(l.slice(0,ADM_PN));
- const cn=$('#admCnt');if(cn)cn.textContent=nfmt(l.length)+' produk';
+ const cn=$('#admCnt');if(cn)cn.textContent=nfmt(l.length)+' produk'+((k||c||st)?' dari '+nfmt(P.length):'');
  const mo=$('#admMore');if(mo)mo.innerHTML=l.length>ADM_PN?`<button type=button class="btn o w" style="margin-top:12px" onclick="ADM_PN+=80;admProdF(true)">Muat lebih banyak (${nfmt(l.length-ADM_PN)} lagi)</button>`:'';
 }
 const adminProductFilter=admProdF;
