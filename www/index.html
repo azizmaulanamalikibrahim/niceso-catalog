@@ -1190,6 +1190,9 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 .tm-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#e5232b,#b3121a);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 0 0 3px var(--rs2)}
 .tm-n{min-width:0}.tm-n b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}.tm-n small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
 .ab-pg{display:flex;flex-direction:column;min-height:calc(100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.ab-bot{margin-top:auto;padding-top:8px}
+@keyframes chipOn{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+#psf .chip{transition:background-color .22s var(--ease),color .22s var(--ease),box-shadow .22s var(--ease),transform .15s}#psf .chip:active{transform:scale(.95)}#psf .chip.pop{animation:chipOn .34s var(--ease)}
+@media(prefers-reduced-motion:reduce){#psf .chip.pop{animation:none}}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1445,7 +1448,26 @@ function dataIssues(){const nf=P.filter(p=>!p.url).length,np=P.filter(p=>!(p.nor
 const CHK_IC='<path d="M5 12.5l4.5 4.5L19 7"/>',WARN_IC='<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.01"/>',LOCK_IC='<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',AUTO_IC='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 const PM_IC={back:'<path d="M15 5l-7 7 7 7"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 function promoList(sub){return P.filter(p=>prom(p)&&inSub(p,sub)).sort((a,b)=>pct(b)-pct(a))}
-function setSub(v){S.sub=v||'';render();}
+function pmCenter(box,el,smooth){
+ if(!box||!el)return;
+ const x=el.getBoundingClientRect().left-box.getBoundingClientRect().left+box.scrollLeft-(box.clientWidth-el.offsetWidth)/2;
+ box.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'});
+}
+function setSub(v){
+ v=v||'';
+ const box=$('#psf'),g=$('#pmG');
+ if(S.tab!=='promo'||!box||!g){S.sub=v;render();return}
+ if(v===S.sub)return;
+ const list=promoList(v);
+ if(!list.length){S.sub=v;render();return}
+ S.sub=v;
+ let on=null;
+ box.querySelectorAll('.chip').forEach(c=>{const a=c.dataset.s===v;c.classList.toggle('on',a);if(a)on=c});
+ if(on){on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');pmCenter(box,on,true)}
+ const sm=document.querySelector('.hdr-brand small');if(sm)sm.textContent=list.length+' PRODUK PROMO AKTIF';
+ g.innerHTML=list.map(card).join('');
+ [...g.children].forEach((c,i)=>{c.classList.add('rise');c.style.setProperty('--i',Math.min(i,11));c.addEventListener('animationend',()=>c.classList.remove('rise'),{once:true})});
+}
 function promoBanner(en){
  const l=promoList(),n=l.length,im=l.filter(p=>p.url).slice(0,3);
  const art=im.length?`<div class=pb-im>${im.map((p,i)=>`<img loading=lazy src="${p.url}" alt="" style="top:${i*22}px;left:${i*22}px">`).join('')}</div>`:`<div class=pb-ic>${svgi(DRAWER_IC.promo)}</div>`;
@@ -1453,11 +1475,13 @@ function promoBanner(en){
 }
 function pageBack(){const previous=TAB_HISTORY.pop();SCR[S.tab]=window.scrollY;S.tab=previous||'home';render();setScroll(SCR[S.tab])}
 function promoPage(){
+ const oldBox=$('#psf'),keepX=oldBox?oldBox.scrollLeft:0;
  const all=promoList(),subs=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
  const l=promoList(S.sub),n=l.length;
  const chips=subs.length?`<div class=chips id=psf style="padding:12px 16px 0"><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
- $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="pageBack()" aria-label="Kembali">${svgi(PM_IC.back)}</button><div class=hdr-brand><b class=pg-t>Promo</b><small>${n} PRODUK PROMO AKTIF</small></div><span class=ib-sp></span></div></div><div class="pb pb-s"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p style="margin:0">Temukan berbagai promo menarik dari NICESO.</p></div></div>${chips}${n?`<div class=hd>Diskon terbesar lebih dulu</div><div class=grid>${l.map(card).join('')}</div>`:`<div class=pm-empty><div class=pm-ei>${svgi(DRAWER_IC.promo)}</div><b>Belum ada promo aktif</b><p>Promo terbaru dari NICESO akan tampil di sini.</p><button type=button class=btn onclick="drawerGo('all')">Lihat semua produk</button></div>`}`;
+ $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="pageBack()" aria-label="Kembali">${svgi(PM_IC.back)}</button><div class=hdr-brand><b class=pg-t>Promo</b><small>${n} PRODUK PROMO AKTIF</small></div><span class=ib-sp></span></div></div><div class="pb pb-s"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p style="margin:0">Temukan berbagai promo menarik dari NICESO.</p></div></div>${chips}${n?`<div class=hd>Diskon terbesar lebih dulu</div><div class=grid id=pmG>${l.map(card).join('')}</div>`:`<div class=pm-empty><div class=pm-ei>${svgi(DRAWER_IC.promo)}</div><b>Belum ada promo aktif</b><p>Promo terbaru dari NICESO akan tampil di sini.</p><button type=button class=btn onclick="drawerGo('all')">Lihat semua produk</button></div>`}`;
+ const nb=$('#psf');if(nb){nb.scrollLeft=keepX;const on=nb.querySelector('.chip.on');if(on){const r=on.getBoundingClientRect(),b=nb.getBoundingClientRect();if(r.left<b.left||r.right>b.right)pmCenter(nb,on,false)}}
 }
 /* ===== Kategori bulat (beranda) ===== */
 function catCircles(en){
