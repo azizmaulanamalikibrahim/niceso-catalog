@@ -1239,6 +1239,35 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 .ck-em{padding:36px 20px;text-align:center;font-size:13px;color:var(--mut)}.ck-em b{display:block;margin-bottom:4px;font-size:15px;color:var(--tx)}
 .ck-sh{padding:2px 4px 16px}.ck-sh b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck-sh small{display:block;margin-top:3px;font-size:13px;color:var(--mut)}
 @media(max-width:640px){.ck-st b{font-size:21px}.ck-st>div{padding:12px 13px}.ck-bar{flex-basis:70px}}
+
+/* ===== Dialog kustom & toast aksi ===== */
+@keyframes dlgIn{from{opacity:0}to{opacity:1}}@keyframes dlgOut{to{opacity:0}}
+@keyframes dlgPop{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes dlgBad{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.dlg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;animation:dlgIn .18s ease}.dlg.out{animation:dlgOut .16s ease forwards;pointer-events:none}
+.dlg-bd{position:absolute;inset:0;background:rgba(10,10,12,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg-c{position:relative;width:min(100%,348px);padding:24px 20px 18px;border-radius:26px;background:var(--card);border:1px solid var(--bd);box-shadow:0 30px 70px -20px rgba(0,0,0,.5);text-align:center;animation:dlgPop .28s var(--ease)}
+.dlg-ic{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:17px;background:var(--rs);color:var(--r)}.dlg-ic.dg{background:rgba(239,68,68,.12);color:#ef4444}
+.dlg-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dlg h3{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--tx)}
+.dlg p{margin:0;font-size:13.5px;line-height:1.6;color:var(--mut);overflow-wrap:anywhere}
+.dlg-f{margin-top:16px;text-align:left}.dlg-f label{display:block;margin:0 2px 6px;font-size:12px;font-weight:700;color:var(--mut)}
+.dlg .dlg-f input{display:block;width:100%;height:50px;margin:0;padding:0 16px;border:1.5px solid var(--bd);border-radius:14px;background:var(--soft);box-shadow:none;outline:0;font-size:16px;font-weight:550;color:var(--tx);transition:border-color .15s,box-shadow .15s,background-color .15s}
+.dlg .dlg-f input:focus{background:var(--card);border-color:var(--r);box-shadow:0 0 0 4px var(--rs)}
+.dlg .dlg-f input.bad{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.12);animation:dlgBad .3s}
+.dlg-er{min-height:18px;margin:6px 2px 0;font-size:12px;font-weight:600;color:#ef4444}.dlg-er:empty{min-height:0;margin:0}
+.dlg-ac{display:flex;gap:10px;margin-top:20px}.dlg-ac .btn{flex:1;height:48px;margin:0;border-radius:14px;font-size:14.5px}.dlg-ac .btn.o{border:1px solid var(--bd)}
+.btn.dgr{background:#ef4444;border-color:#ef4444;color:#fff;box-shadow:0 8px 18px -8px rgba(239,68,68,.6)}
+#t{z-index:250;width:max-content;max-width:calc(100vw - 32px);text-align:left}
+.dlg-ac .btn:focus{outline:0}.dlg-ac .btn:focus-visible{box-shadow:0 0 0 3px var(--rs2)}
+#t.act{align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:16px}
+#t.act button{flex:none;height:34px;padding:0 14px;border:0;border-radius:11px;background:rgba(255,255,255,.14);color:#ff8a8f;font:inherit;font-weight:800;cursor:pointer}
+#t.act button:active{background:rgba(255,255,255,.24)}
+@media(prefers-reduced-motion:reduce){.dlg,.dlg-c,.dlg input.bad{animation:none}}
+
+/* ===== Promo: chip kategori menempel di bawah header, banner ringkas ===== */
+.pb.pb-s{padding:14px 16px}.pb-s p{display:none}.pb-s h3{margin:8px 0 0!important}.pb-s h3 br{display:none}
+.chips.pm-chips{position:sticky;top:var(--pmt,64px);z-index:4;margin:0;padding:10px clamp(18px,4vw,52px) 10px!important;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 </style></head><body>
 <div id="splash" aria-label="NICESO CATALOG"><div class="sp-logo"><img src="assets/icon-logo.png" alt="NICESO"><div class="sp-txt"><span class="sp-t">NICESO CATALOG</span><i class="sp-ln"></i></div></div><div class="sp-ft"><span class="sp-d">Developer by azzmmi</span><span class="sp-v" id="spV">Versi 1.0.0</span></div></div>
 <div id="v"></div><div id="m" class="sheet"></div><div id="drawer"></div><div id="t"></div>
@@ -1266,7 +1295,41 @@ function hideSplash(){
 setTimeout(hideSplash,SPLASH_MAX);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); /* dibulatkan ke rupiah terdekat (2999.997 -> Rp 3.000) */
-const toast=m=>{const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2500)};
+const toast=(m,o)=>{const t=$('#t');clearTimeout(toast.i);t.textContent='';const sp=document.createElement('span');sp.textContent=m;t.appendChild(sp);
+ const act=!!(o&&o.label);t.classList.toggle('act',act);
+ if(act){const b=document.createElement('button');b.type='button';b.textContent=o.label;b.onclick=()=>{clearTimeout(toast.i);t.style.display='none';if(o.fn)o.fn()};t.appendChild(b)}
+ t.style.display=act?'flex':'block';toast.i=setTimeout(()=>t.style.display='none',(o&&o.ms)||2500)};
+/* ===== Dialog kustom (pengganti confirm/prompt/alert bawaan browser) ===== */
+let DLG=null;
+const DI={info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 4l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',out:'<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'};
+function uiDialog(o){
+ if(DLG)DLG.close();
+ return new Promise(res=>{
+  const w=document.createElement('div');w.className='dlg';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',o.title||'Dialog');
+  const msg=o.msg?`<p>${esc(o.msg).replace(/\n/g,'<br>')}</p>`:'';
+  const inp=o.input?`<div class=dlg-f>${o.label?`<label for=dlgIn>${esc(o.label)}</label>`:''}<input id=dlgIn type="${o.type||'text'}" value="${esc(o.value||'')}" placeholder="${esc(o.placeholder||'')}" autocomplete=off maxlength="${o.max||60}"><div class=dlg-er id=dlgEr></div></div>`:'';
+  w.innerHTML=`<div class=dlg-bd></div><div class=dlg-c><div class="dlg-ic${o.danger?' dg':''}">${svgi(DI[o.icon]||(o.danger?DI.trash:DI.info))}</div><h3>${esc(o.title||'')}</h3>${msg}${inp}<div class=dlg-ac>${o.cancel===false?'':`<button type=button class="btn o" data-a=c>${esc(o.cancel||'Batal')}</button>`}<button type=button class="btn${o.danger?' dgr':''}" data-a=o>${esc(o.ok||'OK')}</button></div></div>`;
+  document.body.appendChild(w);
+  const el=w.querySelector('#dlgIn'),cv=o.input?null:false;let done=false;
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();close(cv)}else if(e.key==='Enter'&&el&&e.target===el){e.preventDefault();submit()}};
+  const close=v=>{if(done)return;done=true;DLG=null;document.removeEventListener('keydown',kd,true);w.classList.add('out');setTimeout(()=>w.remove(),170);res(v)};
+  const submit=()=>{
+   if(!o.input)return close(true);
+   const v=el.value.trim(),er=o.validate?o.validate(v):(v?'':'Isi terlebih dulu');
+   if(er){w.querySelector('#dlgEr').textContent=er;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');el.focus();return}
+   close(v)};
+  document.addEventListener('keydown',kd,true);
+  w.querySelector('.dlg-bd').onclick=()=>close(cv);
+  const cb=w.querySelector('[data-a=c]');if(cb)cb.onclick=()=>close(cv);
+  w.querySelector('[data-a=o]').onclick=submit;
+  if(el)el.addEventListener('input',()=>{el.classList.remove('bad');w.querySelector('#dlgEr').textContent=''});
+  DLG={close:()=>close(cv)};
+  setTimeout(()=>{const f=el||(o.danger&&cb)||w.querySelector('[data-a=o]');if(f)f.focus();if(el)el.select()},40);
+ });
+}
+const uiConfirm=(title,msg,ok,danger,cancel,icon)=>uiDialog({title,msg,ok,danger,cancel,icon});
+const uiAlert=(title,msg)=>uiDialog({title,msg,ok:'Mengerti',cancel:false,icon:'info'});
+const uiPrompt=o=>uiDialog(Object.assign({input:true},o));
 /* ===== Database online (Supabase) ===== */
 /* Sesi login: "Ingat Saya" aktif -> localStorage (tetap login); nonaktif -> sessionStorage (berakhir saat aplikasi ditutup). Login cepat (opsional, hanya jika dicentang): password disimpan terenkripsi AES-GCM di perangkat ini. */
 const REM_KEY='niceso_remember';
@@ -1339,6 +1402,7 @@ function navTap(t){
  window.scrollTo(0,0);
 }
 function handleAppBack(App){
+ if(DLG){DLG.close();return}
  if($('#phv')){closePhoto();return}
  // Modal/detail dan scanner selalu ditangani sebelum navigasi halaman.
  if(barcodeReader||barcodeControls||$('#scanVideo')){scanCancel();return}
@@ -1351,9 +1415,7 @@ function handleAppBack(App){
   render();setScroll(SCR[S.tab]);
   return;
  }
- if(window.confirm('Apakah Anda yakin ingin keluar dari NICESO CATALOG?')){
-  App.exitApp().catch(e=>console.error('Gagal keluar dari aplikasi:',e));
- }
+ uiConfirm('Keluar dari aplikasi?','NICESO CATALOG akan ditutup.','Keluar',false,'Tetap di sini','out').then(y=>{if(y)App.exitApp().catch(e=>console.error('Gagal keluar dari aplikasi:',e))});
 }
 async function registerAndroidBackHandler(){
  const C=window.Capacitor;
@@ -1525,8 +1587,9 @@ function promoPage(){
  const all=promoList(),subs=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
  const l=promoList(S.sub),n=l.length;
- const chips=subs.length?`<div class=chips id=psf style="padding:12px 16px 0"><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
+ const chips=subs.length?`<div class="chips pm-chips" id=psf><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
  $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="pageBack()" aria-label="Kembali">${svgi(PM_IC.back)}</button><div class=hdr-brand><b class=pg-t>Promo</b><small>${n} PRODUK PROMO AKTIF</small></div><span class=ib-sp></span></div></div><div class="pb pb-s"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p style="margin:0">Temukan berbagai promo menarik dari NICESO.</p></div></div>${chips}${n?`<div class=hd>Diskon terbesar lebih dulu</div><div class=grid id=pmG>${l.map(card).join('')}</div>`:`<div class=pm-empty><div class=pm-ei>${svgi(DRAWER_IC.promo)}</div><b>Belum ada promo aktif</b><p>Promo terbaru dari NICESO akan tampil di sini.</p><button type=button class=btn onclick="drawerGo('all')">Lihat semua produk</button></div>`}`;
+ const tp=$('.top');if(tp)document.documentElement.style.setProperty('--pmt',tp.offsetHeight+'px');
  const nb=$('#psf');if(nb){nb.scrollLeft=keepX;const on=nb.querySelector('.chip.on');if(on){const r=on.getBoundingClientRect(),b=nb.getBoundingClientRect();if(r.left<b.left||r.right>b.right)pmCenter(nb,on,false)}}
 }
 /* ===== Kategori bulat (beranda) ===== */
@@ -1760,8 +1823,8 @@ function vis(){$('#v').innerHTML=`<div class=pad><h2>Visual Search</h2><div clas
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('niceso'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function applyTheme(t){const h=document.documentElement;h.classList.add('tt');h.dataset.theme=t;localStorage.theme=t;document.querySelectorAll('.dr-tb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));setTimeout(()=>h.classList.remove('tt'),320)}
 function setTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;localStorage.theme=t;admRefresh()}
-async function rm(id){const p=P.find(x=>x.id===id);if(!confirm('Hapus produk "'+(p?p.name:'ini')+'"?\nTindakan ini tidak bisa dibatalkan.'))return;if(!ok(await sb.from('products').delete().eq('id',id)))return;await sb.storage.from('products').remove([id+'.jpg']);await load();admRefresh();toast('Produk dihapus')}
-async function chpw(){const n=prompt('Password baru (min. 6 karakter)');if(!n)return;if(n.length<6)return toast('Terlalu pendek');if(ok(await sb.auth.updateUser({password:n})))toast('Password diganti')}
+async function rm(id){const p=P.find(x=>x.id===id);if(!await uiConfirm('Hapus produk?','"'+(p?p.name:'Produk ini')+'" akan dihapus permanen.\nTindakan ini tidak bisa dibatalkan.','Hapus produk',true))return;if(!ok(await sb.from('products').delete().eq('id',id)))return;await sb.storage.from('products').remove([id+'.jpg']);await load();admRefresh();toast('Produk dihapus')}
+async function chpw(){const n=await uiPrompt({title:'Ganti password',label:'Password baru',type:'password',ok:'Simpan',max:72,validate:v=>v.length<6?'Minimal 6 karakter':''});if(!n)return;if(ok(await sb.auth.updateUser({password:n})))toast('Password diganti')}
 let F={};
 function catPick(){const s=$('#fks'),i=$('#fk');if(!s||!i)return;if(s.value==='__new__'){i.style.display='block';i.value='';setTimeout(()=>i.focus(),60)}else{i.style.display='none';i.value=s.value}}
 function subPick(){const v=$('#fsub')?.value,w=$('#fsubw');if(!w)return;w.style.display=v===OTHER?'block':'none';if(v===OTHER)setTimeout(()=>$('#fsubx')?.focus(),60)}
@@ -1809,8 +1872,8 @@ async function bulkPhotos(e){
     if(seen.has(p.id)){dup.push(f.name);continue}
     seen.add(p.id);todo.push({f,p});
   }
-  if(!todo.length)return alert('Tidak ada foto yang cocok dengan SKU.\nNama file yang terbaca: '+(files.slice(0,3).map(f=>f.name).join(', ')||'-')+'\nContoh SKU di aplikasi: '+P.slice(0,3).map(p=>p.sku).join(', ')+'\nNama file harus = SKU, contoh: 12345.jpg. Pilih foto lewat aplikasi File/Dokumen, bukan Galeri.');
-  if(!confirm(todo.length+' dari '+files.length+' foto cocok dengan SKU produk.\nFoto lama produk tersebut akan diganti. Lanjut?'))return;
+  if(!todo.length)return uiAlert('Foto tidak cocok','Tidak ada foto yang cocok dengan SKU.\nNama file yang terbaca: '+(files.slice(0,3).map(f=>f.name).join(', ')||'-')+'\nContoh SKU di aplikasi: '+P.slice(0,3).map(p=>p.sku).join(', ')+'\nNama file harus = SKU, contoh: 12345.jpg. Pilih foto lewat aplikasi File/Dokumen, bukan Galeri.');
+  if(!await uiConfirm('Ganti foto produk?',todo.length+' dari '+files.length+' foto cocok dengan SKU produk.\nFoto lama produk tersebut akan diganti.','Lanjutkan',false,'Batal','warn'))return;
   let n=0;const fail=[];let firstErr='';
   for(let i=0;i<todo.length;i++){
     const{f,p}=todo[i];
@@ -1830,7 +1893,7 @@ async function bulkPhotos(e){
   if(fail.length)msg+='\nGagal: '+fail.length+' ('+firstErr+')\n'+fail.slice(0,10).join(', ');
   if(miss.length)msg+='\nTidak cocok SKU: '+miss.length+'\n'+miss.slice(0,10).join(', ');
   if(dup.length)msg+='\nDilewati (SKU ganda): '+dup.length+'\n'+dup.slice(0,10).join(', ');
-  alert(msg);
+  await uiAlert('Hasil unggah foto',msg);
 }
 /* ===== Excel & Backup ===== */
 async function saveFile(name,b64,mime){const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const{Filesystem,Share}=C.Plugins;const r=await Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});await Share.share({title:name,url:r.uri})}else{const a=document.createElement('a');a.href=`data:${mime};base64,${b64}`;a.download=name;a.click()}}
@@ -2136,7 +2199,7 @@ async function acctPw(){
 }
 function acctPwDrop(){const a=acctLoad();if(!a)return;try{localStorage.setItem(ACCT_KEY,JSON.stringify({e:a.e}))}catch(e){}}
 function acctForget(){try{localStorage.removeItem(ACCT_KEY)}catch(e){}try{indexedDB.deleteDatabase('niceso_sec')}catch(e){}}
-function acctDel(){if(!confirm('Lupakan akun yang tersimpan di perangkat ini?'))return;acctForget();LG_OTHER=false;me();toast('Akun tersimpan dihapus')}
+async function acctDel(){if(!await uiConfirm('Lupakan akun tersimpan?','Akun yang tersimpan di perangkat ini akan dihapus dari layar masuk.','Lupakan akun',true,'Batal','user'))return;acctForget();LG_OTHER=false;me();toast('Akun tersimpan dihapus')}
 function lgOther(){LG_OTHER=true;me();setTimeout(()=>$('#em')?.focus(),60)}
 
 /* ----- Profil ----- */
@@ -2382,8 +2445,9 @@ async function addSub(){
 }
 async function subEdit(c){
  if(c===OTHER)return toast('"'+OTHER+'" adalah pilihan bawaan');
- const n=(prompt('Nama subkategori baru',c)||'').trim();if(!n||n===c)return;
- if(SUBS.some(x=>x!==c&&x.toLowerCase()===n.toLowerCase()))return toast('Nama sudah dipakai subkategori lain');
+ const n=await uiPrompt({title:'Ubah nama subkategori',label:'Nama subkategori',value:c,ok:'Simpan',icon:'edit',max:40,
+  validate:v=>!v?'Nama tidak boleh kosong':SUBS.some(x=>x!==c&&x.toLowerCase()===v.toLowerCase())?'Nama sudah dipakai subkategori lain':''});
+ if(!n||n===c)return;
  if(!ok(await sb.from('promo_subs').upsert({name:n,sort_order:SUBM[c]||0})))return;
  if(!ok(await sb.from('products').update({promo_sub:n}).eq('promo_sub',c)))return;
  await sb.from('promo_subs').delete().eq('name',c);
@@ -2391,11 +2455,14 @@ async function subEdit(c){
 }
 async function subDel(c){
  if(c===OTHER)return toast('"'+OTHER+'" adalah pilihan bawaan');
- const n=P.filter(p=>p.ps===c).length;
- if(!confirm('Hapus subkategori "'+c+'"?'+(n?'\n'+n+' produk akan kehilangan label subkategori ini (harga dan data produk lainnya tidak berubah).':'')))return;
- if(n&&!ok(await sb.from('products').update({promo_sub:null}).eq('promo_sub',c)))return;
+ const ids=P.filter(p=>p.ps===c).map(p=>p.id),so=SUBM[c]||0;
+ if(ids.length&&!ok(await sb.from('products').update({promo_sub:null}).eq('promo_sub',c)))return;
  if(!ok(await sb.from('promo_subs').delete().eq('name',c)))return;
- await load();admRefresh();toast('Subkategori dihapus');
+ await load();admRefresh();
+ toast('Subkategori dihapus'+(ids.length?' ('+ids.length+' produk kehilangan labelnya)':''),{label:'Urungkan',ms:7000,fn:async()=>{
+  if(!ok(await sb.from('promo_subs').upsert({name:c,sort_order:so})))return;
+  if(ids.length&&!ok(await sb.from('products').update({promo_sub:c}).in('id',ids)))return;
+  await load();admRefresh();toast('Subkategori dipulihkan')}});
 }
 async function addCat(){
  const v=($('#nc')?.value||'').trim();if(!v)return toast('Isi nama kategori');
@@ -2405,8 +2472,9 @@ async function addCat(){
  await load();admRefresh();toast('Kategori ditambahkan');
 }
 async function catEdit(c){
- const n=(prompt('Nama kategori baru',c)||'').trim();if(!n||n===c)return;
- if(CATS.some(x=>x!==c&&x.toLowerCase()===n.toLowerCase()))return toast('Nama sudah dipakai kategori lain');
+ const n=await uiPrompt({title:'Ubah nama kategori',label:'Nama kategori',value:c,ok:'Simpan',icon:'edit',max:40,
+  validate:v=>!v?'Nama tidak boleh kosong':CATS.some(x=>x!==c&&x.toLowerCase()===v.toLowerCase())?'Nama sudah dipakai kategori lain':''});
+ if(!n||n===c)return;
  const m=CATM[c]||{},row={name:n};if(HAS_CATX){row.sort_order=m.sort||0;row.priority=!!m.pri}
  if(!ok(await sb.from('categories').upsert(row)))return;
  if(!ok(await sb.from('products').update({cat:n}).eq('cat',c)))return;
@@ -2415,10 +2483,11 @@ async function catEdit(c){
 }
 async function delCat(c){
  const n=P.filter(p=>p.cat===c).length;
- if(n)return toast('Kategori masih dipakai '+n+' produk. Pindahkan atau hapus produknya dulu.');
- if(!confirm('Hapus kategori "'+c+'"?'))return;
+ if(n)return uiAlert('Kategori masih dipakai','"'+c+'" masih dipakai '+n+' produk.\nPindahkan atau hapus produknya dulu, lalu coba lagi.');
+ const m=CATM[c]||{},row={name:c};if(HAS_CATX){row.sort_order=m.sort||0;row.priority=!!m.pri}
  if(!ok(await sb.from('categories').delete().eq('name',c)))return;
  await load();admRefresh();
+ toast('Kategori "'+c+'" dihapus',{label:'Urungkan',ms:7000,fn:async()=>{if(!ok(await sb.from('categories').upsert(row)))return;await load();admRefresh();toast('Kategori dipulihkan')}});
 }
 async function catPri(c){
  if(!HAS_CATX)return toast('Jalankan migration_v2.sql dulu untuk memakai prioritas');
@@ -2498,7 +2567,7 @@ async function annToggle(id,on){
  if(error)return toast('Gagal mengubah status: '+error.message);toast(on?'Pengumuman diaktifkan':'Pengumuman disembunyikan');await admAnn($('#admBody'));fetchAnnouncements().catch(()=>{});
 }
 async function annDelete(id){
- if(!confirm('Hapus pengumuman ini secara permanen?'))return;
+ if(!await uiConfirm('Hapus pengumuman?','Pengumuman ini akan dihapus permanen.','Hapus',true))return;
  const {error}=await sb.from('announcements').delete().eq('id',id);
  if(error)return toast('Gagal menghapus: '+error.message);toast('Pengumuman dihapus');await admAnn($('#admBody'));fetchAnnouncements().catch(()=>{});
 }
@@ -2552,7 +2621,7 @@ async function pfQuickPhoto(ev){
  epMeta(r,{avatar_url:url});closeM();toast('Foto profil diperbarui');admRefresh();
 }
 async function pfRmPhoto(){
- if(!confirm('Hapus foto profil?'))return;
+ if(!await uiConfirm('Hapus foto profil?','Foto akan diganti dengan inisial nama Anda.','Hapus foto',true))return;
  const r=await sb.auth.updateUser({data:{avatar_url:null}});
  if(r.error)return toast('Gagal: '+r.error.message);
  epMeta(r,{avatar_url:null});closeM();toast('Foto profil dihapus');admRefresh();
@@ -2592,8 +2661,8 @@ function epName(el){
 }
 async function epPhoto(ev){const url=await pfPick(ev);if(!url)return;EP.av=url;pfEdit(true)}
 function epRmPhoto(){EP.av=null;pfEdit(true)}
-function epBack(){
- if(epChanged()&&!confirm('Buang perubahan yang belum disimpan?'))return;
+async function epBack(){
+ if(epChanged()&&!await uiConfirm('Buang perubahan?','Perubahan nama atau foto belum disimpan.','Buang',true,'Lanjut edit','warn'))return;
  EP=null;closeM();
 }
 async function epSave(){
@@ -2656,7 +2725,7 @@ async function admUsr(el){
  el.innerHTML=acct+'<div style="margin-top:16px"></div>'+apn(`Pengguna (${l.length})`,'Akun di Supabase Authentication. Pengunjung katalog tidak membutuhkan akun. Hak akses hanya bisa diubah admin melalui fungsi database yang aman.',`<div class=admin-list style="border:0;padding:0">${l.map(u=>{const me2=u.id===S.adminId;return `<div class=li><span class="av" style="width:40px;height:40px;font-size:15px;color:#fff;font-weight:700">${me2?avIn():esc((u.email||'?').charAt(0).toUpperCase())}</span><div><b>${esc(u.email||'(tanpa email)')}</b>${me2?' <small>(Anda)</small>':''}<br><small>Bergabung ${fdate(u.created_at)} · Terakhir masuk ${fdate(u.last_sign_in_at)}</small></div><span class=rl style="flex:none;margin:0">${u.is_admin?'Admin':'User'}</span>${me2?'':`<button type=button class="btn o" style="flex:none;padding:8px 10px;font-size:12px" onclick="setRole('${u.id}',${u.is_admin?'false':'true'})">${u.is_admin?'Cabut admin':'Jadikan admin'}</button>`}</div>`}).join('')||'<div class=empty>Belum ada pengguna</div>'}</div>`);
 }
 async function setRole(id,mk){
- if(!confirm(mk?'Jadikan akun ini Admin? Akun tersebut bisa mengubah seluruh katalog.':'Cabut hak admin akun ini?'))return;
+ if(mk?!await uiConfirm('Jadikan akun ini Admin?','Akun tersebut bisa mengubah seluruh katalog.','Jadikan Admin',false,'Batal','user'):!await uiConfirm('Cabut hak admin?','Akun ini tidak lagi bisa mengubah katalog.','Cabut hak admin',true,'Batal','user'))return;
  const r=await rpcA('admin_set_role',{uid:id,make_admin:mk});
  if(r.e)return toast('Gagal: '+r.e);
  toast('Hak akses diperbarui');admUsr($('#admBody'));
