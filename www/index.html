@@ -1000,7 +1000,11 @@ const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const TABS=[['home','Beranda'],['cat','Kategori'],['vis','Visual'],['fav','Favorit'],['me','Profil']];
 $('#nav').innerHTML=TABS.map(t=>`<button data-t=${t[0]} onclick="navTap('${t[0]}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
 const TAB_HISTORY=[];
-const go=t=>{if(!t||t===S.tab)return;if(barcodeReader)stopBarcodeScan();TAB_HISTORY.push(S.tab);S.tab=t;render()};
+/* Scroll: pindah tab = mulai dari atas; kembali (Back) = kembali ke posisi semula */
+const SCR={};
+const setScroll=y=>{const d=document.documentElement,b=d.style.scrollBehavior;d.style.scrollBehavior='auto';window.scrollTo(0,y||0);d.style.scrollBehavior=b};
+const toTop=()=>setScroll(0);
+const go=t=>{if(!t||t===S.tab)return;if(barcodeReader)stopBarcodeScan();SCR[S.tab]=window.scrollY;TAB_HISTORY.push(S.tab);S.tab=t;render();toTop()};
 /* Tombol tab bawah: Beranda selalu kembali ke tampilan awal (reset pencarian/filter, scroll ke atas) */
 function navTap(t){
  if(t==='fav'){ /* Favorit: selalu tampil ulang dengan animasi dan kembali ke atas (juga saat sudah di tab Favorit) */
@@ -1008,7 +1012,7 @@ function navTap(t){
   if(S.tab==='fav'){render()}else{go('fav')}
   window.scrollTo(0,0);return
  }
- if(t!=='home'){go(t);return}
+ if(t!=='home'){if(t===S.tab){if(barcodeReader)stopBarcodeScan();window.scrollTo({top:0,behavior:'smooth'})}else go(t);return}
  if(barcodeReader)stopBarcodeScan();
  S.q='';S.cat='';S.promo=false;
  if(S.tab==='home'){PREV_TAB='';render()}else{go('home')}
@@ -1022,8 +1026,9 @@ function handleAppBack(App){
  if($('#m')?.classList.contains('on')){closeM();return}
  if(S.tab!=='home'){
   const previous=TAB_HISTORY.pop();
+  SCR[S.tab]=window.scrollY;
   S.tab=previous||'home';
-  render();
+  render();setScroll(SCR[S.tab]);
   return;
  }
  if(window.confirm('Apakah Anda yakin ingin keluar dari NICESO CATALOG?')){
@@ -1168,7 +1173,7 @@ function promoBanner(en){
  const art=im.length?`<div class=pb-im>${im.map((p,i)=>`<img loading=lazy src="${p.url}" alt="" style="top:${i*22}px;left:${i*22}px">`).join('')}</div>`:`<div class=pb-ic>${svgi(DRAWER_IC.promo)}</div>`;
  return `<div class="pb${en?' rise':''}"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p>Temukan berbagai promo menarik dari NICESO.</p>${n?`<span class=pb-cnt>${n} produk sedang promo</span><br>`:''}<button type=button class=pb-btn onclick="go('promo')">LIHAT SEMUA PROMO ${svgi(PM_IC.arrow)}</button></div>${art}</div>`;
 }
-function pageBack(){const previous=TAB_HISTORY.pop();S.tab=previous||'home';render()}
+function pageBack(){const previous=TAB_HISTORY.pop();SCR[S.tab]=window.scrollY;S.tab=previous||'home';render();setScroll(SCR[S.tab])}
 function promoPage(){
  const all=promoList(),subs=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
@@ -1187,7 +1192,7 @@ function catCircles(en){
  if(S.cat&&CATS.includes(S.cat)&&!vis.includes(S.cat))vis[vis.length-1]=S.cat;
  let i=0;
  const it=(on,lbl,inner,click,dc,cls,ttl)=>`<button type=button class="cc-it${on?' on':''}${cls?' '+cls:''}${en?' rise':''}"${en?` style="--i:${++i}"`:''} onclick="${click}"${dc!==undefined?` data-c="${esc(dc)}"`:''}${ttl?` title="${ttl}" aria-label="${ttl}"`:''}><span class=cc-c>${inner}</span><span class=cc-l>${esc(lbl)}</span></button>`;
- return vis.map(c=>{const b=inf[c]&&inf[c].b;return it(S.cat===c,c,b?`<img loading=lazy src="${b.url}" alt="">`:svgi(DRAWER_IC.all),"S.cat=S.cat===this.dataset.c?'':this.dataset.c;S.promo=false;home()",c)}).join('')
+ return vis.map(c=>{const b=inf[c]&&inf[c].b;return it(S.cat===c,c,b?`<img loading=lazy src="${b.url}" alt="">`:svgi(DRAWER_IC.all),"S.cat=S.cat===this.dataset.c?'':this.dataset.c;S.promo=false;home();toTop()",c)}).join('')
   +it(false,'Lihat Semua',svgi(IC.cat),"go('cat')",undefined,'cc-all','Lihat Semua Kategori');
 }
 /* ===== Produk Populer & daftar produk ===== */
