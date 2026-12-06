@@ -1474,9 +1474,24 @@ const OTHER='Promo Lainnya';
 const inSub=(p,sub)=>!sub||(sub===OTHER?!!p.ps&&(p.ps===OTHER||!SUBS.includes(p.ps)):p.ps===sub);
 const subLb=(p,c)=>prom(p)&&p.ps?`<span class="${c}">${esc(p.ps)}</span>`:'';
 const prom=p=>p.on&&p.promo>0&&promPeriod(p),cur=p=>prom(p)?p.promo:p.normal,pct=p=>p.normal>0?Math.round((p.normal-p.promo)/p.normal*100):0;
-async function load(){try{let all=[],f=0;for(;;){const{data,error}=await sb.from('products').select('*').order('name').range(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;f+=1000}
- const c=await sb.from('categories').select('*');if(c.error)throw c.error;HAS_BC=!!(all.length&&'barcode' in all[0]);HAS_CATX=!!(c.data.length&&'sort_order' in c.data[0]);HAS_PX=!!(all.length&&'promo_start' in all[0]);if(!all.length){const t=await sb.from('products').select('promo_start').limit(1);HAS_PX=!t.error}const nS=[],nM={};if(HAS_PX){const sr=await sb.from('promo_subs').select('*').order('sort_order').order('name');if(!sr.error&&sr.data)sr.data.forEach(x=>{if(!(x.name in nM)){nS.push(x.name);nM[x.name]=+x.sort_order||0}})}SUBS=nS;SUBM=nM;P=all.map(fromRow);CATM={};c.data.forEach(x=>{CATM[x.name]={sort:+x.sort_order||0,pri:!!x.priority}});CATS=c.data.map(x=>x.name);localStorage.cache=JSON.stringify({P,CATS,CATM,HAS_BC,HAS_CATX,HAS_PX,SUBS});OFF=false;loadPopularSoon();try{const w=await sb.from('product_views').select('product_id,views').order('views',{ascending:false}).limit(200);if(!w.error&&w.data){VW={};w.data.forEach(r=>{VW[r.product_id]=+r.views});localStorage.vw=JSON.stringify(VW)}}catch(e){}}
- catch(e){const c=JSON.parse(localStorage.cache||'null');if(!c)throw e;P=c.P;CATS=c.CATS;CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=[...new Set(c.SUBS||[])];if(!OFF)toast('Mode offline - memakai data tersimpan');OFF=true}
+/* ===== Cache katalog di IndexedDB (localStorage hanya ±5 juta karakter: katalog >13 ribu produk membuat load() gagal) ===== */
+const IDBC={db:null,
+ open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('niceso',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}};
+async function cacheSave(o){try{await IDBC.set('cache',o);try{localStorage.removeItem('cache')}catch(e){}}catch(e){try{localStorage.cache=JSON.stringify(o)}catch(e2){}}}
+async function cacheLoad(){try{const o=await IDBC.get('cache');if(o)return o}catch(e){}try{return JSON.parse(localStorage.cache||'null')}catch(e){return null}}
+async function load(){try{let all=[];const PG=1000,Q=()=>sb.from('products');
+ /* halaman pertama + jumlah total; halaman berikutnya diambil paralel. Urutan nama lalu id agar batas halaman stabil (nama kembar tidak terlewat/dobel) */
+ const r0=await Q().select('*',{count:'exact'}).order('name').order('id').range(0,PG-1);if(r0.error)throw r0.error;all=r0.data;
+ if(r0.data.length===PG){
+  if(typeof r0.count==='number'&&r0.count>PG){const st=[];for(let f=PG;f<r0.count;f+=PG)st.push(f);const rs=new Array(st.length);let i=0;
+   const w=async()=>{while(i<st.length){const k=i++;const r=await Q().select('*').order('name').order('id').range(st[k],st[k]+PG-1);if(r.error)throw r.error;rs[k]=r.data}};
+   await Promise.all([w(),w(),w(),w()]);rs.forEach(d=>{all=all.concat(d)})}
+  else{let f=PG;for(;;){const r=await Q().select('*').order('name').order('id').range(f,f+PG-1);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<PG)break;f+=PG}}}
+ {const seen=new Set();all=all.filter(x=>!seen.has(x.id)&&seen.add(x.id))}
+ const c=await sb.from('categories').select('*');if(c.error)throw c.error;HAS_BC=!!(all.length&&'barcode' in all[0]);HAS_CATX=!!(c.data.length&&'sort_order' in c.data[0]);HAS_PX=!!(all.length&&'promo_start' in all[0]);if(!all.length){const t=await sb.from('products').select('promo_start').limit(1);HAS_PX=!t.error}const nS=[],nM={};if(HAS_PX){const sr=await sb.from('promo_subs').select('*').order('sort_order').order('name');if(!sr.error&&sr.data)sr.data.forEach(x=>{if(!(x.name in nM)){nS.push(x.name);nM[x.name]=+x.sort_order||0}})}SUBS=nS;SUBM=nM;P=all.map(fromRow);CATM={};c.data.forEach(x=>{CATM[x.name]={sort:+x.sort_order||0,pri:!!x.priority}});CATS=c.data.map(x=>x.name);cacheSave({P,CATS,CATM,HAS_BC,HAS_CATX,HAS_PX,SUBS});OFF=false;loadPopularSoon();try{const w=await sb.from('product_views').select('product_id,views').order('views',{ascending:false}).limit(200);if(!w.error&&w.data){VW={};w.data.forEach(r=>{VW[r.product_id]=+r.views});localStorage.vw=JSON.stringify(VW)}}catch(e){}}
+ catch(e){const c=await cacheLoad();if(!c)throw e;P=c.P;CATS=c.CATS;CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=[...new Set(c.SUBS||[])];if(!OFF)toast('Mode offline - memakai data tersimpan');OFF=true}
  CATS=[...new Set([...CATS,...P.map(p=>p.cat)])].filter(Boolean).sort(catCmp);buildSkuIdx()}
 function catCmp(a,b){if(HAS_CATX){const x=CATM[a]||{},y=CATM[b]||{};if(!!y.pri!==!!x.pri)return y.pri?1:-1;if((x.sort||0)!==(y.sort||0))return(x.sort||0)-(y.sort||0)}return a.localeCompare(b)}
 
@@ -2926,7 +2941,10 @@ function promoTick(){const d=wibDay();if(d===WIBK)return;
  S.admin=await chkAdmin().catch(()=>false);render();hideSplash();fetchAnnouncements(true).catch(()=>{});
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.admin){setTimeout(()=>{S.admin=false;S.adminEmail='';if(S.tab==='admin')S.tab='me';render()},0)}});
  await registerAndroidBackHandler();
- const rf=async()=>{try{await load()}catch(e){return}if(S.tab==='home')render(true);else if(S.tab==='cat'||S.tab==='fav'||S.tab==='promo'||S.tab==='list')render()};
+ /* Perubahan produk beruntun (mis. impor Excel ribuan baris) digabung: tunggu tenang 2,5 dtk, lalu muat ulang SEKALI */
+ let rfT=0,rfBusy=false,rfAgain=false;
+ const rfRun=async()=>{if(rfBusy){rfAgain=true;return}rfBusy=true;try{do{rfAgain=false;try{await load()}catch(e){break}if(S.tab==='home')render(true);else if(S.tab==='cat'||S.tab==='fav'||S.tab==='promo'||S.tab==='list')render()}while(rfAgain)}finally{rfBusy=false}};
+ const rf=()=>{clearTimeout(rfT);rfT=setTimeout(rfRun,2500)};
  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'products'},rf).subscribe();
  sb.channel('announcements-rt').on('postgres_changes',{event:'*',schema:'public',table:'announcements'},()=>fetchAnnouncements(true).catch(()=>{})).subscribe();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){rf();promoTick();fetchAnnouncements(true).catch(()=>{})}});
