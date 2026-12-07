@@ -1597,18 +1597,19 @@ function fpBar(back,title,sub,right,extra){return `<div class=fp-bar><div class=
 const fullSheet=h=>sheet(h,false,true);
 function nfBar(back,title,sub,right,extra){return `<div class="dt-bar nf-bar"><div class=dt-row><button type=button class=ib onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button><div class=nf-ti><b>${title}</b>${sub||''}</div>${right||'<span></span>'}</div>${extra||''}</div>`}
 const TEAM_G=[
- {k:'lead',t:'Developer Utama',d:'Perancangan, pengembangan, dan pemeliharaan aplikasi.',m:['Aziz Maulana Malik Ibrahim']},
- {k:'help',t:'Developer Helper',d:'Dukungan pengembangan dan pemeliharaan aplikasi.',m:['Nadya Anzela']},
- {k:'grp',t:'Tim Foto Produk',d:'Penyediaan dan pengelolaan foto produk katalog.',m:['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani']}
+ {k:'lead',t:'Lead Developer',d:'Memimpin arsitektur, pengembangan, dan perencanaan rilis aplikasi.',m:['Aziz Maulana Malik Ibrahim']},
+ {k:'help',t:'Support Developer',d:'Mendukung implementasi fitur, pengujian, dan pemeliharaan aplikasi.',m:['Nadya Anzela']},
+ {k:'grp',t:'Product Photography Team',d:'Dokumentasi visual dan kurasi foto produk katalog.',m:['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani']},
+ {k:'ai',t:'AI Development Assistants',d:'Asisten AI yang mendukung peninjauan kode, perancangan antarmuka, dan dokumentasi.',m:['Claude','ChatGPT'],s:['Anthropic','OpenAI']}
 ];
-const TEAM=TEAM_G.flatMap(g=>g.m);
+const TEAM=TEAM_G.filter(g=>g.k!=='ai').flatMap(g=>g.m);
 const TEAM_IC='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/>';
 function teamSheet(){
  M_BACK=()=>infoSheet('about');
- const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');let ci=0;
+ const ini=n=>n.indexOf(' ')<0?n.slice(0,2):n.split(' ').slice(0,2).map(w=>w[0]).join('');let ci=0;
  const row=(n,cls,sub)=>`<div class="tm-c ${cls} rise" style="--i:${ci++}"><span class=tm-av>${esc(ini(n))}</span><div class=tm-n><b>${esc(n)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
- const body=TEAM_G.map(g=>g.k==='grp'
-  ?`<div class=tm-gh><b>${esc(g.t)}</b><span>${g.m.length} anggota</span></div><p class=tm-gd>${esc(g.d)}</p><div class=tm-grp>${g.m.map(n=>row(n,'')).join('')}</div>`
+ const body=TEAM_G.map(g=>g.k==='grp'||g.k==='ai'
+  ?`<div class=tm-gh><b>${esc(g.t)}</b><span>${g.m.length} ${g.k==='ai'?'asisten AI':'anggota'}</span></div><p class=tm-gd>${esc(g.d)}</p><div class=tm-grp>${g.m.map((n,j)=>row(n,'',g.s&&g.s[j])).join('')}</div>`
   :`<div class=tm-gh><b>${esc(g.t)}</b></div>${g.m.map(n=>row(n,g.k==='lead'?'tm-lead':'h',g.d)).join('')}`).join('');
  fullSheet(fpBar("infoSheet('about')",'App Development Team')+`<div class="fp-bd tm"><div class=tm-hero><i>${svgi(TEAM_IC)}</i><h3>Di balik NICESO CATALOG</h3><p>Tim yang merancang, membangun, dan menyiapkan konten katalog ini.</p><span class=tm-ct>${TEAM.length} anggota</span></div>${body}<div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);
 }
