@@ -1262,6 +1262,18 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 .tm-n{min-width:0}
 .tm-n b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .tm-n small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
+.tm-gh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
+.tm-gh b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.tm-gh span{font-size:12px;color:var(--mut)}
+.tm-gd{margin:-4px 2px 10px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.tm-lead{padding:18px;background:radial-gradient(120% 90% at 0 0,var(--rs2) 0,transparent 70%),var(--card)}
+.tm-lead .tm-av{width:56px;height:56px;font-size:17px}
+.tm-lead .tm-n b{font-size:17px}
+.tm-c.h .tm-av{background:var(--rs);color:var(--r);box-shadow:none}
+.tm-grp{border-radius:18px;border:1px solid var(--bd);background:var(--card);box-shadow:var(--sh2);overflow:hidden}
+.tm-grp .tm-c{border:0;border-radius:0;box-shadow:none;background:none;padding:12px 14px}
+.tm-grp .tm-c+.tm-c{border-top:1px solid var(--bd)}
+.tm-grp .tm-av{width:40px;height:40px;font-size:13px;background:var(--rs);color:var(--r);box-shadow:none}
 .ab-pg{display:flex;flex-direction:column;min-height:calc(100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .ab-bot{margin-top:auto;padding-top:8px}
 @keyframes chipOn{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
@@ -1584,12 +1596,21 @@ function drawerGo(k){
 function fpBar(back,title,sub,right,extra){return `<div class=fp-bar><div class=fp-row><button type=button class="ib fp-bk" onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 18l-6-6 6-6"/>')}</button><div class=fp-ti><b>${title}</b>${sub||''}</div>${right||''}</div>${extra||''}</div>`}
 const fullSheet=h=>sheet(h,false,true);
 function nfBar(back,title,sub,right,extra){return `<div class="dt-bar nf-bar"><div class=dt-row><button type=button class=ib onclick="${back}" aria-label="Kembali">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button><div class=nf-ti><b>${title}</b>${sub||''}</div>${right||'<span></span>'}</div>${extra||''}</div>`}
-const TEAM=['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani'];
+const TEAM_G=[
+ {k:'lead',t:'Developer Utama',d:'Perancangan, pengembangan, dan pemeliharaan aplikasi.',m:['Aziz Maulana Malik Ibrahim']},
+ {k:'help',t:'Developer Helper',d:'Dukungan pengembangan dan pemeliharaan aplikasi.',m:['Nadya Anzela']},
+ {k:'grp',t:'Tim Foto Produk',d:'Penyediaan dan pengelolaan foto produk katalog.',m:['Dea Maysarla Alfiyah','Luthfi Shafiq Fadillah','Muhamad Hasbi Ashiddiqi','Muhammad Rifki Ramdhan','Ziza Aditya Algahtani']}
+];
+const TEAM=TEAM_G.flatMap(g=>g.m);
 const TEAM_IC='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/>';
 function teamSheet(){
  M_BACK=()=>infoSheet('about');
- const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
- fullSheet(fpBar("infoSheet('about')",'App Development Team')+`<div class="fp-bd tm"><div class=tm-hero><i>${svgi(TEAM_IC)}</i><h3>Di balik NICESO CATALOG</h3><p>Tim yang merancang dan membangun aplikasi katalog ini.</p><span class=tm-ct>${TEAM.length} anggota</span></div><div class=tm-list>${TEAM.map((n,i)=>`<div class="tm-c rise" style="--i:${i}"><span class=tm-av>${ini(n)}</span><div class=tm-n><b>${n}</b><small>Anggota tim</small></div></div>`).join('')}</div><div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);
+ const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');let ci=0;
+ const row=(n,cls,sub)=>`<div class="tm-c ${cls} rise" style="--i:${ci++}"><span class=tm-av>${esc(ini(n))}</span><div class=tm-n><b>${esc(n)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
+ const body=TEAM_G.map(g=>g.k==='grp'
+  ?`<div class=tm-gh><b>${esc(g.t)}</b><span>${g.m.length} anggota</span></div><p class=tm-gd>${esc(g.d)}</p><div class=tm-grp>${g.m.map(n=>row(n,'')).join('')}</div>`
+  :`<div class=tm-gh><b>${esc(g.t)}</b></div>${g.m.map(n=>row(n,g.k==='lead'?'tm-lead':'h',g.d)).join('')}`).join('');
+ fullSheet(fpBar("infoSheet('about')",'App Development Team')+`<div class="fp-bd tm"><div class=tm-hero><i>${svgi(TEAM_IC)}</i><h3>Di balik NICESO CATALOG</h3><p>Tim yang merancang, membangun, dan menyiapkan konten katalog ini.</p><span class=tm-ct>${TEAM.length} anggota</span></div>${body}<div class=ab-ft>Developer by azzmmi<br>NICESO CATALOG · Versi ${APP_VER}</div></div>`);
 }
 function infoSheet(k){
 if(k==='about'){M_BACK=null;
@@ -1974,8 +1995,8 @@ function formScan(){
   toast(o?'SKU sudah dipakai: '+o.name:'SKU terisi dari barcode');
  }});
 }
-async function saveP(){const sku=$('#fs').value.trim(),name=$('#fn').value.trim(),cat=$('#fk').value.trim(),normal=parseFloat($('#fh').value),pr=$('#fp').value===''?null:parseFloat($('#fp').value),on=$('#fo').checked;
- if(!sku||!name||!cat)return toast('SKU, nama, dan kategori wajib diisi');if(isNaN(normal))return toast('Harga normal tidak valid');if(on&&!(pr>0))return toast('Isi harga promo atau matikan promo');
+async function saveP(){const sku=$('#fs').value.trim(),name=$('#fn').value.trim(),cat=catNorm($('#fk').value),normal=parseFloat($('#fh').value),pr=$('#fp').value===''?null:parseFloat($('#fp').value),on=$('#fo').checked;
+ if(!sku||!name||!cat)return toast('SKU, nama, dan kategori wajib diisi');if(isNaN(normal)||normal<=0)return toast('Harga normal harus lebih dari 0');if(pr!=null&&(isNaN(pr)||pr<0))return toast('Harga promo tidak valid');if(on&&pr>=normal)return toast('Harga promo harus lebih rendah dari harga normal');if(on&&!(pr>0))return toast('Isi harga promo atau matikan promo');
  let psub=HAS_PX?($('#fsub')?.value||null):null;if(psub===OTHER){const t=($('#fsubx')?.value||'').trim().replace(/\s+/g,' ');psub=SUBS.find(x=>x.toLowerCase()===t.toLowerCase())||t||OTHER}
  const pst=HAS_PX?($('#fps')?.value||null):null,pen=HAS_PX?($('#fpe')?.value||null):null;
  if(pst&&pen&&pen<pst)return toast('Tanggal berakhir tidak boleh sebelum tanggal mulai');
@@ -2057,15 +2078,47 @@ async function mkThumbs(){
 async function saveFile(name,b64,mime){const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const{Filesystem,Share}=C.Plugins;const r=await Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});await Share.share({title:name,url:r.uri})}else{const a=document.createElement('a');a.href=`data:${mime};base64,${b64}`;a.download=name;a.click()}}
 async function expX(){if(typeof XLSX==='undefined')return toast('Library Excel belum termuat');const rows=[['SKU','Nama Barang','Kategori','Harga Normal','Harga Promo','Status (PROMO/NORMAL)',...(HAS_PX?['Subkategori Promo','Mulai Promo','Berakhir Promo']:[])],...P.map(p=>[p.sku,p.name,p.cat,p.normal,p.promo??'',(p.on&&p.promo>0)?'PROMO':'NORMAL',...(HAS_PX?[p.ps,p.pf,p.pt]:[])])];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Produk');await saveFile('niceso_produk.xlsx',XLSX.write(wb,{type:'base64',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
-async function impX(e){const f=e.target.files[0];if(!f)return;if(typeof XLSX==='undefined')return toast('Library Excel belum termuat');
- const wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});const num=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.]/g,''));return isNaN(x)?null:x};const m=new Map();
- const hd=(rows[0]||[]).map(x=>String(x||'').trim().toLowerCase()),PX=HAS_PX&&hd.includes('mulai promo')&&hd.includes('berakhir promo'),iS=hd.indexOf('subkategori promo'),iA=hd.indexOf('mulai promo'),iB=hd.indexOf('berakhir promo');
+/* Parser harga: mengenali format Indonesia (Rp 1.500.000 / 1.500,50) dan format internasional (1,500.50) */
+function parseHarga(v){
+ if(v==null||v==='')return null;
+ if(typeof v==='number')return isFinite(v)?v:null;
+ let s=String(v).trim().replace(/rp\.?/ig,'').replace(/[\s\u00a0]/g,'').replace(/[^0-9.,-]/g,'');
+ if(!/\d/.test(s))return null;
+ const neg=s.charAt(0)==='-';s=s.replace(/-/g,'');
+ const dots=(s.match(/\./g)||[]).length,commas=(s.match(/,/g)||[]).length;
+ if(dots&&commas){const dec=s.lastIndexOf('.')>s.lastIndexOf(',')?'.':',',th=dec==='.'?',':'.';s=s.split(th).join('').replace(dec,'.')}
+ else if(dots>1||commas>1){s=s.replace(/[.,]/g,'')}
+ else if(dots===1||commas===1){const sep=dots?'.':',',i=s.indexOf(sep),after=s.length-i-1;
+  s=(after===3&&i>=1&&s.slice(0,i)!=='0')?s.replace(sep,''):s.replace(sep,'.')}
+ const x=parseFloat(s);return isNaN(x)?null:(neg?-x:x);
+}
+const catNorm=c=>{const t=String(c||'').trim().replace(/\s+/g,' '),l=t.toLowerCase();return CATS.find(x=>x.toLowerCase()===l)||t};
+async function impX(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(typeof XLSX==='undefined')return toast('Library Excel belum termuat');
+ const ex=new Map(P.map(p=>[p.sku.toLowerCase(),p.sku])),seenC=new Map();let a=[],skip=0,bp=0,dup=0;
+ try{
+  toast('Membaca file...');
+  const wb=XLSX.read(await f.arrayBuffer()),sh=wb.Sheets[wb.SheetNames[0]];if(!sh)throw new Error('lembar kerja kosong');
+  const rows=XLSX.utils.sheet_to_json(sh,{header:1});if(rows.length<2)throw new Error('tidak ada baris data');
+  const num=parseHarga,m=new Map(),cn=c=>{const t=catNorm(c||'Umum')||'Umum',l=t.toLowerCase();if(!seenC.has(l))seenC.set(l,t);return seenC.get(l)};
+  const hd=(rows[0]||[]).map(x=>String(x||'').trim().toLowerCase()),PX=HAS_PX&&hd.includes('mulai promo')&&hd.includes('berakhir promo'),iS=hd.indexOf('subkategori promo'),iA=hd.indexOf('mulai promo'),iB=hd.indexOf('berakhir promo');
  const dp=v=>{if(v==null||v==='')return null;if(typeof v==='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);const t=String(v).trim();let a=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(a)return a[1]+'-'+a[2].padStart(2,'0')+'-'+a[3].padStart(2,'0');a=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);return a?a[3]+'-'+a[2].padStart(2,'0')+'-'+a[1].padStart(2,'0'):null};
- for(const r of rows.slice(1)){const sku=String(r[0]??'').trim(),name=String(r[1]??'').trim();if(!sku||!name)continue;const pr=num(r[4]);m.set(sku,{sku,name,cat:String(r[2]||'Umum').trim(),normal:num(r[3])||0,promo:pr,promo_on:String(r[5]||'').toUpperCase()==='PROMO'&&pr>0,...(PX?(()=>{let a=dp(r[iA]),b=dp(r[iB]);if(a&&b&&b<a)b=null;return{promo_sub:iS>=0?(String(r[iS]||'').trim()||null):null,promo_start:a,promo_end:b}})():{})})}
- const a=[...m.values()];toast('Mengimpor '+a.length+' produk...');
+  for(const r of rows.slice(1)){const sk=String(r[0]??'').trim(),name=String(r[1]??'').trim();if(!sk||!name)continue;const nr=num(r[3]);if(nr==null||nr<=0){skip++;continue}let pr=num(r[4]);if(pr!=null&&(pr<=0||pr>=nr)){if(pr>0)bp++;pr=null}
+   const key=sk.toLowerCase();if(m.has(key))dup++;
+   m.set(key,{sku:ex.get(key)||sk,name,cat:cn(r[2]),normal:nr,promo:pr,promo_on:String(r[5]||'').toUpperCase()==='PROMO'&&pr>0,...(PX?(()=>{let a=dp(r[iA]),b=dp(r[iB]);if(a&&b&&b<a)b=null;return{promo_sub:iS>=0?(String(r[iS]||'').trim()||null):null,promo_start:a,promo_end:b}})():{})})}
+  a=[...m.values()];
+ }catch(err){return toast('File tidak bisa dibaca: '+((err&&err.message)||err),{ms:5000})}
+ if(!a.length)return toast('Tidak ada baris valid ('+skip+' dilewati: harga normal kosong/tidak valid)',{ms:5000});
+ const upd=a.filter(x=>ex.has(x.sku.toLowerCase())).length,nw=a.length-upd,newCats=[...seenC.values()].filter(c=>!CATS.some(x=>x.toLowerCase()===c.toLowerCase()));
+ const L=[nw+' produk baru, '+upd+' diperbarui (SKU sama). Foto tidak berubah.'];
+ if(newCats.length)L.push('Kategori baru: '+newCats.slice(0,5).join(', ')+(newCats.length>5?' +'+(newCats.length-5)+' lainnya':''));
+ if(skip)L.push(skip+' baris dilewati (harga normal kosong/tidak valid).');
+ if(bp)L.push(bp+' harga promo diabaikan (tidak lebih murah dari harga normal).');
+ if(dup)L.push(dup+' SKU ganda di file, dipakai baris terakhir.');
+ if(!await uiConfirm('Impor '+a.length+' produk?',L.join('\n'),'Impor sekarang',false,'Batal',(skip||bp||dup)?'warn':'info'))return toast('Impor dibatalkan');
+ toast('Mengimpor '+a.length+' produk...',{ms:60000});
  for(let i=0;i<a.length;i+=300){if(!ok(await sb.from('products').upsert(a.slice(i,i+300),{onConflict:'sku'})))return}
- await sb.from('categories').upsert([...new Set(a.map(x=>x.cat))].map(name=>({name})));
- await load();admRefresh();toast(a.length+' produk diimpor')}
+ const cr=newCats.length?await sb.from('categories').upsert(newCats.map(name=>({name}))):null;
+ await load();admRefresh();toast(a.length+' produk diimpor'+(cr&&cr.error?' (kategori baru gagal disimpan: '+cr.error.message+')':''),{ms:4000})}
 
 /* ===== Aktivitas pengguna & Produk Populer (v2) ===== */
 /* Poin: pencarian = 1, klik/buka detail = 2. Anti-duplikat: 30 detik per produk+jenis (klien & server). */
