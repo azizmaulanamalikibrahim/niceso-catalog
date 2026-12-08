@@ -1303,6 +1303,8 @@ img.fx.ld{opacity:1}
 @keyframes skSh{from{background-position:160% 0}to{background-position:-60% 0}}
 @keyframes tabIn{from{opacity:0}to{opacity:1}}
 #v.tab-in{animation:tabIn .22s ease-out}
+@keyframes heroFade{from{opacity:0}to{opacity:1}}
+#m.sheet.hero.on>.sh-p{transform:none;transition:none;box-shadow:none;animation:heroFade .3s ease both}
 @media(prefers-reduced-motion:reduce){img.fx{transition:none}.sk{animation:none}#v.tab-in{animation:none}}
 @media(prefers-reduced-motion:reduce){.apr.out{transition:none}.t-pg b,.t-pg.ind b,.pv-in,.pv-busy,.kpi-up,.kpi-down{animation:none}}
 #t.ok{animation:tIn .3s cubic-bezier(.2,.8,.2,1)}
@@ -1940,9 +1942,26 @@ function openPhoto(src){
  if(!('ontouchstart' in window))o.addEventListener('click',closePhoto); /* laptop/browser tanpa layar sentuh */
 }
 function closePhoto(){const o=$('#phv');if(!o)return;o.classList.remove('on');setTimeout(()=>{o.remove()},220)}
-function detail(id){if(!$('#m').classList.contains('on'))noteView(id);const p=P.find(x=>x.id===id),pm=prom(p),pl=pm?promLong(p):'',hm=pm?p.normal-p.promo:0;
+/* Transisi hero: gambar kartu melayang dan membesar menjadi gambar detail produk */
+function heroFrom(){try{if(svRM())return null;const ev=window.event,el=ev&&ev.currentTarget;if(!el||el.nodeType!==1||!el.querySelector)return null;
+ const im=el.querySelector('img');if(!im||!im.complete||!im.naturalWidth)return null;const box=im.closest('.cs-im')||im,r=box.getBoundingClientRect();
+ if(r.width<24||r.height<24||r.bottom<0||r.top>innerHeight)return null;return{im,box}}catch(e){return null}}
+function heroRun(h){const m=$('#m');m.classList.add('hero');let tgt=null,done=false;
+ try{const dt=m.querySelector('.dt-img');tgt=dt&&dt.querySelector('img');if(!tgt){m.classList.remove('hero');return}
+  const r0=h.box.getBoundingClientRect(),r1=dt.getBoundingClientRect();if(r1.width<24||r1.height<24){m.classList.remove('hero');return}
+  const c0=getComputedStyle(h.box),c1=getComputedStyle(dt),p0=getComputedStyle(h.im).padding,p1=getComputedStyle(tgt).padding;
+  const c=document.createElement('img');c.src=h.im.currentSrc||h.im.src;c.alt='';
+  c.style.cssText='position:fixed;z-index:9000;margin:0;max-width:none;max-height:none;box-sizing:border-box;pointer-events:none;background:#fff;object-fit:contain';
+  const fr=(r,rad,pad)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:rad,padding:pad});
+  Object.assign(c.style,fr(r0,c0.borderRadius,p0));document.body.appendChild(c);
+  h.im.style.visibility='hidden';tgt.style.visibility='hidden';
+  const reveal=()=>{if(done)return;done=true;tgt.style.visibility='';c.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>c.remove()};
+  const fin=()=>{h.im.style.visibility='';if(tgt.complete&&tgt.naturalWidth)reveal();else{tgt.addEventListener('load',reveal,{once:true});tgt.addEventListener('error',reveal,{once:true});setTimeout(reveal,1500)}setTimeout(()=>m.classList.remove('hero'),450)};
+  const a=c.animate([fr(r0,c0.borderRadius,p0),fr(r1,c1.borderRadius,p1)],{duration:380,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});a.onfinish=fin;a.oncancel=fin
+ }catch(e){h.im.style.visibility='';if(tgt)tgt.style.visibility='';m.classList.remove('hero')}}
+function detail(id){const hs=$('#m').classList.contains('on')?null:heroFrom();if(!$('#m').classList.contains('on'))noteView(id);const p=P.find(x=>x.id===id),pm=prom(p),pl=pm?promLong(p):'',hm=pm?p.normal-p.promo:0;
  const CAL='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',TAG='<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>';
- fullSheet(`<div class=dt-bar><div class=dt-row><button type=button class=ib onclick="closeM()" aria-label="Kembali">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button><b>Detail Produk</b><button type=button class="fv dt-hr${S.fav.has(p.id)?' on':''}" aria-label="Favorit" onclick="fav('${p.id}')">${svgi(IC.fav)}</button></div></div><div class=dt-bd><div class=dt-card data-pm=${pm?1:0}><div class=dt-img>${p.url?`<img src="${p.url}" alt="" onclick="openPhoto(this.src)"><span class=zm>${svgi('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>')}</span>`:svgi(ICX.img)}${pm?`<b class=dt-pct>-${pct(p)}%</b>`:''}</div><div class=dt-body><span class=dt-cat>${esc(p.cat)}</span><h2 class=dt-nm>${esc(p.name)}</h2><div class=dt-sk><span>SKU <b>${esc(p.sku)}</b></span>${p.bc&&p.bc!==p.sku?`<span>Barcode <b>${esc(p.bc)}</b></span>`:''}</div><div class=dt-ln></div><div class=dt-pl>${pm?'Harga promo':'Harga'}</div><div class="dt-price${pm?' red':''}">${rp(cur(p))}${pm?`<s>${rp(p.normal)}</s>`:''}</div>${pm&&hm>0?`<span class=dt-save>Hemat ${rp(hm)}</span>`:''}${pm&&p.ps?`<div class=dt-info>${svgi(TAG)}<span>${esc(p.ps)}</span></div>`:''}${pl?`<div class=dt-info>${svgi(CAL)}<span>Berlaku ${pl}</span></div>`:''}</div></div></div>`)}
+ fullSheet(`<div class=dt-bar><div class=dt-row><button type=button class=ib onclick="closeM()" aria-label="Kembali">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button><b>Detail Produk</b><button type=button class="fv dt-hr${S.fav.has(p.id)?' on':''}" aria-label="Favorit" onclick="fav('${p.id}')">${svgi(IC.fav)}</button></div></div><div class=dt-bd><div class=dt-card data-pm=${pm?1:0}><div class=dt-img>${p.url?`<img src="${p.url}" alt="" onclick="openPhoto(this.src)"><span class=zm>${svgi('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>')}</span>`:svgi(ICX.img)}${pm?`<b class=dt-pct>-${pct(p)}%</b>`:''}</div><div class=dt-body><span class=dt-cat>${esc(p.cat)}</span><h2 class=dt-nm>${esc(p.name)}</h2><div class=dt-sk><span>SKU <b>${esc(p.sku)}</b></span>${p.bc&&p.bc!==p.sku?`<span>Barcode <b>${esc(p.bc)}</b></span>`:''}</div><div class=dt-ln></div><div class=dt-pl>${pm?'Harga promo':'Harga'}</div><div class="dt-price${pm?' red':''}">${rp(cur(p))}${pm?`<s>${rp(p.normal)}</s>`:''}</div>${pm&&hm>0?`<span class=dt-save>Hemat ${rp(hm)}</span>`:''}${pm&&p.ps?`<div class=dt-info>${svgi(TAG)}<span>${esc(p.ps)}</span></div>`:''}${pl?`<div class=dt-info>${svgi(CAL)}<span>Berlaku ${pl}</span></div>`:''}</div></div></div>`);if(hs)heroRun(hs)}
 /* ===== Gambar & Visual Search ===== */
 async function proc(file){const b=await createImageBitmap(file);const sc=Math.min(1,800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
