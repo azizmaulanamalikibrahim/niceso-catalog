@@ -284,15 +284,15 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 .cs-bg{position:absolute;left:5px;top:5px;background:var(--r);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px}
 /* ===== Splash screen ===== */
-#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .6s ease}
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
 /*SPNEW*/
 .sp-logo{display:flex;flex-direction:column;align-items:center;padding-bottom:7vh}
-.sp-logo img{display:block;width:min(30vw,120px);height:auto;object-fit:contain;animation:spIn 1s ease both}
+.sp-logo img{display:block;width:min(30vw,120px);height:auto;object-fit:contain;animation:spIn .55s ease both}
 .sp-txt{margin-top:22px;text-align:center}
-.sp-t{display:block;font-size:17px;font-weight:700;letter-spacing:.22em;padding-left:.22em;line-height:1.2;color:#191919;animation:spUp .8s ease 1.2s both}
-.sp-ln{display:block;width:28px;height:2px;border-radius:2px;background:#d71920;margin:12px auto 0;animation:spUp .8s ease 1.5s both}
-.sp-ft{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;animation:spUp .8s ease 2.1s both}
+.sp-t{display:block;font-size:17px;font-weight:700;letter-spacing:.22em;padding-left:.22em;line-height:1.2;color:#191919;animation:spUp .5s ease .3s both}
+.sp-ln{display:block;width:28px;height:2px;border-radius:2px;background:#d71920;margin:12px auto 0;animation:spUp .5s ease .5s both}
+.sp-ft{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;animation:spUp .5s ease .7s both}
 .sp-d{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:#6b6b6b}
 .sp-v{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.08em;color:#a0a0a0}
 @keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
@@ -1286,6 +1286,8 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 @keyframes tPg{from{width:var(--p0)}}
 .t-pg{display:block;height:3px;margin-top:8px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
 .t-pg b{display:block;height:100%;background:#fff;border-radius:2px;animation:tPg .4s ease-out}
+.t-pg.ind b{width:40%;animation:tInd 1.1s ease-in-out infinite}
+@keyframes tInd{0%{margin-left:-40%}100%{margin-left:100%}}
 @keyframes pvIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes pvBusy{50%{opacity:.3}}
 .pv-in{animation:pvIn .45s cubic-bezier(.2,.8,.2,1)}
@@ -1294,7 +1296,15 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 @keyframes kpiFlash{0%,40%{color:var(--kc)}100%{color:inherit}}
 .kpi-up{--kc:#16a34a;animation:kpiFlash 1.5s ease-out}
 .kpi-down{--kc:var(--r);animation:kpiFlash 1.5s ease-out}
-@media(prefers-reduced-motion:reduce){.apr.out{transition:none}.t-pg b,.pv-in,.pv-busy,.kpi-up,.kpi-down{animation:none}}
+/* ===== Fade-in gambar, skeleton, transisi tab ===== */
+img.fx{opacity:0;transition:opacity .28s ease}
+img.fx.ld{opacity:1}
+.sk{background-image:linear-gradient(100deg,transparent 30%,rgba(140,140,150,.2) 50%,transparent 70%);background-size:240% 100%;background-repeat:no-repeat;animation:skSh 1.3s linear infinite}
+@keyframes skSh{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes tabIn{from{opacity:0}to{opacity:1}}
+#v.tab-in{animation:tabIn .22s ease-out}
+@media(prefers-reduced-motion:reduce){img.fx{transition:none}.sk{animation:none}#v.tab-in{animation:none}}
+@media(prefers-reduced-motion:reduce){.apr.out{transition:none}.t-pg b,.t-pg.ind b,.pv-in,.pv-busy,.kpi-up,.kpi-down{animation:none}}
 #t.ok{animation:tIn .3s cubic-bezier(.2,.8,.2,1)}
 .t-ok{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:9px;border-radius:50%;background:#16a34a;vertical-align:-5px;animation:svPop .4s ease-out}
 .t-ok svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -1430,18 +1440,19 @@ select.fsel,#fsub{width:100%;margin:4px 0}
 <script src="zxing-browser.js"></script>
 <script>
 /* ===== Splash screen ===== */
-const SPLASH_MIN=4500,SPLASH_MAX=8000;
+const SPLASH_MIN=1300,SPLASH_MAX=8000;
 function hideSplash(){
  const s=document.getElementById('splash');if(!s||s.dataset.done)return;s.dataset.done='1';
- const wait=Math.max(0,SPLASH_MIN-performance.now());
- setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),700)},wait);
+ let warm=false;try{warm=sessionStorage.getItem('nsp')==='1';sessionStorage.setItem('nsp','1')}catch(e){}
+ const wait=warm?0:Math.max(0,SPLASH_MIN-performance.now());
+ setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)},wait);
 }
 setTimeout(hideSplash,SPLASH_MAX);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID'); /* dibulatkan ke rupiah terdekat (2999.997 -> Rp 3.000) */
 const toast=(m,o)=>{const t=$('#t');clearTimeout(toast.i);t.textContent='';const sp=document.createElement('span');sp.textContent=m;t.appendChild(sp);
  if(o&&(o.ok||o.del)){const i=document.createElement('i');i.className='t-ok'+(o.del?' del':'');i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(o.del?'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12':'M5 12.5l4.5 4.5L19 7.5')+'"/></svg>';t.insertBefore(i,sp)}t.classList.toggle('ok',!!(o&&(o.ok||o.del)));
- if(o&&typeof o.pg==='number'){const w=document.createElement('i'),b=document.createElement('b');w.className='t-pg';b.style.cssText='width:'+Math.round(o.pg*100)+'%;--p0:'+Math.round((toast.pg||0)*100)+'%';w.appendChild(b);t.appendChild(w);toast.pg=o.pg}else toast.pg=0;
+ if(o&&typeof o.pg==='number'){const w=document.createElement('i'),b=document.createElement('b');w.className='t-pg'+(o.pg<0?' ind':'');if(o.pg>=0)b.style.cssText='width:'+Math.round(o.pg*100)+'%;--p0:'+Math.round((toast.pg||0)*100)+'%';w.appendChild(b);t.appendChild(w);toast.pg=o.pg<0?0:o.pg}else toast.pg=0;
  const act=!!(o&&o.label);t.classList.toggle('act',act);
  if(act){const b=document.createElement('button');b.type='button';b.textContent=o.label;b.onclick=()=>{clearTimeout(toast.i);t.style.display='none';if(o.fn)o.fn()};t.appendChild(b)}
  t.style.display=act?'flex':'block';toast.i=setTimeout(()=>t.style.display='none',(o&&o.ms)||2500)};
@@ -1552,7 +1563,15 @@ const TAB_HISTORY=[];
 const SCR={};
 const setScroll=y=>{const d=document.documentElement,b=d.style.scrollBehavior;d.style.scrollBehavior='auto';window.scrollTo(0,y||0);d.style.scrollBehavior=b};
 const toTop=()=>setScroll(0);
-const go=t=>{if(!t||t===S.tab)return;if(t==='admin'){S.adm='ov';ADM_ENTER=true}if(barcodeReader)stopBarcodeScan();SCR[S.tab]=window.scrollY;TAB_HISTORY.push(S.tab);S.tab=t;render();toTop()};
+/* Fade-in + skeleton untuk gambar katalog (img[loading=lazy]); aman: gambar tidak pernah tersembunyi lebih dari 7 detik */
+(()=>{const sel='img[loading="lazy"]';
+ const prep=img=>{if(img._fx||(img.complete&&img.naturalWidth))return;img._fx=1;img.classList.add('fx');
+  const box=img.closest('.cs-im,.apr-ph');if(box)box.classList.add('sk');
+  let d=false;const done=()=>{if(d)return;d=true;img.classList.add('ld');if(box)box.classList.remove('sk')};
+  img.addEventListener('load',done,{once:true});setTimeout(done,7000)};
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches&&n.matches(sel))prep(n);else if(n.querySelectorAll)n.querySelectorAll(sel).forEach(prep)}}).observe(document.documentElement,{childList:true,subtree:true})})();
+const tabFx=()=>{const v=$('#v');if(!v)return;v.classList.remove('tab-in');void v.offsetWidth;v.classList.add('tab-in')};
+const go=t=>{if(!t||t===S.tab)return;if(t==='admin'){S.adm='ov';ADM_ENTER=true}if(barcodeReader)stopBarcodeScan();SCR[S.tab]=window.scrollY;TAB_HISTORY.push(S.tab);S.tab=t;render();if(t!=='admin')tabFx();toTop()};
 /* Tombol tab bawah: Beranda selalu kembali ke tampilan awal (reset pencarian/filter, scroll ke atas) */
 function navTap(t){
  if(t==='fav'){ /* Favorit: selalu tampil ulang dengan animasi dan kembali ke atas (juga saat sudah di tab Favorit) */
@@ -1577,7 +1596,7 @@ function handleAppBack(App){
   const previous=TAB_HISTORY.pop();
   SCR[S.tab]=window.scrollY;
   S.tab=previous||'home';
-  render();setScroll(SCR[S.tab]);
+  render();if(S.tab!=='admin')tabFx();setScroll(SCR[S.tab]);
   return;
  }
  uiConfirm('Keluar dari aplikasi?','NICESO CATALOG akan ditutup.','Keluar',false,'Tetap di sini','out').then(y=>{if(y)App.exitApp().catch(e=>console.error('Gagal keluar dari aplikasi:',e))});
@@ -2147,7 +2166,7 @@ const catNorm=c=>{const t=String(c||'').trim().replace(/\s+/g,' '),l=t.toLowerCa
 async function impX(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(typeof XLSX==='undefined')return toast('Library Excel belum termuat');
  const ex=new Map(P.map(p=>[p.sku.toLowerCase(),p.sku])),seenC=new Map();let a=[],skip=0,bp=0,dup=0;
  try{
-  toast('Membaca file...');
+  toast('Membaca file...',{pg:-1,ms:30000});
   const wb=XLSX.read(await f.arrayBuffer()),sh=wb.Sheets[wb.SheetNames[0]];if(!sh)throw new Error('lembar kerja kosong');
   const rows=XLSX.utils.sheet_to_json(sh,{header:1});if(rows.length<2)throw new Error('tidak ada baris data');
   const num=parseHarga,m=new Map(),cn=c=>{const t=catNorm(c||'Umum')||'Umum',l=t.toLowerCase();if(!seenC.has(l))seenC.set(l,t);return seenC.get(l)};
@@ -2165,11 +2184,13 @@ async function impX(e){const f=e.target.files[0];e.target.value='';if(!f)return;
  if(skip)L.push(skip+' baris dilewati (harga normal kosong/tidak valid).');
  if(bp)L.push(bp+' harga promo diabaikan (tidak lebih murah dari harga normal).');
  if(dup)L.push(dup+' SKU ganda di file, dipakai baris terakhir.');
+ $('#t').style.display='none';
  if(!await uiConfirm('Impor '+a.length+' produk?',L.join('\n'),'Impor sekarang',false,'Batal',(skip||bp||dup)?'warn':'info'))return toast('Impor dibatalkan');
- toast('Mengimpor '+a.length+' produk...',{ms:60000});
- for(let i=0;i<a.length;i+=300){if(!ok(await sb.from('products').upsert(a.slice(i,i+300),{onConflict:'sku'})))return}
+ for(let i=0;i<a.length;i+=300){toast('Mengimpor '+Math.min(i+300,a.length)+' / '+a.length+' produk...',{pg:i/a.length,ms:60000});if(!ok(await sb.from('products').upsert(a.slice(i,i+300),{onConflict:'sku'})))return}
+ toast('Menyimpan kategori...',{pg:.96,ms:60000});
  const cr=newCats.length?await sb.from('categories').upsert(newCats.map(name=>({name}))):null;
- await load();admRefresh();toast(a.length+' produk diimpor'+(cr&&cr.error?' (kategori baru gagal disimpan: '+cr.error.message+')':''),{ms:4000,ok:!(cr&&cr.error)})}
+ await load();admRefresh();
+ {const keys=new Set(a.map(x=>x.sku.toLowerCase()));P.filter(p=>keys.has(p.sku.toLowerCase())).slice(0,60).forEach(p=>savedFx(p.id,false,true))}toast(a.length+' produk diimpor'+(cr&&cr.error?' (kategori baru gagal disimpan: '+cr.error.message+')':''),{ms:4000,ok:!(cr&&cr.error)})}
 
 /* ===== Aktivitas pengguna & Produk Populer (v2) ===== */
 /* Poin: pencarian = 1, klik/buka detail = 2. Anti-duplikat: 30 detik per produk+jenis (klien & server). */
