@@ -619,7 +619,7 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .st-btn:active{opacity:.8}
 .st-btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .st-chips{padding:2px 0 6px}
-.st-chips+.nf-gh{margin-top:12px}
+#stBody>.nf-gh:first-child{margin-top:12px}
 .st-hint{display:block;margin-top:5px;color:var(--mut);font-size:12px;line-height:1.5}
 .st-lnk{color:var(--r);font-size:12px;font-weight:600;text-decoration:none}
 .ann-bn{position:fixed;z-index:90;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:hidden;cursor:pointer;transform-origin:50% 0;transform:translateY(-140%);opacity:0}
@@ -1350,7 +1350,7 @@ img.fx.ld{opacity:1}
 @keyframes chipOn{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
 #psf .chip{transition:background-color .22s var(--ease),color .22s var(--ease),box-shadow .22s var(--ease),transform .15s}
 #psf .chip:active{transform:scale(.95)}
-#psf .chip.pop{animation:chipOn .34s var(--ease)}
+#psf .chip.pop,.st-chips .chip.pop{animation:chipOn .34s var(--ease)}
 @media(prefers-reduced-motion:reduce){
 #psf .chip.pop{animation:none}
 }
@@ -2949,20 +2949,42 @@ async function loadStores(){
 function storeRow(s){
  const u=esc(storeMapUrl(s)),i=esc(s.id);
  return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><span class=nf-ic>${svgi(STORE_IC.pin)}</span><div class=st-main><b>${esc(s.name)}</b><p>${esc(s.address)}</p><div class=st-act><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="event.stopPropagation();storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>${svgi(PM_IC.arrow)}</div>`}
-function storeRegion(r){STORE_REG=r||'all';renderStores()}
+function storeView(){
+ const regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
+ if(STORE_REG!=='all'&&!regs.includes(STORE_REG))STORE_REG='all';
+ const list=STORE_REG==='all'?STORES:STORES.filter(x=>storeReg(x)===STORE_REG);
+ const sub=list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
+ const body=STORE_REG==='all'&&hasReg
+  ?regs.map(r=>{const g=STORES.filter(x=>storeReg(x)===r);return `<div class=nf-gh>${esc(r)} · ${g.length}</div><div class=nf-card>${g.map(storeRow).join('')}</div>`}).join('')
+  :`<div class=nf-card>${list.map(storeRow).join('')}</div>`;
+ return{regs,hasReg,sub,body};
+}
+function storeRise(box){
+ [...box.querySelectorAll('.nf-gh,.st-row')].forEach((c,i)=>{c.classList.add('rise');c.style.setProperty('--i',Math.min(i,11));c.addEventListener('animationend',()=>c.classList.remove('rise'),{once:true})});
+}
+/* Ganti wilayah: chip & isi daftar diperbarui di tempat (tanpa render ulang halaman), kartu muncul bertahap seperti Promo */
+function storeRegion(r){
+ r=r||'all';
+ const box=$('#stChips'),body=$('#stBody');
+ if(!box||!body||!STORES){STORE_REG=r;renderStores();return}
+ if(r===STORE_REG)return;
+ STORE_REG=r;
+ const v=storeView();
+ let on=null;
+ box.querySelectorAll('.chip').forEach(c=>{const a=c.dataset.r===STORE_REG;c.classList.toggle('on',a);if(a)on=c});
+ if(on){on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');pmCenter(box,on,true)}
+ const sub=$('#stSub');if(sub)sub.textContent=v.sub;
+ body.innerHTML=v.body;storeRise(body);
+}
 function renderStores(){
  const el=$('#stList');if(!el)return;
  const sub=$('#stSub');
  if(!STORES.length){if(sub)sub.textContent='';el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
- const regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
- if(STORE_REG!=='all'&&!regs.includes(STORE_REG))STORE_REG='all';
- const list=STORE_REG==='all'?STORES:STORES.filter(x=>storeReg(x)===STORE_REG);
- if(sub)sub.textContent=list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
- const chips=hasReg?`<div class="chips st-chips"><button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua</button>${regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}</button>`).join('')}</div>`:'';
- const body=STORE_REG==='all'&&hasReg
-  ?regs.map(r=>{const g=STORES.filter(x=>storeReg(x)===r);return `<div class=nf-gh>${esc(r)} · ${g.length}</div><div class=nf-card>${g.map(storeRow).join('')}</div>`}).join('')
-  :`<div class=nf-card>${list.map(storeRow).join('')}</div>`;
- el.innerHTML=chips+body;
+ const v=storeView();
+ if(sub)sub.textContent=v.sub;
+ const chips=v.hasReg?`<div id=stChips class="chips st-chips"><button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua</button>${v.regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}</button>`).join('')}</div>`:'';
+ el.innerHTML=chips+`<div id=stBody>${v.body}</div>`;
+ const on=el.querySelector('.chip.on');if(on&&STORE_REG!=='all')pmCenter($('#stChips'),on,false);
 }
 function storeDetail(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
