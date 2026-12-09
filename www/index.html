@@ -597,17 +597,29 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .nf-sub{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .st-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-top:1px solid var(--bd)}
 .st-row:first-child{border-top:0}
+.st-row{cursor:pointer;transition:background .15s}
+.st-row:active{background:var(--soft)}
+.st-row>svg{width:16px;height:16px;flex:none;align-self:center;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st-hero{text-align:center;padding:12px 0 4px}
+.st-hero .nf-ic{margin:0 auto}
+.st-hero h2{margin:14px 0 0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.st-box{margin-top:18px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--bd)}
+.st-box small{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.st-box p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere;white-space:pre-line}
+.st-dact{display:grid;gap:10px;margin-top:16px}
+.st-dact .st-btn{justify-content:center;padding:13px 16px;font-size:14px;border-radius:14px}
 .st-row .nf-ic{width:40px;height:40px;border-radius:50%}
 .st-row .nf-ic svg{width:19px;height:19px}
 .st-main{flex:1;min-width:0}
 .st-main b{display:block;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.st-main p{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;white-space:pre-line}
-.st-main p a{color:inherit;text-decoration:none}
+.st-main p{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .st-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
 .st-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.2}
 .st-btn.p{background:var(--r);border-color:var(--r);color:#fff}
 .st-btn:active{opacity:.8}
 .st-btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-chips{padding:2px 0 6px}
+.st-chips+.nf-gh{margin-top:12px}
 .st-hint{display:block;margin-top:5px;color:var(--mut);font-size:12px;line-height:1.5}
 .st-lnk{color:var(--r);font-size:12px;font-weight:600;text-decoration:none}
 .ann-bn{position:fixed;z-index:90;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:hidden;cursor:pointer;transform-origin:50% 0;transform:translateY(-140%);opacity:0}
@@ -2901,7 +2913,10 @@ async function annDelete(id){
 }
 
 /* ===== Toko Offline: daftar toko + alamat Google Maps (dikelola admin) ===== */
-let STORES=null,STR_EDIT_ID=null,STR_ADM=[];
+let STORES=null,STR_EDIT_ID=null,STR_ADM=[],STORE_REG='all';
+const REG_NONE='Lainnya';
+const storeReg=s=>String(s.region||'').trim()||REG_NONE;
+const regList=a=>{const m=new Set(a.map(storeReg));return[...m].sort((x,y)=>x===REG_NONE?1:y===REG_NONE?-1:x.localeCompare(y,'id'))};
 const STORE_IC={
  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
@@ -2914,7 +2929,9 @@ function gmUrl(u){
 }
 function storeMapUrl(s){return gmUrl(s.maps_url)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(((s.name||'')+' '+(s.address||'')).trim())}
 async function fetchStores(){
- const r=await sb.from('stores').select('id,name,address,maps_url,created_at').eq('is_active',true).order('created_at',{ascending:true});
+ const q=c=>sb.from('stores').select(c).eq('is_active',true).order('created_at',{ascending:true});
+ let r=await q('id,name,address,maps_url,region,created_at');
+ if(r.error&&/region/i.test(r.error.message||''))r=await q('id,name,address,maps_url,created_at'); /* kolom wilayah belum ada: tetap tampil tanpa wilayah */
  if(r.error)throw r.error;STORES=r.data||[];return STORES;
 }
 function storesSheet(){
@@ -2929,12 +2946,28 @@ async function loadStores(){
  try{await fetchStores();if(el.isConnected)renderStores()}
  catch(e){if(el.isConnected&&!STORES)el.innerHTML=`<div class=empty>Tidak dapat memuat daftar toko.<br><small>${esc(e.message||e)}</small><br><button type=button class="btn o" style="margin-top:12px" onclick="loadStores()">Coba lagi</button></div>`}
 }
+function storeRow(s){
+ const u=esc(storeMapUrl(s)),i=esc(s.id);
+ return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><span class=nf-ic>${svgi(STORE_IC.pin)}</span><div class=st-main><b>${esc(s.name)}</b><p>${esc(s.address)}</p><div class=st-act><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="event.stopPropagation();storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>${svgi(PM_IC.arrow)}</div>`}
+function storeRegion(r){STORE_REG=r||'all';renderStores()}
 function renderStores(){
  const el=$('#stList');if(!el)return;
- const sub=$('#stSub');if(sub)sub.textContent=STORES.length?STORES.length+' toko':'';
- if(!STORES.length){el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
- el.innerHTML=`<div class=nf-card>${STORES.map(s=>{const u=esc(storeMapUrl(s));
-  return `<div class=st-row><span class=nf-ic>${svgi(STORE_IC.pin)}</span><div class=st-main><b>${esc(s.name)}</b><p><a href="${u}" target=_blank rel="noopener noreferrer">${esc(s.address)}</a></p><div class=st-act><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${esc(s.id)}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div></div>`}).join('')}</div>`;
+ const sub=$('#stSub');
+ if(!STORES.length){if(sub)sub.textContent='';el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
+ const regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
+ if(STORE_REG!=='all'&&!regs.includes(STORE_REG))STORE_REG='all';
+ const list=STORE_REG==='all'?STORES:STORES.filter(x=>storeReg(x)===STORE_REG);
+ if(sub)sub.textContent=list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
+ const chips=hasReg?`<div class="chips st-chips"><button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua</button>${regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}</button>`).join('')}</div>`:'';
+ const body=STORE_REG==='all'&&hasReg
+  ?regs.map(r=>{const g=STORES.filter(x=>storeReg(x)===r);return `<div class=nf-gh>${esc(r)} · ${g.length}</div><div class=nf-card>${g.map(storeRow).join('')}</div>`}).join('')
+  :`<div class=nf-card>${list.map(storeRow).join('')}</div>`;
+ el.innerHTML=chips+body;
+}
+function storeDetail(id){
+ const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
+ M_BACK=storesSheet;const u=esc(storeMapUrl(s)),i=esc(s.id);
+ fullSheet(fpBar('storesSheet()','Detail Toko')+`<div class=fp-bd style="padding-bottom:28px"><div class=st-hero><span class="nf-ic big">${svgi(STORE_IC.pin)}</span><h2>${esc(s.name)}</h2>${String(s.region||'').trim()?`<span class=nf-tag style="display:inline-block;margin-top:8px">${esc(String(s.region).trim())}</span>`:''}</div><div class=st-box><small>Alamat</small><p>${esc(s.address)}</p></div><div class=st-dact><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>`);
 }
 async function storeCopy(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
@@ -2950,20 +2983,20 @@ async function admStr(el){
  if(S.adm!=='str')return;
  if(error){el.innerHTML=apn('Toko Offline','Fitur ini membutuhkan migration_toko.sql.',`<div class=adm-warn>Jalankan file <b>migration_toko.sql</b> di Supabase SQL Editor, lalu muat ulang aplikasi.<br><small>${esc(error.message||error)}</small></div>`);return}
  STR_ADM=data||[];
- el.innerHTML=`${apn('Kelola toko offline','Tambahkan nama toko dan alamat Google Maps. Daftar ini tampil pada menu Toko Offline di sidebar pengguna.',`<button type=button class=btn onclick="strEditor()">${ic('plus')} Tambah Toko</button>`)}<div style="margin-top:16px"></div>${apn('Daftar toko',`${STR_ADM.length} toko tersimpan. Toko nonaktif tidak ditampilkan kepada pengguna.`,`<div class=admin-list style="border:0;padding:0">${STR_ADM.map(a=>`<div class=li style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(a.name)}</b><span class="ann-status ${a.is_active?'active':'inactive'}">${a.is_active?'AKTIF':'NONAKTIF'}</span></div><small style="white-space:pre-line">${esc(a.address)}</small><br><a class=st-lnk href="${esc(storeMapUrl(a))}" target=_blank rel="noopener noreferrer">Lihat di Google Maps</a></div><div class=admin-actions><button type=button class="btn o" onclick="strEditor('${esc(a.id)}')">Edit</button><button type=button class="btn o" onclick="strToggle('${esc(a.id)}',${a.is_active?'false':'true'})">${a.is_active?'Sembunyikan':'Aktifkan'}</button><button type=button class="btn o" onclick="strDelete('${esc(a.id)}')">Hapus</button></div></div>`).join('')||'<div class=empty>Belum ada toko</div>'}</div>`)}`;
+ el.innerHTML=`${apn('Kelola toko offline','Tambahkan nama toko dan alamat Google Maps. Daftar ini tampil pada menu Toko Offline di sidebar pengguna.',`<button type=button class=btn onclick="strEditor()">${ic('plus')} Tambah Toko</button>`)}<div style="margin-top:16px"></div>${apn('Daftar toko',`${STR_ADM.length} toko tersimpan. Toko nonaktif tidak ditampilkan kepada pengguna.`,`<div class=admin-list style="border:0;padding:0">${STR_ADM.map(a=>`<div class=li style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(a.name)}</b><span class="nf-type info">${esc(storeReg(a).toUpperCase())}</span><span class="ann-status ${a.is_active?'active':'inactive'}">${a.is_active?'AKTIF':'NONAKTIF'}</span></div><small style="white-space:pre-line">${esc(a.address)}</small><br><a class=st-lnk href="${esc(storeMapUrl(a))}" target=_blank rel="noopener noreferrer">Lihat di Google Maps</a></div><div class=admin-actions><button type=button class="btn o" onclick="strEditor('${esc(a.id)}')">Edit</button><button type=button class="btn o" onclick="strToggle('${esc(a.id)}',${a.is_active?'false':'true'})">${a.is_active?'Sembunyikan':'Aktifkan'}</button><button type=button class="btn o" onclick="strDelete('${esc(a.id)}')">Hapus</button></div></div>`).join('')||'<div class=empty>Belum ada toko</div>'}</div>`)}`;
 }
 function strEditor(id){
  STR_EDIT_ID=id||null;const a=id?STR_ADM.find(x=>String(x.id)===String(id)):null;
- sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strMap>Link Google Maps</label><input id=strMap type=text inputmode=url maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
+ sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strReg>Wilayah / Regional</label><input id=strReg type=text list=strRegList maxlength=60 autocomplete=off placeholder="Contoh: Jawa Barat" value="${a?esc(a.region||''):''}"><datalist id=strRegList>${regList(STR_ADM.filter(x=>String(x.region||'').trim())).filter(r=>r!==REG_NONE).map(r=>`<option value="${esc(r)}">`).join('')}</datalist><small class=st-hint>Toko dengan wilayah yang sama dikelompokkan bersama. Pilih dari saran agar penulisan seragam, atau ketik wilayah baru.</small></div><div><label for=strMap>Link Google Maps</label><input id=strMap type=text inputmode=url maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
 }
 async function strSave(){
- const name=$('#strName')?.value.trim(),address=$('#strAddr')?.value.trim(),raw=$('#strMap')?.value.trim()||'',is_active=!!$('#strActive')?.checked,b=$('#strSaveBtn');
+ const name=$('#strName')?.value.trim(),address=$('#strAddr')?.value.trim(),raw=$('#strMap')?.value.trim()||'',region=($('#strReg')?.value||'').trim().replace(/\s+/g,' ')||null,is_active=!!$('#strActive')?.checked,b=$('#strSaveBtn');
  if(!name||!address)return toast('Nama toko dan alamat wajib diisi');
  let maps_url=null;if(raw){maps_url=gmUrl(raw);if(!maps_url)return toast('Link harus berupa tautan Google Maps (https://...)')}
  if(b){if(b.disabled)return;b.disabled=true;b.textContent='Menyimpan...'}
- const payload={name,address,maps_url,is_active,updated_at:new Date().toISOString()};
+ const payload={name,address,maps_url,region,is_active,updated_at:new Date().toISOString()};
  const {error}=STR_EDIT_ID?await sb.from('stores').update(payload).eq('id',STR_EDIT_ID):await sb.from('stores').insert(payload);
- if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast('Gagal menyimpan: '+error.message)}
+ if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast(/region/i.test(error.message||'')?'Kolom wilayah belum ada. Jalankan migration_toko.sql terbaru di Supabase.':'Gagal menyimpan: '+error.message)}
  STORES=null;closeM();toast('Toko berhasil disimpan');await admStr($('#admBody'));
 }
 async function strToggle(id,on){
