@@ -4,12 +4,13 @@ import re
 
 manifest = pathlib.Path('android/app/src/main/AndroidManifest.xml')
 text = manifest.read_text()
-if 'permission.CAMERA' not in text:
-    text = text.replace(
-        '</manifest>',
-        '    <uses-permission android:name="android.permission.CAMERA" />\\n</manifest>'
-    )
-    manifest.write_text(text)
+for perm in ('CAMERA', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'):
+    if 'permission.' + perm not in text:
+        text = text.replace(
+            '</manifest>',
+            '    <uses-permission android:name="android.permission.' + perm + '" />\n</manifest>'
+        )
+manifest.write_text(text)
 print('manifest OK')
 
 # Use the GitHub Actions run number so each generated APK can update an
