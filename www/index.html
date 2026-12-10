@@ -595,33 +595,74 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .nf-ic.big{width:56px;height:56px;border-radius:17px}
 .nf-ic.big svg{width:28px;height:28px}
 .nf-sub{display:block;color:var(--mut);font-size:12px;margin-top:2px}
-.st-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-top:1px solid var(--bd)}
+/* ===== Toko Offline (pengguna & admin) ===== */
+.st-tools{max-width:640px;margin:8px auto 0}
+.st-sr{height:44px;border-radius:14px}
+.st-x{flex:none;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--bd);color:var(--mut);cursor:pointer;padding:0;animation:chipOn .25s var(--ease)}
+.st-x[hidden]{display:none}
+.st-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.st-chips{padding:10px 0 2px}
+.st-chips[hidden]{display:none}
+.st-chips .chip em{font-style:normal;margin-left:6px;font-size:11px;font-weight:700;opacity:.55}
+.st-chips .chip.on em{opacity:.85}
+#stBody.st-fade{animation:tabIn .22s ease}
+#stBd .nf-gh{margin:20px 2px 8px}
+#stBody>.nf-gh:first-child{margin-top:6px}
+.st-row{display:flex;align-items:center;gap:12px;padding:15px 16px;border-top:1px solid var(--bd);cursor:pointer;transition:background .15s,transform .18s var(--ease)}
 .st-row:first-child{border-top:0}
-.st-row{cursor:pointer;transition:background .15s}
-.st-row:active{background:var(--soft)}
-.st-row>svg{width:16px;height:16px;flex:none;align-self:center;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.st-hero{text-align:center;padding:12px 0 4px}
-.st-hero .nf-ic{margin:0 auto}
-.st-hero h2{margin:14px 0 0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
-.st-box{margin-top:18px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--bd)}
-.st-box small{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.st-box p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere;white-space:pre-line}
-.st-dact{display:grid;gap:10px;margin-top:16px}
-.st-dact .st-btn{justify-content:center;padding:13px 16px;font-size:14px;border-radius:14px}
-.st-row .nf-ic{width:40px;height:40px;border-radius:50%}
-.st-row .nf-ic svg{width:19px;height:19px}
+.st-row:active{background:var(--soft);transform:scale(.985)}
+.st-row:focus-visible{outline:2px solid var(--r);outline-offset:-2px}
+.st-row>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
+.st-row:active>svg{transform:translateX(3px)}
 .st-main{flex:1;min-width:0}
-.st-main b{display:block;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.st-main p{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.st-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
-.st-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.2}
+.st-main b{display:block;font-size:14.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.st-main p{margin:3px 0 0;font-size:13px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:9px}
+.st-rg{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--bd);color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-map{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--r);text-decoration:none;padding:2px 0}
+.st-map svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-map:active{opacity:.65}
+.st-hl{background:rgba(215,25,32,.14);color:inherit;border-radius:3px;padding:0 1px}
+.st-dt{padding-top:22px}
+.st-rgl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--r)}
+.st-nm{margin:8px 0 0;font-size:22px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+.st-box{display:flex;gap:12px;margin-top:22px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--bd)}
+.st-bi{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--mut)}
+.st-bi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.st-box>div{min-width:0}
+.st-box small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.st-box p{margin:5px 0 0;font-size:14.5px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
+.st-dact{display:grid;gap:10px;margin-top:16px}
+.st-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.2;transition:transform .15s var(--ease),opacity .15s}
 .st-btn.p{background:var(--r);border-color:var(--r);color:#fff}
-.st-btn:active{opacity:.8}
-.st-btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.st-chips{padding:2px 0 6px}
-#stBody>.nf-gh:first-child{margin-top:12px}
+.st-btn:active{transform:scale(.97);opacity:.9}
+.st-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .st-hint{display:block;margin-top:5px;color:var(--mut);font-size:12px;line-height:1.5}
 .st-lnk{color:var(--r);font-size:12px;font-weight:600;text-decoration:none}
+.sa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sa-st{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--bd)}
+.sa-st small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.sa-st b{display:block;margin-top:3px;font-size:20px;font-weight:800;line-height:1.1}
+#strList.st-fade{animation:tabIn .2s ease}
+.sa-row{padding:14px 0;border-bottom:1px solid var(--bd)}
+.sa-row:last-child{border-bottom:0}
+.sa-h{display:flex;align-items:flex-start;gap:12px}
+.sa-h b{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.sa-ad{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sa-f{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sa-ac{margin-left:auto;display:flex;gap:6px}
+.sa-ib{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;padding:0;text-decoration:none;transition:transform .15s var(--ease)}
+.sa-ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sa-ib.d{color:var(--r)}
+.sa-ib:active{transform:scale(.9)}
+.sa-sw{flex:none;position:relative;width:42px;height:24px;border-radius:999px;border:0;padding:0;background:var(--bd);cursor:pointer;transition:background .2s}
+.sa-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
+.sa-sw[aria-checked=true]{background:var(--ok)}
+.sa-sw[aria-checked=true]::after{transform:translateX(18px)}
+.sa-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sa-pick .chip{padding:6px 12px;font-size:12.5px}
+@media(max-width:520px){.sa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.st-row,.st-btn,.sa-ib,.sa-sw::after,.st-x{transition:none;animation:none}#stBody.st-fade,#strList.st-fade{animation:none}}
 .ann-bn{position:fixed;z-index:90;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:hidden;cursor:pointer;transform-origin:50% 0;transform:translateY(-140%);opacity:0}
 .ann-bn.on{animation:annDrop .75s cubic-bezier(.2,.8,.2,1) forwards}
 .ann-bn.rest{animation:none;transform:translateY(0);opacity:1}
@@ -2913,15 +2954,20 @@ async function annDelete(id){
 }
 
 /* ===== Toko Offline: daftar toko + alamat Google Maps (dikelola admin) ===== */
-let STORES=null,STR_EDIT_ID=null,STR_ADM=[],STORE_REG='all';
+let STORES=null,STR_EDIT_ID=null,STR_ADM=[],STORE_REG='all',STORE_Q='',STR_F={q:'',r:'',s:''},STR_PN=15;
 const REG_NONE='Lainnya';
 const storeReg=s=>String(s.region||'').trim()||REG_NONE;
 const regList=a=>{const m=new Set(a.map(storeReg));return[...m].sort((x,y)=>x===REG_NONE?1:y===REG_NONE?-1:x.localeCompare(y,'id'))};
 const STORE_IC={
  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
- copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ edit:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 7l3 3"/>',
+ del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>'
 };
+const stNorm=v=>String(v||'').trim().toLowerCase();
+const stHl=(t,q)=>{t=String(t||'');if(!q)return esc(t);const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark class=st-hl>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
 /* Hanya tautan https milik Google (maps / goo.gl / g.page) yang dipakai; selain itu dicari otomatis dari alamat */
 function gmUrl(u){
  try{const x=new URL(String(u||'').trim());if(x.protocol==='https:'&&/(^|\.)(google\.[a-z.]+|goo\.gl|g\.page)$/i.test(x.hostname))return x.href}catch(e){}
@@ -2934,9 +2980,11 @@ async function fetchStores(){
  if(r.error&&/region/i.test(r.error.message||''))r=await q('id,name,address,maps_url,created_at'); /* kolom wilayah belum ada: tetap tampil tanpa wilayah */
  if(r.error)throw r.error;STORES=r.data||[];return STORES;
 }
-function storesSheet(){
+function storesSheet(keep){
  M_BACK=null;
- fullSheet(fpBar('closeM()','Toko Offline','<small id=stSub class=nf-sub></small>')+`<div class=fp-bd style="padding-bottom:28px"><div id=stList></div></div>`);
+ if(!keep){STORE_REG='all';STORE_Q=''}
+ const extra=`<div class=st-tools><label class="ct-sr st-sr"><span class=ct-si>${svgi(ICX.search)}</span><input id=stQ type=search inputmode=search enterkeyhint=search placeholder="Cari nama toko, alamat, atau wilayah" autocomplete=off value="${esc(STORE_Q)}" oninput="storeSearch(this.value)"><button type=button id=stX class=st-x aria-label="Hapus pencarian" onclick="storeSearch('',true)"${STORE_Q?'':' hidden'}>${svgi(STORE_IC.x)}</button></label><div id=stChips class="chips st-chips" hidden></div></div>`;
+ fullSheet(fpBar('closeM()','Toko Offline','<small id=stSub class=nf-sub></small>','',extra)+`<div class=fp-bd id=stBd style="padding-bottom:28px"><div id=stList></div></div>`);
  if(STORES)renderStores();
  loadStores();
 }
@@ -2946,23 +2994,41 @@ async function loadStores(){
  try{await fetchStores();if(el.isConnected)renderStores()}
  catch(e){if(el.isConnected&&!STORES)el.innerHTML=`<div class=empty>Tidak dapat memuat daftar toko.<br><small>${esc(e.message||e)}</small><br><button type=button class="btn o" style="margin-top:12px" onclick="loadStores()">Coba lagi</button></div>`}
 }
-function storeRow(s){
- const u=esc(storeMapUrl(s)),i=esc(s.id);
- return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><span class=nf-ic>${svgi(STORE_IC.pin)}</span><div class=st-main><b>${esc(s.name)}</b><p>${esc(s.address)}</p><div class=st-act><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="event.stopPropagation();storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>${svgi(PM_IC.arrow)}</div>`}
+function storeRow(s,q,showRg){
+ const u=esc(storeMapUrl(s)),i=esc(s.id),rg=String(s.region||'').trim();
+ return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><div class=st-main><b>${stHl(s.name,q)}</b><p>${stHl(s.address,q)}</p><div class=st-meta>${showRg&&rg?`<span class=st-rg>${stHl(rg,q)}</span>`:''}<a class=st-map href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a></div></div>${svgi(PM_IC.arrow)}</div>`;
+}
 function storeView(){
- const regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
+ const q=stNorm(STORE_Q),regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
  if(STORE_REG!=='all'&&!regs.includes(STORE_REG))STORE_REG='all';
- const list=STORE_REG==='all'?STORES:STORES.filter(x=>storeReg(x)===STORE_REG);
- const sub=list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
- const body=STORE_REG==='all'&&hasReg
-  ?regs.map(r=>{const g=STORES.filter(x=>storeReg(x)===r);return `<div class=nf-gh>${esc(r)} · ${g.length}</div><div class=nf-card>${g.map(storeRow).join('')}</div>`}).join('')
-  :`<div class=nf-card>${list.map(storeRow).join('')}</div>`;
+ let list=STORES;
+ if(STORE_REG!=='all')list=list.filter(x=>storeReg(x)===STORE_REG);
+ if(q)list=list.filter(x=>stNorm(x.name+' '+x.address+' '+(x.region||'')).includes(q));
+ const flat=!!q||!hasReg||STORE_REG!=='all';
+ const sub=q?list.length+' hasil':list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
+ let body;
+ if(!list.length)body=`<div class=nf-empty><span class=nf-eb>${svgi(ICX.search)}</span><b>Toko tidak ditemukan</b><p>Coba kata kunci lain${STORE_REG!=='all'?' atau pilih wilayah lain':''}.</p><button type=button class="btn o" style="margin-top:16px" onclick="storeReset()">Reset pencarian</button></div>`;
+ else if(flat)body=`<div class=nf-card>${list.map(x=>storeRow(x,q,hasReg&&STORE_REG==='all')).join('')}</div>`;
+ else body=regs.map(r=>{const g=list.filter(x=>storeReg(x)===r);return g.length?`<div class=nf-gh>${esc(r)} · ${g.length}</div><div class=nf-card>${g.map(x=>storeRow(x,'',false)).join('')}</div>`:''}).join('');
  return{regs,hasReg,sub,body};
 }
 function storeRise(box){
- [...box.querySelectorAll('.nf-gh,.st-row')].forEach((c,i)=>{c.classList.add('rise');c.style.setProperty('--i',Math.min(i,11));c.addEventListener('animationend',()=>c.classList.remove('rise'),{once:true})});
+ [...box.querySelectorAll('.nf-gh,.st-row,.nf-empty')].forEach((c,i)=>{c.classList.add('rise');c.style.setProperty('--i',Math.min(i,11));c.addEventListener('animationend',()=>c.classList.remove('rise'),{once:true})});
 }
-/* Ganti wilayah: chip & isi daftar diperbarui di tempat (tanpa render ulang halaman), kartu muncul bertahap seperti Promo */
+/* Pencarian: isi daftar diganti di tempat (input tetap fokus), tanpa render ulang halaman */
+function storeSearch(v,focus){
+ STORE_Q=v||'';
+ const inp=$('#stQ'),x=$('#stX');
+ if(inp&&inp.value!==STORE_Q)inp.value=STORE_Q;
+ if(x)x.hidden=!STORE_Q;
+ if(focus&&inp)inp.focus();
+ if(!STORES)return;
+ const body=$('#stBody');if(!body){renderStores();return}
+ const v2=storeView(),sub=$('#stSub');if(sub)sub.textContent=v2.sub;
+ body.innerHTML=v2.body;body.classList.remove('st-fade');void body.offsetWidth;body.classList.add('st-fade');
+}
+function storeReset(){STORE_Q='';STORE_REG='all';const i=$('#stQ');if(i)i.value='';const x=$('#stX');if(x)x.hidden=true;renderStores();const b=$('#stBody');if(b)storeRise(b)}
+/* Ganti wilayah: chip aktif berpindah di tempat, kartu muncul bertahap seperti Promo */
 function storeRegion(r){
  r=r||'all';
  const box=$('#stChips'),body=$('#stBody');
@@ -2974,22 +3040,23 @@ function storeRegion(r){
  box.querySelectorAll('.chip').forEach(c=>{const a=c.dataset.r===STORE_REG;c.classList.toggle('on',a);if(a)on=c});
  if(on){on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');pmCenter(box,on,true)}
  const sub=$('#stSub');if(sub)sub.textContent=v.sub;
- body.innerHTML=v.body;storeRise(body);
+ body.classList.remove('st-fade');body.innerHTML=v.body;storeRise(body);
 }
 function renderStores(){
- const el=$('#stList');if(!el)return;
+ const el=$('#stList'),ch=$('#stChips');if(!el)return;
  const sub=$('#stSub');
- if(!STORES.length){if(sub)sub.textContent='';el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
+ if(!STORES.length){if(sub)sub.textContent='';if(ch)ch.hidden=true;el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
  const v=storeView();
  if(sub)sub.textContent=v.sub;
- const chips=v.hasReg?`<div id=stChips class="chips st-chips"><button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua</button>${v.regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}</button>`).join('')}</div>`:'';
- el.innerHTML=chips+`<div id=stBody>${v.body}</div>`;
- const on=el.querySelector('.chip.on');if(on&&STORE_REG!=='all')pmCenter($('#stChips'),on,false);
+ if(ch){ch.hidden=!v.hasReg;ch.innerHTML=v.hasReg?`<button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua<em>${STORES.length}</em></button>`+v.regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}<em>${STORES.filter(x=>storeReg(x)===r).length}</em></button>`).join(''):''}
+ el.innerHTML=`<div id=stBody>${v.body}</div>`;
+ const on=ch&&ch.querySelector('.chip.on');if(on&&STORE_REG!=='all')pmCenter(ch,on,false);
 }
 function storeDetail(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
- M_BACK=storesSheet;const u=esc(storeMapUrl(s)),i=esc(s.id);
- fullSheet(fpBar('storesSheet()','Detail Toko')+`<div class=fp-bd style="padding-bottom:28px"><div class=st-hero><span class="nf-ic big">${svgi(STORE_IC.pin)}</span><h2>${esc(s.name)}</h2>${String(s.region||'').trim()?`<span class=nf-tag style="display:inline-block;margin-top:8px">${esc(String(s.region).trim())}</span>`:''}</div><div class=st-box><small>Alamat</small><p>${esc(s.address)}</p></div><div class=st-dact><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>`);
+ M_BACK=()=>storesSheet(true);
+ const u=esc(storeMapUrl(s)),i=esc(s.id),rg=String(s.region||'').trim();
+ fullSheet(fpBar('storesSheet(true)','Detail Toko')+`<div class="fp-bd st-dt" style="padding-bottom:28px">${rg?`<span class="st-rgl rise" style="--i:0">${esc(rg)}</span>`:''}<h2 class="st-nm rise" style="--i:1">${esc(s.name)}</h2><div class="st-box rise" style="--i:2"><span class=st-bi>${svgi(STORE_IC.pin)}</span><div><small>Alamat</small><p>${esc(s.address)}</p></div></div><div class="st-dact rise" style="--i:3"><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>`);
 }
 async function storeCopy(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
@@ -2999,17 +3066,48 @@ async function storeCopy(id){
 }
 
 /* ----- Toko Offline Admin ----- */
-async function admStr(el){
- el.innerHTML='<div class=empty>Memuat daftar toko...</div>';
+async function admStr(el,silent){
+ if(!el)return;
+ if(!silent)el.innerHTML='<div class=empty>Memuat daftar toko...</div>';
  const {data,error}=await sb.from('stores').select('*').order('created_at',{ascending:true});
  if(S.adm!=='str')return;
  if(error){el.innerHTML=apn('Toko Offline','Fitur ini membutuhkan migration_toko.sql.',`<div class=adm-warn>Jalankan file <b>migration_toko.sql</b> di Supabase SQL Editor, lalu muat ulang aplikasi.<br><small>${esc(error.message||error)}</small></div>`);return}
- STR_ADM=data||[];
- el.innerHTML=`${apn('Kelola toko offline','Tambahkan nama toko dan alamat Google Maps. Daftar ini tampil pada menu Toko Offline di sidebar pengguna.',`<button type=button class=btn onclick="strEditor()">${ic('plus')} Tambah Toko</button>`)}<div style="margin-top:16px"></div>${apn('Daftar toko',`${STR_ADM.length} toko tersimpan. Toko nonaktif tidak ditampilkan kepada pengguna.`,`<div class=admin-list style="border:0;padding:0">${STR_ADM.map(a=>`<div class=li style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(a.name)}</b><span class="nf-type info">${esc(storeReg(a).toUpperCase())}</span><span class="ann-status ${a.is_active?'active':'inactive'}">${a.is_active?'AKTIF':'NONAKTIF'}</span></div><small style="white-space:pre-line">${esc(a.address)}</small><br><a class=st-lnk href="${esc(storeMapUrl(a))}" target=_blank rel="noopener noreferrer">Lihat di Google Maps</a></div><div class=admin-actions><button type=button class="btn o" onclick="strEditor('${esc(a.id)}')">Edit</button><button type=button class="btn o" onclick="strToggle('${esc(a.id)}',${a.is_active?'false':'true'})">${a.is_active?'Sembunyikan':'Aktifkan'}</button><button type=button class="btn o" onclick="strDelete('${esc(a.id)}')">Hapus</button></div></div>`).join('')||'<div class=empty>Belum ada toko</div>'}</div>`)}`;
+ STR_ADM=data||[];strShell(el);
 }
+function strShell(el){
+ const regs=regList(STR_ADM);if(STR_F.r&&!regs.includes(STR_F.r))STR_F.r='';
+ const st=[['','Semua status'],['on','Aktif'],['off','Nonaktif']];
+ el.innerHTML=`<div class=sa-stats><div class=sa-st><small>TOTAL</small><b id=saT>0</b></div><div class=sa-st><small>AKTIF</small><b id=saA>0</b></div><div class=sa-st><small>NONAKTIF</small><b id=saN>0</b></div><div class=sa-st><small>WILAYAH</small><b id=saR>0</b></div></div><div class=apx-bar><div class="sr apx-sr"><input id=strQ type=search inputmode=search placeholder="Cari nama toko, alamat, atau wilayah..." autocomplete=off value="${esc(STR_F.q)}" oninput="strF(true)"></div><div class=apx-flt><label class=apx-f><span>Wilayah</span><select id=strRegF onchange="strF(true)"><option value="">Semua wilayah</option>${regs.map(r=>`<option value="${esc(r)}"${r===STR_F.r?' selected':''}>${esc(r)}</option>`).join('')}</select></label><label class=apx-f><span>Status</span><select id=strStF onchange="strF(true)">${st.map(x=>`<option value="${x[0]}"${x[0]===STR_F.s?' selected':''}>${x[1]}</option>`).join('')}</select></label><button type=button class="btn apx-add" onclick="strEditor()">${ic('plus')}Tambah Toko</button></div></div><div class=apx-meta><span id=strCnt></span><button id=strRst type=button class=apx-rst onclick="strReset()" hidden>Reset filter</button></div><div class=admin-list id=strList></div><div id=strMore></div>`;
+ strF();
+}
+function strFiltered(){
+ const q=stNorm(STR_F.q);
+ return STR_ADM.filter(x=>(!STR_F.r||storeReg(x)===STR_F.r)&&(!STR_F.s||(STR_F.s==='on')===!!x.is_active)&&(!q||stNorm(x.name+' '+x.address+' '+(x.region||'')).includes(q)))
+ .sort((a,b)=>{const ra=storeReg(a),rb=storeReg(b);if(ra!==rb)return ra===REG_NONE?1:rb===REG_NONE?-1:ra.localeCompare(rb,'id');return String(a.name).localeCompare(String(b.name),'id')});
+}
+function strRow(a,q){
+ const i=esc(a.id),on=!!a.is_active,rg=String(a.region||'').trim();
+ return `<div class=sa-row><div class=sa-h><b>${stHl(a.name,q)}</b><button type=button class=sa-sw role=switch aria-checked="${on}" aria-label="${on?'Sembunyikan':'Tampilkan'} ${esc(a.name)}" title="${on?'Tampil ke pengguna':'Disembunyikan'}" onclick="strToggle('${i}',${!on})"></button></div><p class=sa-ad>${stHl(a.address,q)}</p><div class=sa-f><span class=st-rg>${rg?stHl(rg,q):'Tanpa wilayah'}</span><span class="ann-status ${on?'active':'inactive'}">${on?'AKTIF':'NONAKTIF'}</span><div class=sa-ac><button type=button class=sa-ib onclick="strEditor('${i}')" aria-label="Edit toko" title="Edit">${svgi(STORE_IC.edit)}</button><a class=sa-ib href="${esc(storeMapUrl(a))}" target=_blank rel="noopener noreferrer" aria-label="Lihat di Google Maps" title="Lihat di Maps">${svgi(STORE_IC.pin)}</a><button type=button class="sa-ib d" onclick="strDelete('${i}')" aria-label="Hapus toko" title="Hapus">${svgi(STORE_IC.del)}</button></div></div></div>`;
+}
+function strF(changed){
+ const l=$('#strList');if(!l)return;
+ if(changed){STR_F.q=$('#strQ')?.value||'';STR_F.r=$('#strRegF')?.value||'';STR_F.s=$('#strStF')?.value||'';STR_PN=15}
+ const q=stNorm(STR_F.q),all=strFiltered(),shown=all.slice(0,STR_PN),on=STR_ADM.filter(x=>x.is_active).length;
+ const set=(k,v)=>{const e=$(k);if(e)e.textContent=v};
+ set('#saT',STR_ADM.length);set('#saA',on);set('#saN',STR_ADM.length-on);set('#saR',regList(STR_ADM.filter(x=>String(x.region||'').trim())).length);
+ const flt=!!(STR_F.q||STR_F.r||STR_F.s);
+ set('#strCnt',flt?all.length+' dari '+STR_ADM.length+' toko':STR_ADM.length+' toko');
+ const rs=$('#strRst');if(rs)rs.hidden=!flt;
+ $('#strRegF')?.classList.toggle('on',!!STR_F.r);$('#strStF')?.classList.toggle('on',!!STR_F.s);
+ l.innerHTML=shown.length?shown.map(a=>strRow(a,q)).join(''):`<div class=empty style="padding:36px 16px">${STR_ADM.length?'Tidak ada toko yang cocok dengan pencarian atau filter.':'Belum ada toko. Tekan <b>Tambah Toko</b> untuk memulai.'}</div>`;
+ if(changed){l.classList.remove('st-fade');void l.offsetWidth;l.classList.add('st-fade')}
+ const mo=$('#strMore');if(mo)mo.innerHTML=all.length>STR_PN?`<button type=button class="btn o w" style="margin-top:12px" onclick="STR_PN+=15;strF()">Muat lebih banyak (${all.length-STR_PN} lagi)</button>`:'';
+}
+function strReset(){STR_F={q:'',r:'',s:''};STR_PN=15;strShell($('#admBody'))}
 function strEditor(id){
  STR_EDIT_ID=id||null;const a=id?STR_ADM.find(x=>String(x.id)===String(id)):null;
- sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strReg>Wilayah / Regional</label><input id=strReg type=text list=strRegList maxlength=60 autocomplete=off placeholder="Contoh: Jawa Barat" value="${a?esc(a.region||''):''}"><datalist id=strRegList>${regList(STR_ADM.filter(x=>String(x.region||'').trim())).filter(r=>r!==REG_NONE).map(r=>`<option value="${esc(r)}">`).join('')}</datalist><small class=st-hint>Toko dengan wilayah yang sama dikelompokkan bersama. Pilih dari saran agar penulisan seragam, atau ketik wilayah baru.</small></div><div><label for=strMap>Link Google Maps</label><input id=strMap type=text inputmode=url maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
+ const regs=regList(STR_ADM.filter(x=>String(x.region||'').trim()));
+ sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strReg>Wilayah / Regional</label><input id=strReg type=text maxlength=60 autocomplete=off placeholder="Contoh: Jawa Barat" value="${a?esc(a.region||''):''}">${regs.length?`<div class=sa-pick>${regs.map(r=>`<button type=button class=chip data-r="${esc(r)}" onclick="$('#strReg').value=this.dataset.r">${esc(r)}</button>`).join('')}</div>`:''}<small class=st-hint>Pilih wilayah yang sudah ada agar penulisan seragam, atau ketik wilayah baru.</small></div><div><label for=strMap>Link Google Maps</label><input id=strMap type=text inputmode=url maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
 }
 async function strSave(){
  const name=$('#strName')?.value.trim(),address=$('#strAddr')?.value.trim(),raw=$('#strMap')?.value.trim()||'',region=($('#strReg')?.value||'').trim().replace(/\s+/g,' ')||null,is_active=!!$('#strActive')?.checked,b=$('#strSaveBtn');
@@ -3019,19 +3117,21 @@ async function strSave(){
  const payload={name,address,maps_url,region,is_active,updated_at:new Date().toISOString()};
  const {error}=STR_EDIT_ID?await sb.from('stores').update(payload).eq('id',STR_EDIT_ID):await sb.from('stores').insert(payload);
  if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast(/region/i.test(error.message||'')?'Kolom wilayah belum ada. Jalankan migration_toko.sql terbaru di Supabase.':'Gagal menyimpan: '+error.message)}
- STORES=null;closeM();toast('Toko berhasil disimpan');await admStr($('#admBody'));
+ STORES=null;closeM();toast('Toko berhasil disimpan');await admStr($('#admBody'),true);
 }
 async function strToggle(id,on){
+ const a=STR_ADM.find(x=>String(x.id)===String(id));if(!a)return;
+ const prev=a.is_active;a.is_active=on;strF();
  const {error}=await sb.from('stores').update({is_active:on,updated_at:new Date().toISOString()}).eq('id',id);
- if(error)return toast('Gagal mengubah status: '+error.message);
- STORES=null;toast(on?'Toko diaktifkan':'Toko disembunyikan');await admStr($('#admBody'));
+ if(error){a.is_active=prev;strF();return toast('Gagal mengubah status: '+error.message)}
+ STORES=null;toast(on?'Toko ditampilkan':'Toko disembunyikan');
 }
 async function strDelete(id){
  const a=STR_ADM.find(x=>String(x.id)===String(id));
  if(!await uiConfirm('Hapus toko?','"'+(a?a.name:'Toko ini')+'" akan dihapus permanen.','Hapus',true))return;
  const {error}=await sb.from('stores').delete().eq('id',id);
  if(error)return toast('Gagal menghapus: '+error.message);
- STORES=null;toast('Toko dihapus');await admStr($('#admBody'));
+ STR_ADM=STR_ADM.filter(x=>String(x.id)!==String(id));STORES=null;toast('Toko dihapus');strShell($('#admBody'));
 }
 
 /* ----- Pengguna ----- */
