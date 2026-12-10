@@ -93,13 +93,20 @@ nav{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:0}
 nav button i{width:52px;margin:0 auto 2px;padding:3px 0;border-radius:14px;transition:.2s}
 nav button.on i{background:rgba(215,25,32,.12)}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-nav{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:8px;border:0;border-radius:999px;background:#0b0b0c;box-shadow:0 10px 30px rgba(0,0,0,.25);justify-content:space-between;gap:2px;-webkit-backdrop-filter:none;backdrop-filter:none}
-nav button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:#e8e8ea;font-size:13px;font-weight:500;transition:background .25s,padding .25s}
+nav{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:8px;border:1px solid var(--nv-bd);border-radius:999px;background:var(--nv-bg);box-shadow:var(--nv-sh);justify-content:space-between;gap:2px;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:var(--nv-tx);font-size:13px;font-weight:500;transition:background .25s,padding .25s,color .25s,transform .18s var(--ease),box-shadow .25s}
+nav button:active{transform:scale(.94)}
 nav button span{display:none;white-space:nowrap}
-nav button.on{background:#2a2a2c;color:#fff;padding:0 14px}
+nav button.on{background:var(--nv-on);color:#fff;padding:0 14px;box-shadow:0 6px 16px -6px var(--nv-glow)}
 nav button.on span{display:inline}
 nav button.on svg{fill:currentColor}
-nav button.on svg .l{fill:#2a2a2c}
+nav button.on svg .l{fill:var(--nv-on)}
+nav button.on svg{animation:navPop .38s var(--ease)}
+@keyframes navPop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){nav button,nav button.on svg{transition:none;animation:none}}
+:root{--nv-bg:#fff;--nv-bd:#e6e6e9;--nv-tx:#6b6b70;--nv-on:#d71920;--nv-glow:rgba(215,25,32,.55);--nv-sh:0 10px 30px rgba(20,20,20,.12)}
+:root[data-theme=dark]{--nv-bg:#1b1b1d;--nv-bd:#303034;--nv-tx:#a1a1a7;--nv-on:#e11d2e;--nv-glow:rgba(225,29,46,.6);--nv-sh:0 10px 30px rgba(0,0,0,.55)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--nv-bg:#1b1b1d;--nv-bd:#303034;--nv-tx:#a1a1a7;--nv-on:#e11d2e;--nv-glow:rgba(225,29,46,.6);--nv-sh:0 10px 30px rgba(0,0,0,.55)}}
 nav button.on:after{content:none}
 /* ===== NICESO Premium Minimalist UI refresh ===== */
 :root{--bg:#f7f7f6;--card:#fff;--tx:#191919;--mut:#77777b;--bd:#eaeaec;--sh:0 8px 28px rgba(20,20,20,.045);--soft:#f1f1f2}
