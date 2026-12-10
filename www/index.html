@@ -3009,7 +3009,8 @@ function gmUrl(u){
 function storeMapUrl(s){return gmUrl(s.maps_url)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(((s.name||'')+' '+(s.address||'')).trim())}
 async function fetchStores(){
  const q=c=>sb.from('stores').select(c).eq('is_active',true).order('created_at',{ascending:true});
- let r=await q('id,name,address,maps_url,region,created_at');
+ let r=await q('id,name,address,maps_url,region,coords,created_at');
+ if(r.error&&/coords/i.test(r.error.message||''))r=await q('id,name,address,maps_url,region,created_at');
  if(r.error&&/region/i.test(r.error.message||''))r=await q('id,name,address,maps_url,created_at'); /* kolom wilayah belum ada: tetap tampil tanpa wilayah */
  if(r.error)throw r.error;STORES=r.data||[];return STORES;
 }
@@ -3102,6 +3103,8 @@ const geoCache=()=>{try{return JSON.parse(localStorage.getItem(GEO_KEY)||'{}')}c
 const geoSave=(k,v)=>{try{const c=geoCache();c[k]=v;localStorage.setItem(GEO_KEY,JSON.stringify(c))}catch(e){}};
 const geoKey=s=>String(s.id)+'|'+String(s.address||'').trim().toLowerCase()+'|'+String(s.maps_url||'').trim();
 const okLL=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0);
+/* Titik koordinat yang diisi admin, contoh: -6.2088, 106.8456 */
+function parseCoord(v){const m=String(v||'').trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);return m&&okLL(+m[1],+m[2])?[+m[1],+m[2]]:null}
 /* Koordinat dari tautan Google Maps (jika ada di tautan); tautan pendek tidak berisi koordinat */
 function llFromUrl(u){
  u=String(u||'');let m;
@@ -3112,6 +3115,7 @@ function llFromUrl(u){
  return null;
 }
 const coordSync=s=>{
+ const pc=parseCoord(s.coords);if(pc)return pc;
  const k=geoKey(s);if(GEO_MEM[k])return GEO_MEM[k];
  const a=llFromUrl(s.maps_url);if(a)return GEO_MEM[k]=a;
  const c=geoCache()[k];if(c&&okLL(c[0],c[1]))return GEO_MEM[k]=c;
@@ -3271,16 +3275,18 @@ function strReset(){STR_F={q:'',r:'',s:''};STR_PN=15;strShell($('#admBody'))}
 function strEditor(id){
  STR_EDIT_ID=id||null;const a=id?STR_ADM.find(x=>String(x.id)===String(id)):null;
  const regs=regList(STR_ADM.filter(x=>String(x.region||'').trim()));
- sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strReg>Wilayah / Regional</label><input id=strReg type=text maxlength=60 autocomplete=off placeholder="Contoh: Jawa Barat" value="${a?esc(a.region||''):''}">${regs.length?`<div class=sa-pick>${regs.map(r=>`<button type=button class=chip data-r="${esc(r)}" onclick="$('#strReg').value=this.dataset.r">${esc(r)}</button>`).join('')}</div>`:''}<small class=st-hint>Pilih wilayah yang sudah ada agar penulisan seragam, atau ketik wilayah baru.</small></div><div><label for=strMap>Link Google Maps / Titik Koordinat</label><input id=strMap type=text maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Atau isi titik koordinat saja (contoh: -6.2088, 106.8456) agar fitur Toko terdekat akurat. Cara: di Google Maps tekan lama titik toko, lalu salin angka koordinatnya. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
+ sheet(`<h2>${a?'Edit':'Tambah'} Toko Offline</h2><form class=ann-form onsubmit="event.preventDefault();strSave()"><div><label for=strName>Nama Toko *</label><input id=strName type=text maxlength=120 required placeholder="Contoh: NICESO Cabang Pusat" value="${a?esc(a.name):''}"></div><div><label for=strAddr>Alamat Lengkap *</label><textarea id=strAddr required maxlength=500 style="min-height:90px" placeholder="Jl. Contoh No. 1, Kota">${a?esc(a.address):''}</textarea></div><div><label for=strReg>Wilayah / Regional</label><input id=strReg type=text maxlength=60 autocomplete=off placeholder="Contoh: Jawa Barat" value="${a?esc(a.region||''):''}">${regs.length?`<div class=sa-pick>${regs.map(r=>`<button type=button class=chip data-r="${esc(r)}" onclick="$('#strReg').value=this.dataset.r">${esc(r)}</button>`).join('')}</div>`:''}<small class=st-hint>Pilih wilayah yang sudah ada agar penulisan seragam, atau ketik wilayah baru.</small></div><div><label for=strMap>Link Google Maps</label><input id=strMap type=text inputmode=url maxlength=500 placeholder="https://maps.app.goo.gl/..." value="${a?esc(a.maps_url||''):''}"><small class=st-hint>Buka Google Maps, pilih lokasi toko, tekan Bagikan lalu Salin link, dan tempel di sini. Jika dikosongkan, tombol Maps akan mencari lokasi dari nama dan alamat.</small></div><div><label for=strCoord>Titik Koordinat (untuk Toko terdekat)</label><input id=strCoord type=text maxlength=40 autocomplete=off placeholder="-6.2088, 106.8456" value="${a?esc(a.coords||''):''}"><small class=st-hint>Di Google Maps, tekan lama titik toko, lalu salin angka koordinat yang muncul dan tempel di sini. Jika diisi, fitur Toko terdekat memakai titik ini (lebih akurat daripada mencari dari alamat).</small></div><label style="display:flex;gap:9px;align-items:center;color:var(--tx);font-size:14px"><input id=strActive type=checkbox ${!a||a.is_active?'checked':''} style="width:18px;height:18px;margin:0"> Tampilkan toko kepada pengguna</label><div class=row><button type=button class="btn o" onclick="closeM()">Batal</button><button type=submit id=strSaveBtn class=btn>Simpan</button></div></form>`);
 }
 async function strSave(){
  const name=$('#strName')?.value.trim(),address=$('#strAddr')?.value.trim(),raw=$('#strMap')?.value.trim()||'',region=($('#strReg')?.value||'').trim().replace(/\s+/g,' ')||null,is_active=!!$('#strActive')?.checked,b=$('#strSaveBtn');
  if(!name||!address)return toast('Nama toko dan alamat wajib diisi');
- let maps_url=null;if(raw){const cm=raw.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)$/);if(cm){if(!okLL(+cm[1],+cm[2]))return toast('Titik koordinat tidak valid');maps_url='https://www.google.com/maps?q='+(+cm[1])+','+(+cm[2])}else{maps_url=gmUrl(raw);if(!maps_url)return toast('Isi tautan Google Maps (https://...) atau titik koordinat, contoh: -6.2088, 106.8456')}}
+ let maps_url=null;if(raw){maps_url=gmUrl(raw);if(!maps_url)return toast('Link harus berupa tautan Google Maps (https://...)')}
+ const crd=($('#strCoord')?.value||'').trim();let coords=null;if(crd){const pc=parseCoord(crd);if(!pc)return toast('Titik koordinat tidak valid. Contoh: -6.2088, 106.8456');coords=pc[0]+','+pc[1]}
  if(b){if(b.disabled)return;b.disabled=true;b.textContent='Menyimpan...'}
  const payload={name,address,maps_url,region,is_active,updated_at:new Date().toISOString()};
+ if(coords||STR_ADM.some(x=>'coords' in x))payload.coords=coords;
  const {error}=STR_EDIT_ID?await sb.from('stores').update(payload).eq('id',STR_EDIT_ID):await sb.from('stores').insert(payload);
- if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast(/region/i.test(error.message||'')?'Kolom wilayah belum ada. Jalankan migration_toko.sql terbaru di Supabase.':'Gagal menyimpan: '+error.message)}
+ if(error){if(b){b.disabled=false;b.textContent='Simpan'}return toast(/coords/i.test(error.message||'')?'Kolom koordinat belum ada. Jalankan migration_koordinat.sql di Supabase.':/region/i.test(error.message||'')?'Kolom wilayah belum ada. Jalankan migration_toko.sql terbaru di Supabase.':'Gagal menyimpan: '+error.message)}
  STORES=null;closeM();toast('Toko berhasil disimpan');await admStr($('#admBody'),true);
 }
 async function strToggle(id,on){
