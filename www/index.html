@@ -603,6 +603,32 @@ html.tt *{transition:background-color .25s ease,color .25s ease,border-color .25
 .nf-ic.big svg{width:28px;height:28px}
 .nf-sub{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 /* ===== Toko Offline (pengguna & admin) ===== */
+/* ===== Offline Store: toko terdekat ===== */
+.nr-card{margin:14px 0 6px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--bd);box-shadow:0 10px 24px -20px rgba(20,20,30,.45)}
+.nr-card.on{border-color:rgba(215,25,32,.35);background:linear-gradient(135deg,rgba(215,25,32,.09),var(--card) 62%)}
+.nr-hd{display:flex;align-items:center;gap:12px}
+.nr-ic{width:44px;height:44px;border-radius:14px;background:rgba(215,25,32,.1);color:var(--r);display:grid;place-items:center;flex:none}
+.nr-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nr-t{min-width:0}.nr-t b{display:block;font-size:15px;font-weight:700}
+.nr-t small{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.nr-sp{width:22px;height:22px;margin:11px;border-radius:50%;border:2.5px solid var(--bd);border-top-color:var(--r);animation:nrsp .8s linear infinite;flex:none}
+@keyframes nrsp{to{transform:rotate(360deg)}}
+.nr-lb{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--r)}
+.nr-lb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nr-bd{display:flex;align-items:flex-start;gap:14px;margin-top:10px}
+.nr-nm{flex:1;min-width:0}.nr-nm b{display:block;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.nr-nm p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--mut);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nr-dist{text-align:right;flex:none}.nr-dist b{display:block;font-size:22px;font-weight:800;line-height:1.1;color:var(--r)}
+.nr-dist small{font-size:11px;color:var(--mut)}
+.nr-act{display:flex;gap:8px;margin-top:14px}
+.nr-act .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:14px;font-size:13.5px}
+.nr-act .btn.o{border:1px solid var(--bd)}
+.nr-act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nr-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11.5px;color:var(--mut);line-height:1.45}
+.nr-lk{display:flex;gap:12px;flex:none}.nr-lk button{border:0;background:none;padding:2px 0;font-size:12px;font-weight:700;color:var(--r);cursor:pointer}
+.st-ds{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(215,25,32,.1);color:var(--r)}
+.st-ds svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
 .st-tools{max-width:640px;margin:8px auto 0}
 .st-sr{height:44px;border-radius:14px}
 .st-x{flex:none;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--bd);color:var(--mut);cursor:pointer;padding:0;animation:chipOn .25s var(--ease)}
@@ -1640,7 +1666,7 @@ function fav(id){const had=S.fav.has(id);had?S.fav.delete(id):S.fav.add(id);loca
 /* ===== Navigasi ===== */
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',vis:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle class="l" cx="12" cy="13" r="3.5"/>',fav:'<path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>'};
 IC.store='<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>';
-const TABS=[['home','Beranda'],['store','Toko Offline'],['vis','Visual'],['fav','Favorit'],['me','Profil']];
+const TABS=[['home','Beranda'],['fav','Favorit'],['vis','Visual'],['store','Offline Store'],['me','Profil']];
 $('#nav').innerHTML=TABS.map(t=>`<button data-t=${t[0]} onclick="navTap('${t[0]}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
 const TAB_HISTORY=[];
 /* Scroll: pindah tab = mulai dari atas; kembali (Back) = kembali ke posisi semula */
@@ -2991,13 +3017,14 @@ function storesSheet(keep){
  M_BACK=null;
  if(!keep){STORE_REG='all';STORE_Q=''}
  const extra=`<div class=st-tools><label class="ct-sr st-sr"><span class=ct-si>${svgi(ICX.search)}</span><input id=stQ type=search inputmode=search enterkeyhint=search placeholder="Cari nama toko, alamat, atau wilayah" autocomplete=off value="${esc(STORE_Q)}" oninput="storeSearch(this.value)"><button type=button id=stX class=st-x aria-label="Hapus pencarian" onclick="storeSearch('',true)"${STORE_Q?'':' hidden'}>${svgi(STORE_IC.x)}</button></label><div id=stChips class="chips st-chips" hidden></div></div>`;
- fullSheet(fpBar('closeM()','Toko Offline','<small id=stSub class=nf-sub></small>','',extra)+`<div class=fp-bd id=stBd style="padding-bottom:28px"><div id=stList></div></div>`);
+ fullSheet(fpBar('closeM()','Offline Store','<small id=stSub class=nf-sub></small>','',extra)+`<div class=fp-bd id=stBd style="padding-bottom:28px"><div id=stList></div></div>`);
  if(STORES)renderStores();
  loadStores();
 }
 function storesPage(){
  const tools=`<div class=st-tools><label class="ct-sr st-sr"><span class=ct-si>${svgi(ICX.search)}</span><input id=stQ type=search inputmode=search enterkeyhint=search placeholder="Cari nama toko, alamat, atau wilayah" autocomplete=off value="${esc(STORE_Q)}" oninput="storeSearch(this.value)"><button type=button id=stX class=st-x aria-label="Hapus pencarian" onclick="storeSearch('',true)"${STORE_Q?'':' hidden'}>${svgi(STORE_IC.x)}</button></label><div id=stChips class="chips st-chips" hidden></div></div>`;
- $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(DRAWER_IC.store)}</span><div class=hdr-tx><b>Toko Offline</b><span id=stSub>Temukan toko NICESO terdekat</span></div></div></div><div class=ct-wrap>${tools}<div id=stBd style="padding-bottom:28px"><div id=stList></div></div></div>`;
+ $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(DRAWER_IC.store)}</span><div class=hdr-tx><b>Offline Store</b><span id=stSub>Temukan toko NICESO terdekat</span></div></div></div><div class=ct-wrap>${tools}<div id=stNear></div><div id=stBd style="padding-bottom:28px"><div id=stList></div></div></div>`;
+ renderNear();
  if(STORES)renderStores();
  loadStores();
 }
@@ -3009,7 +3036,7 @@ async function loadStores(){
 }
 function storeRow(s,q,showRg){
  const u=esc(storeMapUrl(s)),i=esc(s.id),rg=String(s.region||'').trim();
- return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><div class=st-main><b>${stHl(s.name,q)}</b><p>${stHl(s.address,q)}</p><div class=st-meta>${showRg&&rg?`<span class=st-rg>${stHl(rg,q)}</span>`:''}<a class=st-map href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a></div></div>${svgi(PM_IC.arrow)}</div>`;
+ return `<div class=st-row role=button tabindex=0 onclick="storeDetail('${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();storeDetail('${i}')}"><div class=st-main><b>${stHl(s.name,q)}</b><p>${stHl(s.address,q)}</p><div class=st-meta>${nearD(s)!=null?`<span class=st-ds>${svgi(STORE_IC.pin)}${fmtKm(nearD(s))}</span>`:''}${showRg&&rg?`<span class=st-rg>${stHl(rg,q)}</span>`:''}<a class=st-map href="${u}" target=_blank rel="noopener noreferrer" onclick="event.stopPropagation()">${svgi(STORE_IC.ext)}Buka di Maps</a></div></div>${svgi(PM_IC.arrow)}</div>`;
 }
 function storeView(){
  const q=stNorm(STORE_Q),regs=regList(STORES),hasReg=STORES.some(x=>String(x.region||'').trim());
@@ -3017,8 +3044,10 @@ function storeView(){
  let list=STORES;
  if(STORE_REG!=='all')list=list.filter(x=>storeReg(x)===STORE_REG);
  if(q)list=list.filter(x=>stNorm(x.name+' '+x.address+' '+(x.region||'')).includes(q));
- const flat=!!q||!hasReg||STORE_REG!=='all';
- const sub=q?list.length+' hasil':list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':'');
+ const near=nearOn();
+ if(near)list=[...list].sort((a,b)=>(nearD(a)??1e9)-(nearD(b)??1e9));
+ const flat=!!q||!hasReg||STORE_REG!=='all'||near;
+ const sub=(q?list.length+' hasil':list.length+' toko'+(STORE_REG==='all'&&hasReg?' · '+regs.length+' wilayah':''))+(near?' · terdekat dulu':'');
  let body;
  if(!list.length)body=`<div class=nf-empty><span class=nf-eb>${svgi(ICX.search)}</span><b>Toko tidak ditemukan</b><p>Coba kata kunci lain${STORE_REG!=='all'?' atau pilih wilayah lain':''}.</p><button type=button class="btn o" style="margin-top:16px" onclick="storeReset()">Reset pencarian</button></div>`;
  else if(flat)body=`<div class=nf-card>${list.map(x=>storeRow(x,q,hasReg&&STORE_REG==='all')).join('')}</div>`;
@@ -3057,6 +3086,7 @@ function storeRegion(r){
 }
 function renderStores(){
  const el=$('#stList'),ch=$('#stChips');if(!el)return;
+ renderNear();
  const sub=$('#stSub');
  if(!STORES.length){if(sub)sub.textContent='';if(ch)ch.hidden=true;el.innerHTML=`<div class=nf-empty><span class=nf-eb>${svgi(DRAWER_IC.store)}</span><b>Belum ada toko</b><p>Daftar toko offline NICESO akan tampil di sini.</p></div>`;return}
  const v=storeView();
@@ -3064,6 +3094,109 @@ function renderStores(){
  if(ch){ch.hidden=!v.hasReg;ch.innerHTML=v.hasReg?`<button type=button class="chip${STORE_REG==='all'?' on':''}" data-r="all" onclick="storeRegion(this.dataset.r)">Semua<em>${STORES.length}</em></button>`+v.regs.map(r=>`<button type=button class="chip${STORE_REG===r?' on':''}" data-r="${esc(r)}" onclick="storeRegion(this.dataset.r)">${esc(r)}<em>${STORES.filter(x=>storeReg(x)===r).length}</em></button>`).join(''):''}
  el.innerHTML=`<div id=stBody>${v.body}</div>`;
  const on=ch&&ch.querySelector('.chip.on');if(on&&STORE_REG!=='all')pmCenter(ch,on,false);
+}
+/* ----- Toko terdekat dari lokasi pengguna ----- */
+let STORE_NEAR={st:'idle',on:false,d:{},c:{},msg:'',lat:0,lng:0,run:0};
+const GEO_KEY='nc_store_geo_v1',GEO_MEM={};
+const geoCache=()=>{try{return JSON.parse(localStorage.getItem(GEO_KEY)||'{}')}catch(e){return{}}};
+const geoSave=(k,v)=>{try{const c=geoCache();c[k]=v;localStorage.setItem(GEO_KEY,JSON.stringify(c))}catch(e){}};
+const geoKey=s=>String(s.id)+'|'+String(s.address||'').trim().toLowerCase()+'|'+String(s.maps_url||'').trim();
+const okLL=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0);
+/* Koordinat dari tautan Google Maps (jika ada di tautan); tautan pendek tidak berisi koordinat */
+function llFromUrl(u){
+ u=String(u||'');let m;
+ try{u=decodeURIComponent(u)}catch(e){}
+ if((m=u.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/))&&okLL(+m[1],+m[2]))return[+m[1],+m[2]];
+ if((m=u.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/))&&okLL(+m[1],+m[2]))return[+m[1],+m[2]];
+ if((m=u.match(/[?&](?:q|query|ll|destination|center)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i))&&okLL(+m[1],+m[2]))return[+m[1],+m[2]];
+ return null;
+}
+const coordSync=s=>{
+ const k=geoKey(s);if(GEO_MEM[k])return GEO_MEM[k];
+ const a=llFromUrl(s.maps_url);if(a)return GEO_MEM[k]=a;
+ const c=geoCache()[k];if(c&&okLL(c[0],c[1]))return GEO_MEM[k]=c;
+ return null;
+};
+async function geocodeQ(q){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+ if(!r.ok)throw new Error('geocode '+r.status);
+ const j=await r.json();
+ return j&&j[0]&&okLL(+j[0].lat,+j[0].lon)?[+j[0].lat,+j[0].lon]:null;
+}
+async function coordFetch(s){
+ const hit=coordSync(s);if(hit)return hit;
+ const k=geoKey(s),addr=String(s.address||'').replace(/\s+/g,' ').trim();
+ const tries=[addr,[s.name,s.region].filter(Boolean).join(' ')].filter((x,i,a)=>x&&a.indexOf(x)===i);
+ for(const q of tries){
+  const c=await geocodeQ(q);
+  if(c){GEO_MEM[k]=c;geoSave(k,c);return c}
+  await new Promise(r=>setTimeout(r,1100));
+ }
+ return null;
+}
+const nearOn=()=>STORE_NEAR.on&&STORE_NEAR.st==='ok';
+const nearD=s=>nearOn()&&STORE_NEAR.d[s.id]!=null?STORE_NEAR.d[s.id]:null;
+function fmtKm(k){return k<1?Math.max(10,Math.round(k*1000/10)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k).toLocaleString('id-ID'))+' km'}
+function haversine(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
+function getPos(){
+ return new Promise((ok,no)=>{
+  if(!navigator.geolocation)return no({code:-1});
+  navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ });
+}
+function nearSet(p){Object.assign(STORE_NEAR,p);renderNear()}
+async function nearMe(){
+ if(STORE_NEAR.st==='loading')return;
+ const run=++STORE_NEAR.run;
+ nearSet({st:'loading',msg:'Mengambil lokasi Anda...'});
+ let pos;
+ try{pos=await getPos()}
+ catch(e){
+  const m=e&&e.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi untuk NICESO CATALOG di pengaturan perangkat, lalu coba lagi.'
+   :e&&e.code===-1?'Perangkat ini tidak mendukung lokasi.'
+   :e&&e.code===3?'Lokasi terlalu lama didapat. Pastikan GPS aktif, lalu coba lagi.'
+   :'Lokasi tidak tersedia. Pastikan GPS aktif, lalu coba lagi.';
+  return nearSet({st:'err',on:false,msg:m});
+ }
+ const lat=pos.coords.latitude,lng=pos.coords.longitude;
+ try{if(!STORES){nearSet({msg:'Memuat daftar toko...'});await fetchStores()}}
+ catch(e){return nearSet({st:'err',on:false,msg:'Daftar toko tidak dapat dimuat. Periksa koneksi, lalu coba lagi.'})}
+ const list=STORES||[],c={},missing=list.filter(s=>!coordSync(s));
+ let done=0,failed=0;
+ for(const s of missing){
+  if(run!==STORE_NEAR.run)return;
+  nearSet({msg:'Mencari lokasi toko ('+(++done)+'/'+missing.length+')...'});
+  try{await coordFetch(s)}catch(e){failed++}
+  await new Promise(r=>setTimeout(r,1100));
+ }
+ if(run!==STORE_NEAR.run)return;
+ const d={};
+ for(const s of list){const q=coordSync(s);if(q){c[s.id]=q;d[s.id]=haversine(lat,lng,q[0],q[1])}}
+ if(!Object.keys(d).length)return nearSet({st:'err',on:false,msg:'Lokasi toko belum bisa ditentukan'+(failed?' (periksa koneksi internet)':'')+'. Pastikan alamat atau tautan Maps toko sudah benar.'});
+ nearSet({st:'ok',on:true,d,c,lat,lng,msg:'',miss:list.length-Object.keys(d).length});
+ renderStores();
+ const b=$('#stBody');if(b)storeRise(b);
+}
+function nearOff(){STORE_NEAR.run++;nearSet({on:false,st:STORE_NEAR.st==='ok'?'ok':'idle'});renderStores()}
+function nearOnAgain(){nearSet({on:true});renderStores()}
+function nearRoute(id){
+ const q=STORE_NEAR.c[id];if(!q)return;
+ window.open('https://www.google.com/maps/dir/?api=1&destination='+q[0]+','+q[1],'_blank','noopener');
+}
+function renderNear(){
+ const el=$('#stNear');if(!el)return;
+ const N=STORE_NEAR,ic=`<span class=nr-ic>${svgi('<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>')}</span>`;
+ if(N.st==='loading'){el.innerHTML=`<div class=nr-card><div class=nr-hd><span class=nr-sp></span><div class=nr-t><b>Mencari toko terdekat</b><small>${esc(N.msg)}</small></div></div></div>`;return}
+ if(N.st==='err'){el.innerHTML=`<div class=nr-card><div class=nr-hd>${ic}<div class=nr-t><b>Toko terdekat</b><small>${esc(N.msg)}</small></div></div><div class=nr-act><button type=button class=btn onclick="nearMe()">Coba lagi</button></div></div>`;return}
+ if(N.st==='ok'){
+  const best=(STORES||[]).filter(s=>N.d[s.id]!=null).sort((a,b)=>N.d[a.id]-N.d[b.id])[0];
+  if(!best){el.innerHTML='';return}
+  if(!N.on){el.innerHTML=`<div class=nr-card><div class=nr-hd>${ic}<div class=nr-t><b>Toko terdekat</b><small>Urutan jarak dimatikan</small></div></div><div class=nr-act><button type=button class=btn onclick="nearOnAgain()">Urutkan dari terdekat</button><button type=button class="btn o" onclick="nearMe()">Perbarui lokasi</button></div></div>`;return}
+  const i=esc(best.id);
+  el.innerHTML=`<div class="nr-card on"><div class=nr-lb>${svgi(STORE_IC.pin)}Terdekat dari lokasi Anda</div><div class=nr-bd><div class=nr-nm><b>${esc(best.name)}</b><p>${esc(best.address)}</p></div><div class=nr-dist><b>${fmtKm(N.d[best.id])}</b><small>garis lurus</small></div></div><div class=nr-act><button type=button class=btn onclick="nearRoute('${i}')">${svgi(STORE_IC.ext)}Rute</button><button type=button class="btn o" onclick="storeDetail('${i}')">Detail</button></div><div class=nr-ft><span>Daftar diurutkan dari yang terdekat${N.miss?' · '+N.miss+' toko belum terlacak lokasinya':''}</span><span class=nr-lk><button type=button onclick="nearMe()">Perbarui</button><button type=button onclick="nearOff()">Matikan</button></span></div></div>`;
+  return;
+ }
+ el.innerHTML=`<div class=nr-card><div class=nr-hd>${ic}<div class=nr-t><b>Toko terdekat</b><small>Temukan toko NICESO paling dekat dari lokasi Anda.</small></div></div><div class=nr-act><button type=button class=btn onclick="nearMe()">Gunakan lokasi saya</button></div></div>`;
 }
 function storeDetail(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
