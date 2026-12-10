@@ -3138,7 +3138,23 @@ const nearOn=()=>STORE_NEAR.on&&STORE_NEAR.st==='ok';
 const nearD=s=>nearOn()&&STORE_NEAR.d[s.id]!=null?STORE_NEAR.d[s.id]:null;
 function fmtKm(k){return k<1?Math.max(10,Math.round(k*1000/10)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k).toLocaleString('id-ID'))+' km'}
 function haversine(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
-function getPos(){
+async function getPos(){
+ const C=window.Capacitor,native=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform());
+ if(native){
+  const G=C.Plugins&&C.Plugins.Geolocation;
+  if(!G)throw{code:-2};
+  try{
+   let st=await G.checkPermissions();
+   const granted=x=>x&&(x.location==='granted'||x.coarseLocation==='granted');
+   if(!granted(st))st=await G.requestPermissions();
+   if(!granted(st))throw{code:1};
+   return await G.getCurrentPosition({enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  }catch(e){
+   if(e&&typeof e.code==='number')throw e;
+   const m=String(e&&e.message||e||'');
+   throw{code:/denied|permission/i.test(m)?1:/timeout|timed out/i.test(m)?3:2};
+  }
+ }
  return new Promise((ok,no)=>{
   if(!navigator.geolocation)return no({code:-1});
   navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
@@ -3152,7 +3168,8 @@ async function nearMe(){
  let pos;
  try{pos=await getPos()}
  catch(e){
-  const m=e&&e.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi untuk NICESO CATALOG di pengaturan perangkat, lalu coba lagi.'
+  const m=e&&e.code===-2?'Fitur lokasi belum terpasang di aplikasi ini. Pasang APK versi terbaru, lalu coba lagi.'
+   :e&&e.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi untuk NICESO CATALOG di pengaturan perangkat, lalu coba lagi.'
    :e&&e.code===-1?'Perangkat ini tidak mendukung lokasi.'
    :e&&e.code===3?'Lokasi terlalu lama didapat. Pastikan GPS aktif, lalu coba lagi.'
    :'Lokasi tidak tersedia. Pastikan GPS aktif, lalu coba lagi.';
