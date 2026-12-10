@@ -1639,7 +1639,8 @@ function fav(id){const had=S.fav.has(id);had?S.fav.delete(id):S.fav.add(id);loca
  setTimeout(()=>FAVPOP='',500)}
 /* ===== Navigasi ===== */
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',vis:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle class="l" cx="12" cy="13" r="3.5"/>',fav:'<path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/>'};
-const TABS=[['home','Beranda'],['cat','Kategori'],['vis','Visual'],['fav','Favorit'],['me','Profil']];
+IC.store='<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>';
+const TABS=[['home','Beranda'],['store','Toko Offline'],['vis','Visual'],['fav','Favorit'],['me','Profil']];
 $('#nav').innerHTML=TABS.map(t=>`<button data-t=${t[0]} onclick="navTap('${t[0]}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
 const TAB_HISTORY=[];
 /* Scroll: pindah tab = mulai dari atas; kembali (Back) = kembali ke posisi semula */
@@ -1700,12 +1701,12 @@ async function registerAndroidBackHandler(){
 function render(keep){$('#nav').style.display='flex';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(({promo:'home',list:'home',admin:'me'})[S.tab]||S.tab)));
  if(keep&&S.tab==='home'&&$('#g')){grid();return}
  HOME_ENTER=(PREV_TAB!=='home');PREV_TAB=S.tab;
- ({home,cat:cats,vis,fav:favs,me,promo:promoPage,list:listPage,admin:adminPage})[S.tab]()}
+ ({home,cat:cats,store:storesPage,vis,fav:favs,me,promo:promoPage,list:listPage,admin:adminPage})[S.tab]()}
 /* ===== Header, sidebar & notifikasi ===== */
 const APP_VER='1.0.0';{const v=document.getElementById('spV');if(v)v.textContent='Versi '+APP_VER}
 const HDR_IC={menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'};
 const DRAWER_IC={store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>',all:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',promo:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',set:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
-function drawerItems(){return [['home','Beranda',IC.home],['all','Semua Produk',DRAWER_IC.all],['cat','Kategori Produk',IC.cat],['promo','Promo',DRAWER_IC.promo],['fav','Produk Favorit',IC.fav],['store','Toko Offline',DRAWER_IC.store],['about','Tentang NICESO CATALOG',DRAWER_IC.info]]}
+function drawerItems(){return [['home','Beranda',IC.home],['all','Semua Produk',DRAWER_IC.all],['cat','Kategori Produk',IC.cat],['promo','Promo',DRAWER_IC.promo],['fav','Produk Favorit',IC.fav],['about','Tentang NICESO CATALOG',DRAWER_IC.info]]}
 function openDrawer(){
  const on=S.tab==='home'?(S.promo?'promo':'home'):(S.tab==='list'?'all':S.tab);
  $('#drawer').innerHTML=`<div class=dr-ov onclick="closeDrawer()"></div><aside class=dr-pn><div class=dr-hd><div class=dr-id><img class=dr-lg src="assets/icon-logo.png" alt="NICESO"><div><b>NICESO</b><small>CATALOG · PRODUCT COLLECTION</small></div></div></div><div class=dr-ls>${drawerItems().map(i=>`<button type=button class="dr-it ${i[0]===on?'on':''}" onclick="drawerGo('${i[0]}')"><svg viewBox="0 0 24 24" aria-hidden="true">${i[2]}</svg><span>${i[1]}</span></button>`).join('')}</div><div class=dr-th><div class=dr-tl>TAMPILAN</div><div class=dr-tr>${[['light','sun','Terang'],['dark','moon','Gelap']].map(x=>`<button type=button class="dr-tb ${(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))===x[0]?'on':''}" data-t="${x[0]}" onclick="applyTheme('${x[0]}')">${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</div></div><div class=dr-ft><b style="color:var(--tx)">NICESO CATALOG</b><br>Versi ${APP_VER}</div></aside>`;
@@ -1716,7 +1717,6 @@ function closeDrawer(){$('#drawer').classList.remove('on');document.body.style.o
 function drawerGo(k){
  closeDrawer();
  if(k==='about')return infoSheet('about');
- if(k==='store')return storesSheet();
  const reset=()=>{S.q='';S.cat='';S.promo=false};
  const to=(t,f)=>{if(f)f();if(t===S.tab)render();else go(t);window.scrollTo(0,0)};
  if(k==='home')to('home',reset);
@@ -2995,6 +2995,12 @@ function storesSheet(keep){
  if(STORES)renderStores();
  loadStores();
 }
+function storesPage(){
+ const tools=`<div class=st-tools><label class="ct-sr st-sr"><span class=ct-si>${svgi(ICX.search)}</span><input id=stQ type=search inputmode=search enterkeyhint=search placeholder="Cari nama toko, alamat, atau wilayah" autocomplete=off value="${esc(STORE_Q)}" oninput="storeSearch(this.value)"><button type=button id=stX class=st-x aria-label="Hapus pencarian" onclick="storeSearch('',true)"${STORE_Q?'':' hidden'}>${svgi(STORE_IC.x)}</button></label><div id=stChips class="chips st-chips" hidden></div></div>`;
+ $('#v').innerHTML=`<div class=top><div class=hdr><span class=ib-ic>${svgi(DRAWER_IC.store)}</span><div class=hdr-tx><b>Toko Offline</b><span id=stSub>Temukan toko NICESO terdekat</span></div></div></div><div class=ct-wrap>${tools}<div id=stBd style="padding-bottom:28px"><div id=stList></div></div></div>`;
+ if(STORES)renderStores();
+ loadStores();
+}
 async function loadStores(){
  const el=$('#stList');if(!el)return;
  if(!STORES)el.innerHTML='<div class=empty>Memuat daftar toko...</div>';
@@ -3061,9 +3067,10 @@ function renderStores(){
 }
 function storeDetail(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
- M_BACK=()=>storesSheet(true);
+ const pg=S.tab==='store',bk=pg?'closeM()':'storesSheet(true)';
+ M_BACK=pg?null:()=>storesSheet(true);
  const u=esc(storeMapUrl(s)),i=esc(s.id),rg=String(s.region||'').trim();
- fullSheet(fpBar('storesSheet(true)','Detail Toko')+`<div class="fp-bd st-dt" style="padding-bottom:28px">${rg?`<span class="st-rgl rise" style="--i:0">${esc(rg)}</span>`:''}<h2 class="st-nm rise" style="--i:1">${esc(s.name)}</h2><div class="st-box rise" style="--i:2"><span class=st-bi>${svgi(STORE_IC.pin)}</span><div><small>Alamat</small><p>${esc(s.address)}</p></div></div><div class="st-dact rise" style="--i:3"><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>`);
+ fullSheet(fpBar(bk,'Detail Toko')+`<div class="fp-bd st-dt" style="padding-bottom:28px">${rg?`<span class="st-rgl rise" style="--i:0">${esc(rg)}</span>`:''}<h2 class="st-nm rise" style="--i:1">${esc(s.name)}</h2><div class="st-box rise" style="--i:2"><span class=st-bi>${svgi(STORE_IC.pin)}</span><div><small>Alamat</small><p>${esc(s.address)}</p></div></div><div class="st-dact rise" style="--i:3"><a class="st-btn p" href="${u}" target=_blank rel="noopener noreferrer">${svgi(STORE_IC.ext)}Buka di Maps</a><button type=button class=st-btn onclick="storeCopy('${i}')">${svgi(STORE_IC.copy)}Salin alamat</button></div></div>`);
 }
 async function storeCopy(id){
  const s=(STORES||[]).find(x=>String(x.id)===String(id));if(!s)return;
