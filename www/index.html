@@ -3531,13 +3531,12 @@ function promoTick(){const d=wibDay();if(d===WIBK)return;
  if($('#m')?.classList.contains('on')||$('#drawer')?.classList.contains('on')||barcodeReader)return;
  WIBK=d;if(['home','cat','fav','promo','list'].includes(S.tab))render()}
 /* ===== Update dalam aplikasi (APK) =====
-   Butuh: CFG.updateUrl di config.js -> alamat version.json; plugin Filesystem + @capacitor-community/file-opener */
+   Default: baca version.json dari bucket publik Supabase 'updates' (opsional: CFG.updateUrl). Butuh plugin Filesystem + @capacitor-community/file-opener */
 const UPD={busy:false,j:null,path:''};
 async function checkUpdate(manual){
  const C=window.Capacitor;
  if(!C||typeof C.isNativePlatform!=='function'||!C.isNativePlatform()){if(manual)toast('Pembaruan hanya tersedia di aplikasi Android');return}
- const url=CFG&&CFG.updateUrl;
- if(!url){if(manual)toast('Alamat pembaruan belum diatur (updateUrl di config.js)');return}
+ const base=String(CFG.url).replace(/\/$/,'')+'/storage/v1/object/public/updates/',url=CFG.updateUrl||base+'version.json';
  try{
   const A=C.Plugins&&C.Plugins.App,info=A&&A.getInfo?await A.getInfo():null,cur=Number(info&&info.build)||0;
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
@@ -3545,6 +3544,7 @@ async function checkUpdate(manual){
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json(),nv=Number(j.versionCode)||0;
   if(!j.apkUrl||nv<=cur){if(manual)toast('Aplikasi sudah versi terbaru'+(info?' ('+info.version+')':''));return}
+  if(!/^https?:/i.test(j.apkUrl))j.apkUrl=base+encodeURIComponent(j.apkUrl);
   updSheet(j,info);
  }catch(e){if(manual)toast('Gagal memeriksa pembaruan')}
 }
