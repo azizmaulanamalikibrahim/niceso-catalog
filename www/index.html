@@ -1735,7 +1735,9 @@ function render(keep){$('#nav').style.display='flex';$('#nav').style.pointerEven
  HOME_ENTER=(PREV_TAB!=='home');PREV_TAB=S.tab;
  ({home,cat:cats,store:storesPage,vis,fav:favs,me,promo:promoPage,list:listPage,admin:adminPage})[S.tab]()}
 /* ===== Header, sidebar & notifikasi ===== */
-const APP_VER='1.0.0';{const v=document.getElementById('spV');if(v)v.textContent='Versi '+APP_VER}
+let APP_VER='1.1.0';function setVer(v){APP_VER=v;const e=document.getElementById('spV');if(e)e.textContent='Versi '+v}
+setVer(APP_VER);
+try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.getInfo)A.getInfo().then(i=>{if(i&&i.version)setVer(i.version)}).catch(()=>{})}catch(e){}
 const HDR_IC={menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'};
 const DRAWER_IC={store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>',all:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',promo:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',set:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 function drawerItems(){return [['home','Beranda',IC.home],['all','Semua Produk',DRAWER_IC.all],['cat','Kategori Produk',IC.cat],['promo','Promo',DRAWER_IC.promo],['fav','Produk Favorit',IC.fav],['about','Tentang NICESO CATALOG',DRAWER_IC.info]]}
