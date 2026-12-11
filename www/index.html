@@ -1554,11 +1554,11 @@ img.fx.ld{opacity:1}
 <script src="zxing-browser.js"></script>
 <script>
 /* ===== Splash screen ===== */
-const SPLASH_MIN=1300,SPLASH_MAX=8000;
+const SPLASH_MIN=1400,SPLASH_MAX=8000; /* animasi splash selesai di 1,2 dtk + jeda 0,2 dtk */
 function hideSplash(){
  const s=document.getElementById('splash');if(!s||s.dataset.done)return;s.dataset.done='1';
  let warm=false;try{warm=sessionStorage.getItem('nsp')==='1';sessionStorage.setItem('nsp','1')}catch(e){}
- const wait=warm?0:Math.max(0,SPLASH_MIN-performance.now());
+ const wait=Math.max(0,SPLASH_MIN-performance.now());
  setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)},wait);
 }
 setTimeout(hideSplash,SPLASH_MAX);
