@@ -3530,6 +3530,53 @@ let WIBK=wibDay();
 function promoTick(){const d=wibDay();if(d===WIBK)return;
  if($('#m')?.classList.contains('on')||$('#drawer')?.classList.contains('on')||barcodeReader)return;
  WIBK=d;if(['home','cat','fav','promo','list'].includes(S.tab))render()}
+/* ===== Update dalam aplikasi (APK) =====
+   Butuh: CFG.updateUrl di config.js -> alamat version.json; plugin Filesystem + @capacitor-community/file-opener */
+const UPD={busy:false,j:null,path:''};
+async function checkUpdate(manual){
+ const C=window.Capacitor;
+ if(!C||typeof C.isNativePlatform!=='function'||!C.isNativePlatform()){if(manual)toast('Pembaruan hanya tersedia di aplikasi Android');return}
+ const url=CFG&&CFG.updateUrl;
+ if(!url){if(manual)toast('Alamat pembaruan belum diatur (updateUrl di config.js)');return}
+ try{
+  const A=C.Plugins&&C.Plugins.App,info=A&&A.getInfo?await A.getInfo():null,cur=Number(info&&info.build)||0;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(),nv=Number(j.versionCode)||0;
+  if(!j.apkUrl||nv<=cur){if(manual)toast('Aplikasi sudah versi terbaru'+(info?' ('+info.version+')':''));return}
+  updSheet(j,info);
+ }catch(e){if(manual)toast('Gagal memeriksa pembaruan')}
+}
+function updSheet(j,info){
+ UPD.j=j;UPD.path='';UPD.busy=false;
+ const notes=String(j.notes||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'<li style="margin:3px 0">'+esc(x)+'</li>').join('');
+ sheet(`<div style="padding:10px 6px 6px"><h3 style="margin:0 0 4px">Pembaruan tersedia</h3><p style="margin:0 0 10px;opacity:.7">Versi ${esc(j.versionName||j.versionCode)}${info?' (saat ini '+esc(info.version)+')':''}</p>${notes?'<ul style="margin:0 0 12px;padding-left:18px">'+notes+'</ul>':''}<div id=updPg style="display:none;margin:0 0 12px"><div style="height:8px;border-radius:8px;background:rgba(140,140,150,.2);overflow:hidden"><i id=updBar style="display:block;height:100%;width:0;background:var(--r);transition:width .2s"></i></div><small id=updTx style="display:block;margin-top:6px;opacity:.7"></small></div><button class="btn w" id=updGo onclick="updStart()" style="border-radius:14px">Perbarui sekarang</button>${j.force?'':'<button class="btn o w" id=updLater onclick="closeM()" style="border-radius:14px">Nanti</button>'}</div>`,true);
+}
+async function updInstall(){
+ const C=window.Capacitor,go=$('#updGo'),tx=$('#updTx'),FO=C.Plugins&&C.Plugins.FileOpener;
+ if(!FO){tx.textContent='Plugin pemasang belum ada. Membuka unduhan lewat browser...';window.open(UPD.j.apkUrl,'_system');return}
+ try{await FO.open({filePath:UPD.path,contentType:'application/vnd.android.package-archive',openWithDefault:true});tx.textContent='Ikuti layar pemasangan Android. Jika diminta, izinkan pemasangan dari aplikasi ini.'}
+ catch(e){tx.textContent='Gagal membuka pemasang. Membuka unduhan lewat browser...';window.open(UPD.j.apkUrl,'_system')}
+ go.disabled=false;go.textContent='Buka pemasang lagi';
+}
+async function updStart(){
+ if(UPD.busy)return;
+ if(UPD.path)return updInstall();
+ const j=UPD.j,C=window.Capacitor,go=$('#updGo'),pg=$('#updPg'),bar=$('#updBar'),tx=$('#updTx'),lt=$('#updLater');
+ UPD.busy=true;go.disabled=true;go.textContent='Mengunduh...';if(lt)lt.style.display='none';pg.style.display='block';tx.textContent='Memulai unduhan...';
+ let h=null;
+ try{
+  const FS=C.Plugins&&C.Plugins.Filesystem;if(!FS||!FS.downloadFile)throw new Error('Plugin Filesystem tidak mendukung unduhan');
+  if(FS.addListener)h=await FS.addListener('progress',p=>{if(!p)return;if(p.contentLength>0){const pc=Math.min(100,Math.round(p.bytes/p.contentLength*100));bar.style.width=pc+'%';tx.textContent=pc+'%  ('+(p.bytes/1048576).toFixed(1)+' / '+(p.contentLength/1048576).toFixed(1)+' MB)'}else tx.textContent=(p.bytes/1048576).toFixed(1)+' MB'});
+  const res=await FS.downloadFile({url:j.apkUrl,path:'niceso-update.apk',directory:'CACHE',progress:true,recursive:true});
+  bar.style.width='100%';UPD.path=res.path||res.uri;tx.textContent='Unduhan selesai.';UPD.busy=false;
+  await updInstall();
+ }catch(e){
+  UPD.busy=false;go.disabled=false;go.textContent='Coba lagi';if(lt)lt.style.display='';
+  tx.textContent='Gagal mengunduh di aplikasi. Membuka unduhan lewat browser...';window.open(j.apkUrl,'_system');
+ }finally{if(h&&h.remove)try{h.remove()}catch(e){}}
+}
 /* Startup: tampilkan data tersimpan / skeleton SEGERA, lalu muat data terbaru di latar belakang (tanpa freeze setelah splash) */
 const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 function applyCache(c){P=c.P;CATS=c.CATS||[];CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=[...new Set(c.SUBS||[])];CATS=[...new Set([...CATS,...P.map(p=>p.cat)])].filter(Boolean).sort(catCmp);buildSkuIdx()}
@@ -3540,7 +3587,7 @@ function softRender(){if(uiBusy())return;if(S.tab==='home')render(true);else if(
 (async()=>{let c=null;try{c=await cacheLoad()}catch(e){}
  const hasC=!!(c&&c.P&&c.P.length);
  if(hasC){applyCache(c);render()}else showSkel();
- await paint();hideSplash();
+ await paint();hideSplash();setTimeout(()=>checkUpdate(false),2500);
  const s0=hasC?dataSig():'';
  const chk=chkAdmin().catch(()=>false).then(a=>{if(a&&!S.admin){S.admin=true;softRender()}});
  const ld=load().then(()=>{if(!hasC){render(true)}else if(dataSig()!==s0)softRender()}).catch(e=>{if(!hasC){$('#v').innerHTML='<div class=pad>Tidak bisa memuat data. Periksa internet dan config.js.<br><small>'+esc(e.message||e)+'</small></div>';$('#nav').style.pointerEvents=''}});
