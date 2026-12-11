@@ -1858,6 +1858,8 @@ function dataIssues(){const nf=P.filter(p=>!p.url).length,np=P.filter(p=>!(p.nor
  return[{l:'Produk tanpa foto',n:nf,f:'nophoto'},{l:'Harga normal belum diisi',n:np,f:'noprice'},{l:'Promo aktif tanpa harga promo',n:pr,f:'nopromo'}]}
 const CHK_IC='<path d="M5 12.5l4.5 4.5L19 7"/>',WARN_IC='<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.01"/>',LOCK_IC='<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',AUTO_IC='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 const PM_IC={back:'<path d="M15 5l-7 7 7 7"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+let PMN=12;const PMPAGE=12;
+function pmMore(){const g=$('#pmG'),m=$('#pmM');if(!g||!m)return;const l=promoList(S.sub),from=PMN;PMN+=PMPAGE;g.insertAdjacentHTML('beforeend',l.slice(from,PMN).map(card).join(''));m.innerHTML=moreBtn(l.length,PMN,'pmMore()')}
 function promoList(sub){return P.filter(p=>prom(p)&&inSub(p,sub)).sort((a,b)=>pct(b)-pct(a))}
 function pmCenter(box,el,smooth){
  if(!box||!el)return;
@@ -1871,12 +1873,13 @@ function setSub(v){
  if(v===S.sub)return;
  const list=promoList(v);
  if(!list.length){S.sub=v;render();return}
- S.sub=v;
+ S.sub=v;PMN=PMPAGE;
  let on=null;
  box.querySelectorAll('.chip').forEach(c=>{const a=c.dataset.s===v;c.classList.toggle('on',a);if(a)on=c});
  if(on){on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');pmCenter(box,on,true)}
  const sm=document.querySelector('.hdr-brand small');if(sm)sm.textContent=list.length+' PRODUK PROMO AKTIF';
- g.innerHTML=list.map(card).join('');
+ g.innerHTML=list.slice(0,PMN).map(card).join('');
+ const pm=$('#pmM');if(pm)pm.innerHTML=moreBtn(list.length,PMN,'pmMore()');
  [...g.children].forEach((c,i)=>{c.classList.add('rise');c.style.setProperty('--i',Math.min(i,11));c.addEventListener('animationend',()=>c.classList.remove('rise'),{once:true})});
 }
 function promoBanner(en){
@@ -1886,12 +1889,12 @@ function promoBanner(en){
 }
 function pageBack(){const previous=TAB_HISTORY.pop();SCR[S.tab]=window.scrollY;S.tab=previous||'home';render();setScroll(SCR[S.tab])}
 function promoPage(){
- const oldBox=$('#psf'),keepX=oldBox?oldBox.scrollLeft:0;
+ const oldBox=$('#psf'),keepX=oldBox?oldBox.scrollLeft:0;if(!$('#pmG')&&!oldBox)PMN=PMPAGE;
  const all=promoList(),subs=[...new Set(SUBS.filter(x=>x!==OTHER)),OTHER].map(x=>({n:x,c:all.filter(p=>inSub(p,x)).length})).filter(x=>x.c>0);
  if(S.sub&&!subs.some(x=>x.n===S.sub))S.sub='';
  const l=promoList(S.sub),n=l.length;
  const chips=subs.length?`<div class="chips pm-chips" id=psf><span class="chip${S.sub?'':' on'}" data-s="" onclick="setSub(this.dataset.s)">Semua (${all.length})</span>${subs.map(x=>`<span class="chip${S.sub===x.n?' on':''}" data-s="${esc(x.n)}" onclick="setSub(this.dataset.s)">${esc(x.n)} (${x.c})</span>`).join('')}</div>`:'';
- $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="pageBack()" aria-label="Kembali">${svgi(PM_IC.back)}</button><div class=hdr-brand><b class=pg-t>Promo</b><small>${n} PRODUK PROMO AKTIF</small></div><span class=ib-sp></span></div></div><div class="pb pb-s"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p style="margin:0">Temukan berbagai promo menarik dari NICESO.</p></div></div>${chips}${n?`<div class=hd>Diskon terbesar lebih dulu</div><div class=grid id=pmG>${l.map(card).join('')}</div>`:`<div class=pm-empty><div class=pm-ei>${svgi(DRAWER_IC.promo)}</div><b>Belum ada promo aktif</b><p>Promo terbaru dari NICESO akan tampil di sini.</p><button type=button class=btn onclick="drawerGo('all')">Lihat semua produk</button></div>`}`;
+ $('#v').innerHTML=`<div class=top><div class=hdr><button type=button class=ib onclick="pageBack()" aria-label="Kembali">${svgi(PM_IC.back)}</button><div class=hdr-brand><b class=pg-t>Promo</b><small>${n} PRODUK PROMO AKTIF</small></div><span class=ib-sp></span></div></div><div class="pb pb-s"><div class=pb-tx><span class=pb-pill>PROMO SPESIAL NICESO</span><h3>Belanja Lebih Hemat,<br>Pilihan Lebih Banyak!</h3><p style="margin:0">Temukan berbagai promo menarik dari NICESO.</p></div></div>${chips}${n?`<div class=hd>Diskon terbesar lebih dulu</div><div class=grid id=pmG>${l.slice(0,PMN).map(card).join('')}</div><div class=mr id=pmM>${moreBtn(n,PMN,'pmMore()')}</div>`:`<div class=pm-empty><div class=pm-ei>${svgi(DRAWER_IC.promo)}</div><b>Belum ada promo aktif</b><p>Promo terbaru dari NICESO akan tampil di sini.</p><button type=button class=btn onclick="drawerGo('all')">Lihat semua produk</button></div>`}`;
  const tp=$('.top');if(tp)document.documentElement.style.setProperty('--pmt',tp.offsetHeight+'px');
  const nb=$('#psf');if(nb){nb.scrollLeft=keepX;const on=nb.querySelector('.chip.on');if(on){const r=on.getBoundingClientRect(),b=nb.getBoundingClientRect();if(r.left<b.left||r.right>b.right)pmCenter(nb,on,false)}}
 }
