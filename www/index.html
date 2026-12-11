@@ -1408,11 +1408,16 @@ img.fx{opacity:0;transition:opacity .28s ease}
 img.fx.ld{opacity:1}
 .sk{background-image:linear-gradient(100deg,transparent 30%,rgba(140,140,150,.2) 50%,transparent 70%);background-size:240% 100%;background-repeat:no-repeat;animation:skSh 1.3s linear infinite}
 @keyframes skSh{from{background-position:160% 0}to{background-position:-60% 0}}
+.sk-pg{padding:14px 16px}.sk-b{background-color:rgba(140,140,150,.14);border-radius:14px}.sk-pg .sk-b{background-image:linear-gradient(100deg,transparent 30%,rgba(140,140,150,.2) 50%,transparent 70%);background-size:240% 100%;background-repeat:no-repeat;animation:skSh 1.3s linear infinite}
+.sk-hd{height:44px;margin-bottom:12px}.sk-sr{height:46px;border-radius:23px;margin-bottom:14px}.sk-bn{height:150px;border-radius:22px;margin-bottom:16px}
+.sk-ct{display:flex;gap:14px;margin-bottom:18px;overflow:hidden}.sk-ct i{flex:0 0 58px;height:58px;border-radius:50%}
+.sk-gr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sk-cd{height:190px;border-radius:16px}
+@media(min-width:700px){.sk-gr{grid-template-columns:repeat(5,1fr)}}
 @keyframes tabIn{from{opacity:0}to{opacity:1}}
 #v.tab-in{animation:tabIn .22s ease-out}
 @keyframes heroFade{from{opacity:0}to{opacity:1}}
 #m.sheet.hero.on>.sh-p{transform:none;transition:none;box-shadow:none;animation:heroFade .3s ease both}
-@media(prefers-reduced-motion:reduce){img.fx{transition:none}.sk{animation:none}#v.tab-in{animation:none}}
+@media(prefers-reduced-motion:reduce){img.fx{transition:none}.sk,.sk-pg .sk-b{animation:none}#v.tab-in{animation:none}}
 @media(prefers-reduced-motion:reduce){.apr.out{transition:none}.t-pg b,.t-pg.ind b,.pv-in,.pv-busy,.kpi-up,.kpi-down{animation:none}.pv-ov i{animation-duration:1.8s}}
 #t.ok{animation:tIn .3s cubic-bezier(.2,.8,.2,1)}
 .t-ok{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:9px;border-radius:50%;background:#16a34a;vertical-align:-5px;animation:svPop .4s ease-out}
@@ -1724,7 +1729,7 @@ async function registerAndroidBackHandler(){
  try{await App.addListener('backButton',()=>handleAppBack(App));}
  catch(e){window.__nicesoBackHandlerRegistered=false;console.error('Gagal memasang Android Back Handler:',e)}
 }
-function render(keep){$('#nav').style.display='flex';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(({promo:'home',list:'home',admin:'me'})[S.tab]||S.tab)));
+function render(keep){$('#nav').style.display='flex';$('#nav').style.pointerEvents='';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(({promo:'home',list:'home',admin:'me'})[S.tab]||S.tab)));
  if(keep&&S.tab==='home'&&$('#g')){grid();return}
  HOME_ENTER=(PREV_TAB!=='home');PREV_TAB=S.tab;
  ({home,cat:cats,store:storesPage,vis,fav:favs,me,promo:promoPage,list:listPage,admin:adminPage})[S.tab]()}
@@ -3524,8 +3529,21 @@ let WIBK=wibDay();
 function promoTick(){const d=wibDay();if(d===WIBK)return;
  if($('#m')?.classList.contains('on')||$('#drawer')?.classList.contains('on')||barcodeReader)return;
  WIBK=d;if(['home','cat','fav','promo','list'].includes(S.tab))render()}
-(async()=>{try{await load()}catch(e){$('#v').innerHTML='<div class=pad>Tidak bisa memuat data. Periksa internet dan config.js.<br><small>'+esc(e.message||e)+'</small></div>';hideSplash();return}
- S.admin=await chkAdmin().catch(()=>false);render();hideSplash();fetchAnnouncements(true).catch(()=>{});
+/* Startup: tampilkan data tersimpan / skeleton SEGERA, lalu muat data terbaru di latar belakang (tanpa freeze setelah splash) */
+const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+function applyCache(c){P=c.P;CATS=c.CATS||[];CATM=c.CATM||{};HAS_BC=!!c.HAS_BC;HAS_CATX=!!c.HAS_CATX;HAS_PX=!!c.HAS_PX;SUBS=[...new Set(c.SUBS||[])];CATS=[...new Set([...CATS,...P.map(p=>p.cat)])].filter(Boolean).sort(catCmp);buildSkuIdx()}
+function dataSig(){let h=P.length;for(const p of P){const t=p.id+'|'+p.normal+'|'+p.promo+'|'+p.on+'|'+p.url+'|'+p.name+'|'+p.cat+'|'+p.pf+'|'+p.pt+'|'+p.ps;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0}return h+'|'+CATS.length}
+function showSkel(){$('#nav').style.display='flex';$('#nav').style.pointerEvents='none';$('#v').innerHTML='<div class="sk-pg" aria-busy="true"><div class="sk-b sk-hd"></div><div class="sk-b sk-sr"></div><div class="sk-b sk-bn"></div><div class="sk-ct">'+'<i class="sk-b"></i>'.repeat(6)+'</div><div class="sk-gr">'+'<div class="sk-b sk-cd"></div>'.repeat(6)+'</div></div>'}
+const uiBusy=()=>!!($('#m')?.classList.contains('on')||$('#drawer')?.classList.contains('on')||barcodeReader||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)));
+function softRender(){if(uiBusy())return;if(S.tab==='home')render(true);else if(['cat','fav','promo','list'].includes(S.tab))render()}
+(async()=>{let c=null;try{c=await cacheLoad()}catch(e){}
+ const hasC=!!(c&&c.P&&c.P.length);
+ if(hasC){applyCache(c);render()}else showSkel();
+ await paint();hideSplash();
+ const s0=hasC?dataSig():'';
+ const chk=chkAdmin().catch(()=>false).then(a=>{if(a&&!S.admin){S.admin=true;softRender()}});
+ const ld=load().then(()=>{if(!hasC){render(true)}else if(dataSig()!==s0)softRender()}).catch(e=>{if(!hasC){$('#v').innerHTML='<div class=pad>Tidak bisa memuat data. Periksa internet dan config.js.<br><small>'+esc(e.message||e)+'</small></div>';$('#nav').style.pointerEvents=''}});
+ fetchAnnouncements(true).catch(()=>{});
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.admin){setTimeout(()=>{S.admin=false;S.adminEmail='';if(S.tab==='admin')S.tab='me';render()},0)}});
  await registerAndroidBackHandler();
  /* Perubahan produk beruntun (mis. impor Excel ribuan baris) digabung: tunggu tenang 2,5 dtk, lalu muat ulang SEKALI */
