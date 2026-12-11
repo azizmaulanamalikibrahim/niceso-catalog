@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 import re
@@ -25,3 +26,21 @@ if gradle.exists():
         print(f'versionCode set to {run_number}')
     else:
         print('versionCode declaration not found; leaving Gradle file unchanged')
+
+# versionName is taken from version.json so you only edit it in one place.
+if gradle.exists():
+    for vp in ('version.json', 'www/version.json'):
+        vf = pathlib.Path(vp)
+        if not vf.exists():
+            continue
+        name = str(json.loads(vf.read_text()).get('versionName', '')).strip()
+        if not name:
+            break
+        t = gradle.read_text()
+        t2, c = re.subn(r'(?m)(\bversionName\s+)"[^"]*"', lambda m: m.group(1) + '"' + name + '"', t, count=1)
+        if c:
+            gradle.write_text(t2)
+            print('versionName set to ' + name)
+        else:
+            print('versionName declaration not found; leaving Gradle file unchanged')
+        break
