@@ -19,7 +19,7 @@ gradle = pathlib.Path('android/app/build.gradle')
 if gradle.exists():
     run_number = max(2, int(os.environ.get('GITHUB_RUN_NUMBER', '2')))
     gradle_text = gradle.read_text()
-    updated, count = re.subn(r'(?m)(\\bversionCode\\s+)\\d+', rf'\\g<1>{run_number}', gradle_text, count=1)
+    updated, count = re.subn(r'(?m)(\bversionCode\s+)\d+', rf'\g<1>{run_number}', gradle_text, count=1)
     if count:
         gradle.write_text(updated)
         print(f'versionCode set to {run_number}')
