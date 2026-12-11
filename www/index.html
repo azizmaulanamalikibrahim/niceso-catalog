@@ -1554,11 +1554,12 @@ img.fx.ld{opacity:1}
 <script src="zxing-browser.js"></script>
 <script>
 /* ===== Splash screen ===== */
-const SPLASH_MIN=1400,SPLASH_MAX=8000; /* animasi splash selesai di 1,2 dtk + jeda 0,2 dtk */
+const SPLASH_HOLD=1700,SPLASH_MAX=8000; /* animasi splash 1,2 dtk + jeda 0,5 dtk, dihitung sejak logo tampil */
+let spT0=performance.now();{const im=document.querySelector('#splash img');if(im&&!im.complete)im.addEventListener('load',()=>{spT0=performance.now()},{once:true})}
 function hideSplash(){
  const s=document.getElementById('splash');if(!s||s.dataset.done)return;s.dataset.done='1';
  let warm=false;try{warm=sessionStorage.getItem('nsp')==='1';sessionStorage.setItem('nsp','1')}catch(e){}
- const wait=Math.max(0,SPLASH_MIN-performance.now());
+ const wait=Math.max(0,spT0+SPLASH_HOLD-performance.now());
  setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),450)},wait);
 }
 setTimeout(hideSplash,SPLASH_MAX);
